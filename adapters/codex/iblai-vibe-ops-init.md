@@ -18,7 +18,7 @@ to use, how to add features, and what patterns to follow.
 3. If it exists, **merge** the ibl.ai section into it (do not overwrite
    existing content)
 4. If it does not exist, **create** it with the full ibl.ai guidance below
-5. After a scaffold, recommend Spec Kit (Step 6)
+5. For a new project, build it with Spec Kit (Step 6)
 
 ## Step -1: The first conversation
 
@@ -469,9 +469,9 @@ After writing the file, tell the user:
 > prioritize ibl.ai SDK components over custom implementations and use the
 > correct skills when adding features.
 
-## Step 6: Recommend Spec Kit (new projects)
+## Step 6: Build it with Spec Kit (new projects)
 
-After a scaffold (Step 0 copied the starter), run `/iblai-vibe-spec-kit`: it
-recommends GitHub Spec Kit once for what the user wants to build, and records a no
-as `USE_SPEC_KIT=false`. Skip it when the host exports `IBLAI_PLATFORM_KEY` (the
-ibl.ai desktop app, whose Code mode keeps its own flow).
+After Step 0 for a new project, whether it copied the starter or the user skipped
+it, run `/iblai-vibe-spec-kit`: every new app is built from the user's description
+with GitHub Spec Kit, and has no opt-out. Skip it only when the host exports `IBLAI_PLATFORM_KEY` (the ibl.ai
+desktop app, whose Code mode keeps its own flow).

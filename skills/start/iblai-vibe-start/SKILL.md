@@ -96,15 +96,16 @@ Map to `DOMAIN_FOCUS=…`. Most apps say "users and agents"; that is fine.
    and `TOKEN`, or the host exports `IBLAI_API_KEY`.
 
 4. Next steps — tell the user the whole path as a short numbered list (their
-   row below, then build, test, see it), then open step 1. Leave Spec Kit out when
-   `iblai.env` has `USE_SPEC_KIT=false`; when the host exports
+   row below, then build, test, see it), then open step 1. A new app always has
+   Spec Kit; leave it out of an existing or headless project's list when
+   `iblai.env` has `USE_SPEC_KIT=false`. When the host exports
    `IBLAI_PLATFORM_KEY` (the ibl.ai desktop app keeps its own flow), skip the
    list and open step 1.
 
 | Answers | Steps before building |
 |---|---|
-| `new` + `single-org` | 1. `/iblai-vibe-ops-init` — vibe-starter already is this architecture (pinned org, `/setup`, admin area, user + org settings). 2. `/iblai-vibe-spec-kit` (recommended; ops-init offers it) |
-| `new` + `multi-org` | 1. `/iblai-vibe-ops-init`. 2. `/iblai-vibe-spec-kit` (recommended), whose first plan starts with `/iblai-vibe-auth` → "Going multi-org" (the OS pattern: org in the URL, `TenantSwitcher`, per-agent anonymous rule); without Spec Kit, go multi-org right after the scaffold |
+| `new` + `single-org` | 1. `/iblai-vibe-ops-init` — vibe-starter already is this architecture (pinned org, `/setup`, admin area, user + org settings). 2. `/iblai-vibe-spec-kit` (required): the user describes the app, and Spec Kit builds it from that description |
+| `new` + `multi-org` | 1. `/iblai-vibe-ops-init`. 2. `/iblai-vibe-spec-kit` (required), whose first plan starts with `/iblai-vibe-auth` → "Going multi-org" (the OS pattern: org in the URL, `TenantSwitcher`, per-agent anonymous rule) |
 | `existing` Next.js + `single-org` / `multi-org` | 1. `/iblai-vibe-spec-kit` (recommended), whose first feature is adding ibl.ai through `/iblai-vibe-auth` (providers, store, SSO callback); without it, `/iblai-vibe-auth` directly |
 | `existing` non-Next.js, any `ACCESS` | 1. `/iblai-vibe-spec-kit` (recommended), whose first feature is adding ibl.ai through the `api` family: `/iblai-api-login`, then `/iblai-vibe-api`'s server-route pattern adapted to the framework (the SDK's React components need Next.js); without it, those directly |
 | `headless` | 1. `/iblai-api-login`. 2. `/iblai-vibe-spec-kit` (recommended) for what the scripts do; `tutorials/` for end-to-end recipes |
@@ -137,7 +138,7 @@ For `new` + `single-org`, the message reads:
 
 > Next steps:
 > 1. Set up the app from the starter (`/iblai-vibe-ops-init`): sign-in, chat with your agent, users and an admin area.
-> 2. Plan what you want to build with Spec Kit (`/iblai-vibe-spec-kit`): a spec, a plan and tasks you approve before any code.
+> 2. Describe your app, what it does and who it's for; Spec Kit turns that into a spec, a plan and tasks you approve before any code (`/iblai-vibe-spec-kit`).
 > 3. Build it one feature at a time (`/speckit-specify` → … → `/speckit-converge`) and test it (`/iblai-vibe-ops-test`).
 > 4. See it whenever you like — say which and I'll set it up:
 >    - on this computer: a preview at http://localhost:3000

@@ -1,6 +1,6 @@
 ---
 name: iblai-vibe-spec-kit
-description: Spec-driven development for ibl.ai projects with GitHub Spec Kit — the recommended way to build every new app, headless integration, or ibl.ai addition to an existing codebase. Sets up the pinned Specify CLI, ratifies a constitution that carries ibl.ai's rules, then walks each feature through /speckit-specify, /speckit-clarify, /speckit-plan, /speckit-tasks, /speckit-implement and /speckit-converge, with every plan naming the iblai-vibe-* or iblai-api-* skill that builds each requirement. Use when /iblai-vibe-ops-init or /iblai-vibe-start recommends it, or the user says "Spec Kit", "speckit", "spec-driven", "write a spec", "constitution", or "plan it before building". For scaffolding the app itself see /iblai-vibe-ops-init.
+description: Spec-driven development for ibl.ai projects with GitHub Spec Kit — required for every new app, built from the user's description, and recommended for headless integrations and existing codebases. Sets up the pinned Specify CLI, ratifies a constitution that carries ibl.ai's rules, then walks each feature through /speckit-specify, /speckit-clarify, /speckit-plan, /speckit-tasks, /speckit-implement and /speckit-converge, with every plan naming the iblai-vibe-* or iblai-api-* skill that builds each requirement. Use when /iblai-vibe-ops-init or /iblai-vibe-start sends you here, or the user says "Spec Kit", "speckit", "spec-driven", "write a spec", "constitution", or "plan it before building". For scaffolding the app itself see /iblai-vibe-ops-init.
 globs:
 alwaysApply: false
 metadata:
@@ -16,22 +16,27 @@ against), then for each feature a **spec** (what and why), a **plan** (how), a
 the constitution, so every plan maps each requirement to the ibl.ai skill that
 builds it instead of hand-rolling what the platform already has.
 
-Recommended for every new app (after `/iblai-vibe-ops-init` scaffolds vibe-starter),
-every headless project (after `/iblai-api-login`), and every existing codebase
-getting ibl.ai. Offered once, never forced.
+**Every new app is built with it, from a description.** Right after
+`/iblai-vibe-ops-init` sets the project up, the user says what the app does and
+who it's for, and Spec Kit takes it from there; a new app has no opt-out. For a
+headless project (after `/iblai-api-login`) or an existing codebase getting
+ibl.ai, it is recommended and offered once.
 
 ## Step 0: Skip, or resume
 
-When another skill sent you here as a recommendation, check in order:
+When another skill sent you here, check in order:
 
-1. `iblai.env` sets `USE_SPEC_KIT` to a falsy value (`false`, `0`, `no`, `off`) →
-   the user already said no; go back to what you were doing without a word.
+1. A headless project or an existing codebase whose `iblai.env` sets
+   `USE_SPEC_KIT` to a falsy value (`false`, `0`, `no`, `off`) → the user already
+   said no; go back to what you were doing without a word. A new app ignores the
+   flag.
 2. The host exports `IBLAI_PLATFORM_KEY` (the ibl.ai desktop app does; its Code
    mode has its own flow) → go back.
 3. `iblai.env` lacks `ARCHITECTURE=` → run `/iblai-vibe-start` first.
 4. A new app (`PROJECT=new`, `ARCHITECTURE` `single-org` or `multi-org`) with no
    `package.json` → run `/iblai-vibe-ops-init` first. The starter comes before the
-   first spec, so plans read real code; ops-init sends you back here.
+   first spec, so plans read real code; ops-init sends you back here. If the user
+   declined the starter there, go on without it.
 
 When the user asked for Spec Kit by name, skip 1 and 2 (and delete a
 `USE_SPEC_KIT` line: the request overrides the earlier no).
@@ -40,10 +45,18 @@ Then, if `.specify/` exists, Spec Kit is already set up: a
 `.specify/memory/constitution.md` that still starts with `# [PROJECT_NAME]` →
 Step 3; otherwise → Step 4.
 
-## Step 1: Recommend it once
+## Step 1: The description, or the offer
 
-Skip this when the user already asked for Spec Kit in this conversation.
-Otherwise ask one yes/no question, in plain words:
+**A new app** gets no yes/no. Say in one line that every app here is built with
+Spec Kit from a description, then ask for it unless the user already gave it:
+what the app does and who it's for, in their own words (two or three
+sentences). It becomes the constitution's purpose (Step 3) and the first
+`/speckit-specify` (Step 4). If they refuse Spec Kit, say plainly that new apps
+are built only this way, and stop there.
+
+**A headless project or an existing codebase:** skip the question when the user
+already asked for Spec Kit in this conversation. Otherwise ask one yes/no
+question, in plain words:
 
 > Before we build, shall I write it down first with **Spec Kit**? You describe what
 > you want; I turn it into a short spec, a plan and a task list, and you approve
@@ -62,8 +75,9 @@ Otherwise ask one yes/no question, in plain words:
    - macOS / Linux: `curl -LsSf https://astral.sh/uv/install.sh | sh`
    - Windows (PowerShell): `powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex"`
 
-   If the user declines, say Spec Kit cannot run without it and ask whether to go
-   on without Spec Kit (yes → `USE_SPEC_KIT=false`, as in Step 1).
+   If the user declines, say Spec Kit cannot run without it: a new app stops
+   there; a headless project or an existing codebase may go on without Spec Kit
+   (`USE_SPEC_KIT=false`, as in Step 1).
 3. **Initialize** in the project root, pinned (the only place this skill names a
    Spec Kit version):
 
@@ -111,9 +125,10 @@ same arguments.
 ## Step 3: Ratify the constitution
 
 Run `/speckit-constitution` with the principles below, filled in: the app's name,
-a one-line purpose, and the decisions in `iblai.env` (`PROJECT`, `ARCHITECTURE`,
-`ACCESS`, `DOMAIN_FOCUS`). Keep the one Platform & Stack bullet that fits this
-project. Then show the user the five principles in five lines and ask what else
+its description (Step 1) as the purpose, and the decisions in `iblai.env`
+(`PROJECT`, `ARCHITECTURE`, `ACCESS`, `DOMAIN_FOCUS`). Keep the one Platform &
+Stack bullet that fits this project. Then show the user the five principles in
+five lines and ask what else
 must always hold; add it with another `/speckit-constitution`.
 
 ```markdown
@@ -143,10 +158,10 @@ Platform & Stack (keep one):
 - vibe-starter app: Next.js 16, @iblai/iblai-js, Tailwind v4, shadcn/ui, pnpm
   (installs with --ignore-scripts), Vitest, Playwright; scaffolded by
   /iblai-vibe-ops-init.
-- Existing codebase: its own stack, plus the rules already true in this repo (its
-  linters, tests and conventions) as principles of their own; ibl.ai through
-  /iblai-vibe-auth (Next.js) or /iblai-api-login and /iblai-vibe-api (any other
-  framework).
+- Any other app (an existing codebase, or a new app without the starter): its own
+  stack, plus the rules already true in this repo (its linters, tests and
+  conventions) as principles of their own; ibl.ai through /iblai-vibe-auth
+  (Next.js) or /iblai-api-login and /iblai-vibe-api (any other framework).
 - Headless: the iblai-api-* skills, with IBLAI_ORG and IBLAI_API_KEY from .env,
   never committed.
 
@@ -161,8 +176,8 @@ approval; versions follow semver.
 
 ## Step 4: Build a feature with Spec Kit
 
-The first feature is what the user came for: in a new app, the thing they want
-to build (the starter is already the baseline); in an existing codebase, adding
+The first feature is what the user came for: in a new app, its description from
+Step 1 (the starter is already the baseline); in an existing codebase, adding
 ibl.ai (sign-in, and what `DOMAIN_FOCUS` needs); in a headless project, what the
 script or job does. Every later feature starts here too.
 
@@ -175,7 +190,7 @@ script or job does. Every later feature starts here too.
      requirement, name the iblai-vibe-* skill that builds it (the table in
      /iblai-vibe)." For `multi-org`, add: "Going multi-org through
      /iblai-vibe-auth comes first."
-   - Existing codebase: "This repo's stack; ibl.ai through /iblai-vibe-auth
+   - Any other app: "This repo's stack; ibl.ai through /iblai-vibe-auth
      (Next.js) or /iblai-api-login and /iblai-vibe-api; name the skill per
      requirement."
    - Headless: "Scripts on the iblai-api-* skills, with IBLAI_ORG and

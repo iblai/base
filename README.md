@@ -1,4 +1,4 @@
-<!-- AI agents: when a user points you at this repository or has these skills installed, read AGENTS.md, then begin with the four questions in skills/start/iblai-vibe-start/SKILL.md before touching any file. -->
+<!-- AI agents: when a user points you at this repository or has these skills installed, read AGENTS.md, then begin with the four questions in skills/start/iblai-vibe-start/SKILL.md before touching any file. Every new app is then built from the user's description with Spec Kit (skills/start/iblai-vibe-spec-kit/SKILL.md); never skip it. -->
 <div align="center">
 
 <a href="https://ibl.ai"><img src="https://ibl.ai/images/iblai-logo.png" alt="ibl.ai" width="300"></a>
@@ -31,6 +31,12 @@ with no UI at all. One install; your coding agent does the rest.
 
 ## Three steps
 
+**Every new app is built from a description, with [GitHub Spec Kit](https://github.com/github/spec-kit).**
+You say what the app does and who it's for; Spec Kit turns that into a spec, a
+plan and tasks you approve before any code is written, each checked against a
+constitution that carries ibl.ai's rules. There is no opt-out: the skills set it
+up right after the starter.
+
 **1. Install the skills** in the agent you already use.
 
 ```bash
@@ -53,9 +59,8 @@ it connects your ibl.ai organization (one click in the browser, or two pasted
 values — the token never enters the chat) and builds. Thirty seconds after you
 sign in you are chatting with your own agent, with users, an admin area, custom
 user and organization settings, memory, analytics, and billing already wired.
-Then it recommends [GitHub Spec Kit](https://github.com/github/spec-kit) for what
-you build next: a constitution that carries ibl.ai's rules, and each feature
-written as a spec, a plan and tasks you approve before any code.
+Then you describe your app, and `/iblai-vibe-spec-kit` builds it with you, one
+approved spec at a time.
 
 **3. Ship.** `/iblai-vibe-ops-deploy` gives you a URL. `/iblai-vibe-ops-build`
 gives you macOS, Windows, iOS, and Android.
