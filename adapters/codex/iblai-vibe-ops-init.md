@@ -18,6 +18,7 @@ to use, how to add features, and what patterns to follow.
 3. If it exists, **merge** the ibl.ai section into it (do not overwrite
    existing content)
 4. If it does not exist, **create** it with the full ibl.ai guidance below
+5. After a scaffold, recommend Spec Kit (Step 6)
 
 ## Step -1: The first conversation
 
@@ -239,8 +240,9 @@ can skip `/iblai-vibe-auth`, `/iblai-vibe-navbar`, `/iblai-vibe-profile`,
 `/iblai-vibe-account`, `/iblai-vibe-notification`, `/iblai-vibe-agent-search`,
 `/iblai-vibe-admin`, `/iblai-vibe-user-metadata`, `/iblai-vibe-org-metadata`,
 `/iblai-vibe-agent-create`, `/iblai-vibe-analytics`, and `/iblai-vibe-api` --
-those are wired. Next steps to offer: `pnpm dev` → sign in → `/setup`; then
-`/iblai-vibe-ops-deploy` for a URL and `/iblai-vibe-ops-build` for
+those are wired. Next steps to offer: a preview you start for them (`pnpm dev`
+in the background, then the URL it prints) where they sign in and land on
+`/setup`; then `/iblai-vibe-ops-deploy` for a URL and `/iblai-vibe-ops-build` for
 macOS/Windows/iOS/Android.
 
 **Skip the offer entirely if:**
@@ -466,3 +468,10 @@ After writing the file, tell the user:
 > Updated `CLAUDE.md` with ibl.ai platform guidance. Claude Code will now
 > prioritize ibl.ai SDK components over custom implementations and use the
 > correct skills when adding features.
+
+## Step 6: Recommend Spec Kit (new projects)
+
+After a scaffold (Step 0 copied the starter), run `/iblai-vibe-spec-kit`: it
+recommends GitHub Spec Kit once for what the user wants to build, and records a no
+as `USE_SPEC_KIT=false`. Skip it when the host exports `IBLAI_PLATFORM_KEY` (the
+ibl.ai desktop app, whose Code mode keeps its own flow).

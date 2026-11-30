@@ -53,6 +53,9 @@ it connects your ibl.ai organization (one click in the browser, or two pasted
 values — the token never enters the chat) and builds. Thirty seconds after you
 sign in you are chatting with your own agent, with users, an admin area, custom
 user and organization settings, memory, analytics, and billing already wired.
+Then it recommends [GitHub Spec Kit](https://github.com/github/spec-kit) for what
+you build next: a constitution that carries ibl.ai's rules, and each feature
+written as a spec, a plan and tasks you approve before any code.
 
 **3. Ship.** `/iblai-vibe-ops-deploy` gives you a URL. `/iblai-vibe-ops-build`
 gives you macOS, Windows, iOS, and Android.
@@ -99,7 +102,7 @@ script, a CI job, or your own backend. [How they differ →](docs/skill-kinds.md
 
 | Folder | What it covers | Skills |
 |---|---|---|
-| [`start/`](skills/start) | The first conversation, connecting your organization, sign-in, the starter | 11 |
+| [`start/`](skills/start) | The first conversation, connecting your organization, sign-in, the starter, Spec Kit | 12 |
 | [`agents/`](skills/agents) | Chat, browse, create, and configure agents — every settings tab | 63 |
 | [`users/`](skills/users) | Profiles, custom user data, memories, roles and admins, invitations, the official apps' first-run journeys | 19 |
 | [`organizations/`](skills/organizations) | Organization settings and metadata, branding, integrations | 10 |

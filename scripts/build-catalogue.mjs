@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { ROOT, CATEGORIES, listSkills } from "./lib/skills.mjs";
 
 const TITLES = {
-  start: ["Start", "Get an app running: the first conversation, credentials, sign-in, the starter, the REST bridge, keeping skills current."],
+  start: ["Start", "Get an app running: the first conversation, credentials, sign-in, the starter, Spec Kit, the REST bridge, keeping skills current."],
   agents: ["Agents", "Chat with agents, browse and create them, and configure every setting tab — with a screen (`iblai-vibe-*`) or headless (`iblai-api-*`)."],
   users: ["Users", "Profiles, custom per-user data, memories, roles and admins, invitations, notifications, onboarding."],
   organizations: ["Organizations", "Org settings and custom metadata, branding, integrations and tokens, CRM."],

@@ -19,7 +19,8 @@ macOS, Windows, iOS, and Android — in about twenty minutes.
 | The user says… | Do this |
 |---|---|
 | "I want to build…", "start", "where do I start", "add ibl.ai to my project", or describes an app without saying who signs in | `/iblai-vibe-start` — four questions (new/existing · single-org/multi-org/headless · members/public · users/memories/agents/organizations), recorded in `iblai.env` as `PROJECT`, `ARCHITECTURE`, `ACCESS`, `DOMAIN_FOCUS`; every later skill reads them |
-| "new app", "start a project", "scaffold" | `/iblai-vibe-ops-init` — copies vibe-starter, asks only for the org key and a Platform API Token (refuses `main`), verifies both, writes the env files |
+| "new app", "start a project", "scaffold" | `/iblai-vibe-ops-init` — copies vibe-starter, asks only for the org key and a Platform API Token (refuses `main`), verifies both, writes the env files, then recommends Spec Kit (`/iblai-vibe-spec-kit`) |
+| "Spec Kit", "spec-driven", "write a spec", "plan it before building", "constitution" | `/iblai-vibe-spec-kit` — the pinned Specify CLI, a constitution carrying ibl.ai's rules, then each feature as specify → clarify → plan → tasks → implement → converge; recommended for every new app, headless project and existing codebase |
 | "chat", "talk to the agent", "assistant" | The starter's `/` already chats; it needs an agent — `/setup` (pick or create) or `/iblai-vibe-agent-create`; customize with `/iblai-vibe-agent-chat` |
 | "an assistant on every page", "Default Agent in the header", "agent beside the page", "side panel chat", "master agent" | `/iblai-vibe-agent-assistant` — the SDK's Assistant (`MasterAgentProvider`, `MasterAgent`, `MasterAgentPanel`): a header button opening the Default Agent in a resizable panel beside the page |
 | "turn on web search / image generation / code interpreter for the agent", "agent capabilities", "where did the Tools tab go" | `/iblai-vibe-agent-tool` — the map of where each capability is switched now (Settings, Datasets, Grader, Support, Screen, MCP, Voice) |
@@ -274,6 +275,7 @@ feature template (`templates/skill-template-feature.md`), and ≤ 400 lines.
 | `/iblai-vibe-start` | The first conversation: four questions that set architecture, access, and focus |
 | `/iblai-vibe` | Start here — what you want → which skill |
 | `/iblai-vibe-ops-init` | New project from vibe-starter; credentials ladder; writes the project CLAUDE.md |
+| `/iblai-vibe-spec-kit` | Spec-driven development with GitHub Spec Kit: a constitution carrying ibl.ai's rules, then each feature as a spec, a plan and tasks; recommended for every new project |
 | `/iblai-vibe-auth` | SSO auth for an existing Next.js app (providers, store, `lib/iblai/*`) |
 | `/iblai-vibe-ops-test` | Test before showing work: Vitest, Playwright journeys, a touch test in a real browser (Claude in Chrome or the Chrome DevTools MCP) |
 | `/iblai-vibe-ops-deploy` | Deploy through the platform's hosting API (Vercel-backed), containers, static hosts |
