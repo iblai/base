@@ -3,6 +3,17 @@
 All notable changes to the [vibe](https://github.com/iblai/base) toolkit.
 
 
+## [2.30.0] - 2026-12-01
+
+### Added
+
+- require a description and Spec Kit for every new app
+- add iblai-vibe-spec-kit, recommend Spec Kit for new projects, list next steps after start
+
+### Documentation
+
+- add the Spec Kit demo video to the README
+
 ## [2.29.0] - 2026-11-26
 
 ### Added
