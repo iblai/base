@@ -18,6 +18,12 @@ Ship AI-powered apps fast — and run the platform behind them. Backend included
 [![Desktop & Mobile](https://img.shields.io/badge/Desktop_%26_Mobile-supported-blue)](skills/ship/iblai-vibe-ops-build/SKILL.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](#license)
 
+<br>
+
+[![Watch the demo](docs/screenshots/spec-demo-video.png)](https://www.youtube.com/watch?v=QW4mpFFE0F8)
+
+**▶︎ [Watch the demo](https://www.youtube.com/watch?v=QW4mpFFE0F8)** &nbsp;·&nbsp; _Build an app with Spec Kit and Claude Code_
+
 </div>
 
 > **Note:** This toolkit runs against the hosted `iblai.app` environment. If you'd like a license to the full platform codebase to run locally or self-host, reach out to our team at [ibl.ai/contact](https://ibl.ai/contact).
