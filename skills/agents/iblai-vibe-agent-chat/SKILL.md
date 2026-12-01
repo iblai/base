@@ -72,7 +72,7 @@ Do NOT implement dark mode unless the user explicitly asks for it.
 
   | package | min version |
   |---|---|
-  | `@iblai/iblai-js` | `^3.1.0` |
+  | `@iblai/iblai-js` | `^3.6.0` |
   | `@iblai/agent-ai` | `^2.15.3` |
 
   (`@iblai/iblai-js` brings `web-containers`, `web-utils` and `data-layer` as
@@ -145,7 +145,7 @@ https://os.ibl.ai (or run `/iblai-api-agent-create`).
 ## Step 3: Install Dependencies
 
 ```bash
-pnpm add @iblai/iblai-js@^3.1.0 \
+pnpm add @iblai/iblai-js@^3.6.0 \
          @iblai/agent-ai \
          react-paginate livekit-client \
          @livekit/components-react @livekit/components-styles \
@@ -495,7 +495,7 @@ controls appear (a host flag can only hide a control, never force it on).
 | `hasBorder` | `boolean` | no | Card border around the chat. Default `true` |
 | `isInCanvasView` | `boolean` | no | Set when the chat itself is rendered inside the canvas view |
 | `embed` | `boolean` | no | Embedded (iframe widget) presentation. Defaults to the `?embed=true` query param |
-| `labels` | `DeepPartial<ChatLabels>` | no | Override any user-visible string, keyed like the SDK catalogue (`chat.<component>.<key>`). Omitted strings use the catalogue for the active locale |
+| `labels` | `DeepPartial<ChatLabels>` | no | Override strings from the SDK's `chat` catalogue section, keyed `<component>.<key>` (the catalogue path without its leading `chat.`). Omitted strings use the catalogue for the active locale. Strings the chat reads from other sections are out of its reach, for example the canvas (`canvas…`), the panels an agent draws (`chatClientUiTools.…`), the `/` skill picker (`slashSkillPicker.…`) and the MCP menu (`mcpServersMenu.…`). Override those through `WebContainersI18nProvider`'s `messages` (from `@iblai/iblai-js/web-containers/next`), which is deep-merged over the catalogue |
 | `slots` | `ChatSlots` | no | `composerExtraControls` — controls rendered first in the composer's tool row (the desktop app's Code pill); `composerActionControls` — controls rendered first in the action group beside Send (Code's `ApprovalsModeButton`). Rendered once per composer, so pass the control itself; see `/iblai-vibe-os-agent-code-mode` |
 | `showConversationStarters` | `boolean` | no | Show the welcome screen's starter prompts. Default `false` |
 | `showExploreMentors` | `boolean` | no | Show "Explore Agents" on the welcome screen and the project agents list. Default `false`; the agent's own setting still applies |

@@ -87,7 +87,7 @@ a reload. Pass `agentId` to open one agent instead.
 ## Prerequisites
 
 - Auth in place (`/iblai-vibe-auth`, or vibe-starter).
-- `@iblai/iblai-js@^3.1.0` (resolves `@iblai/web-containers` 2.1.0; the
+- `@iblai/iblai-js@^3.6.0` (resolves `@iblai/web-containers` 2.6.0; the
   Assistant arrived in 1.81.0) and `@iblai/agent-ai` 2.14.0 or later (full
   screen). vibe-starter ships both (`@iblai/agent-ai@^2.15.3`).
 - An agent to open: a Default Agent for the organization, or one the user
@@ -152,8 +152,8 @@ import { AssistantProvider } from '@/components/assistant/assistant-provider';
 ## Step 3: Put the button in the header
 
 In `components/navbar/nav-bar.tsx`, add `MasterAgent` to the right-hand
-group, before the notifications bell (the ibl.ai app's order: credits,
-Incognito, Assistant, notifications, profile):
+group, before the notifications bell (the ibl.ai app's order from 768 px
+up: credits, Your Activity, Incognito, Assistant, notifications, profile):
 
 ```tsx
 import {

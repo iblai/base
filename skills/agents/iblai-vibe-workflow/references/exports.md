@@ -22,10 +22,20 @@ or calls the API from its own UI.
   `isValidVariableName`, `classifierBranches`, `categoryIdFor`,
   `reconcileClassifierEdges`, `startVariableDefaults`, `CLASSIFIER_HANDLES`,
   `CLASSIFIER_LIMITS`, `IBLAI_DECISION_MODEL`, `WHILE_MAX_ITERATIONS`,
-  `INPUT_PLACEHOLDER`, `variablePlaceholder`, `stepPlaceholder`.
+  `INPUT_PLACEHOLDER`, `variablePlaceholder`, `stepPlaceholder`,
+  `stepHasResult` (the step types the builder lists as having a result;
+  File Search is not one of them yet), and the `ClassifierTryOutcome` type
+  that `onTryClassifier` resolves to: `{ ok: true, output, model }` or
+  `{ ok: false, reason, message?, errors? }`, where `message` is the
+  backend's own sentence, shown in place of the reason's copy, and
+  `errors` its lines about what to fix.
+- `withoutNoteConnectivityWarnings` is deprecated: the editor no longer
+  calls it, since the backend no longer warns that a Note is not
+  connected. It is still exported so existing imports keep compiling.
 
 The node data model (every `NodeConfig` field per step, the handles, the
-migrations) is in [`node-data-model.md`](node-data-model.md).
+migrations) is in [`node-data-model.md`](node-data-model.md); the REST
+endpoints are in [`rest-api.md`](rest-api.md).
 
 ## Data-layer hooks
 
@@ -40,17 +50,25 @@ From `@iblai/iblai-js/data-layer` (`workflowsApiSlice`):
   chat_proactive_response? } }`), `useUpdateWorkflowMutation`,
   `useDeleteWorkflowMutation`
 - `useValidateWorkflowMutation`, `usePublishWorkflowMutation` (`{ org,
-  uniqueId, data?: { definition? } }`), `useUnpublishWorkflowMutation`,
-  `useActivateWorkflowMutation`, `useDeactivateWorkflowMutation` — the last
-  three and validate answer `WorkflowValidationResponse` `{ is_valid,
-  errors, warnings, error_details?, warning_details?, workflow? }`
+  uniqueId, data?: { definition? } }`) and `useActivateWorkflowMutation`
+  answer `WorkflowValidationResponse` `{ is_valid, errors, warnings,
+  notices?, error_details?, warning_details?, notice_details?, workflow? }`.
+  `notices` / `notice_details` come from newer backends: the steps no path
+  from Start reaches, which runs skip. Only `errors` stop publishing.
+  `useUnpublishWorkflowMutation` and `useDeactivateWorkflowMutation` answer
+  `{ workflow }`.
 - `useTestWorkflowClassifierMutation` (`{ org, uniqueId, data: { node_id,
   input, variables? } }` → `ClassifierTestResponse`)
 - `useChatWithWorkflowMutation` (`{ org, uniqueId, message }` →
   `{ response, workflow_id, session_id }`), `useGetNodeTypesQuery` →
-  `{ node_types: Record<id, NodeTypeInfo>, categories }`
+  `{ node_types: Record<id, NodeTypeInfo>, categories }`. Newer backends
+  also send each type's `connections` and a top-level `connection_rules`,
+  which `NodeTypeInfo` / `NodeTypesResponse` do not type yet
+  ([`rest-api.md`](rest-api.md#step-connections)).
 - Types: `Workflow` (`unique_id`, `name`, `definition`, `is_active`,
   `entry_mentor_id`, `published_at`, `has_unpublished_changes`,
   `node_count`, `edge_count`, `updated_at`, …), `WorkflowDefinition`,
-  `WorkflowValidationIssue`, `NodeTypeInfo`, `NodeFieldSchema`,
-  `ClassifierTestArgs`, `ClassifierTestResponse`.
+  `WorkflowValidationResponse`, `WorkflowValidationIssue` (`{ message,
+  node_id, edge_id }`, for errors, warnings and notices alike),
+  `NodeTypeInfo`, `NodeFieldSchema`, `ClassifierTestArgs`,
+  `ClassifierTestResponse`.
