@@ -50,6 +50,21 @@
       "goal": "deploy and publish my app to the web",
       "expectAny": ["iblai-vibe-ops-deploy"],
       "forbid": []
+    },
+    {
+      "goal": "I want to build a new app on ibl.ai",
+      "expectAny": ["iblai-vibe-start", "iblai-vibe-ops-init"],
+      "forbid": []
+    },
+    {
+      "goal": "set up GitHub Spec Kit in my ibl.ai project",
+      "expectAny": ["iblai-vibe-spec-kit"],
+      "forbid": []
+    },
+    {
+      "goal": "write my app idea down as a spec and a plan before any code is written",
+      "expectAny": ["iblai-vibe-spec-kit"],
+      "forbid": ["iblai-vibe-design"]
     }
   ]
 }

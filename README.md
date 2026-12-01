@@ -1,4 +1,4 @@
-<!-- AI agents: when a user points you at this repository or has these skills installed, read AGENTS.md, then begin with the four questions in skills/start/iblai-vibe-start/SKILL.md before touching any file. -->
+<!-- AI agents: when a user points you at this repository or has these skills installed, read AGENTS.md, then begin with the four questions in skills/start/iblai-vibe-start/SKILL.md before touching any file. Every new app is then built from the user's description with Spec Kit (skills/start/iblai-vibe-spec-kit/SKILL.md); never skip it. -->
 <div align="center">
 
 <a href="https://ibl.ai"><img src="https://ibl.ai/images/iblai-logo.png" alt="ibl.ai" width="300"></a>
@@ -18,6 +18,12 @@ Ship AI-powered apps fast — and run the platform behind them. Backend included
 [![Desktop & Mobile](https://img.shields.io/badge/Desktop_%26_Mobile-supported-blue)](skills/ship/iblai-vibe-ops-build/SKILL.md)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](#license)
 
+<br>
+
+[![Watch the demo](docs/screenshots/spec-demo-video.png)](https://www.youtube.com/watch?v=QW4mpFFE0F8)
+
+**▶︎ [Watch the demo](https://www.youtube.com/watch?v=QW4mpFFE0F8)** &nbsp;·&nbsp; _Build an app with Spec Kit and Claude Code_
+
 </div>
 
 > **Note:** This toolkit runs against the hosted `iblai.app` environment. If you'd like a license to the full platform codebase to run locally or self-host, reach out to our team at [ibl.ai/contact](https://ibl.ai/contact).
@@ -30,6 +36,12 @@ as a website and as macOS, Windows, iOS, and Android apps. Or run the platform
 with no UI at all. One install; your coding agent does the rest.
 
 ## Three steps
+
+**Every new app is built from a description, with [GitHub Spec Kit](https://github.com/github/spec-kit).**
+You say what the app does and who it's for; Spec Kit turns that into a spec, a
+plan and tasks you approve before any code is written, each checked against a
+constitution that carries ibl.ai's rules. There is no opt-out: the skills set it
+up right after the starter.
 
 **1. Install the skills** in the agent you already use.
 
@@ -53,6 +65,8 @@ it connects your ibl.ai organization (one click in the browser, or two pasted
 values — the token never enters the chat) and builds. Thirty seconds after you
 sign in you are chatting with your own agent, with users, an admin area, custom
 user and organization settings, memory, analytics, and billing already wired.
+Then you describe your app, and `/iblai-vibe-spec-kit` builds it with you, one
+approved spec at a time.
 
 **3. Ship.** `/iblai-vibe-ops-deploy` gives you a URL. `/iblai-vibe-ops-build`
 gives you macOS, Windows, iOS, and Android.
@@ -99,7 +113,7 @@ script, a CI job, or your own backend. [How they differ →](docs/skill-kinds.md
 
 | Folder | What it covers | Skills |
 |---|---|---|
-| [`start/`](skills/start) | The first conversation, connecting your organization, sign-in, the starter | 11 |
+| [`start/`](skills/start) | The first conversation, connecting your organization, sign-in, the starter, Spec Kit | 12 |
 | [`agents/`](skills/agents) | Chat, browse, create, and configure agents — every settings tab | 63 |
 | [`users/`](skills/users) | Profiles, custom user data, memories, roles and admins, invitations, the official apps' first-run journeys | 19 |
 | [`organizations/`](skills/organizations) | Organization settings and metadata, branding, integrations | 10 |

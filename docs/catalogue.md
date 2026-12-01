@@ -9,7 +9,7 @@ six data families almost every app reads or writes (the section right below).
 
 | Folder | What it covers | Skills |
 |---|---|---|
-| [`start/`](#start) | Get an app running: the first conversation, credentials, sign-in, the starter, the REST bridge, keeping skills current. | 11 |
+| [`start/`](#start) | Get an app running: the first conversation, credentials, sign-in, the starter, Spec Kit, the REST bridge, keeping skills current. | 12 |
 | [`agents/`](#agents) | Chat with agents, browse and create them, and configure every setting tab — with a screen (`iblai-vibe-*`) or headless (`iblai-api-*`). | 63 |
 | [`users/`](#users) | Profiles, custom per-user data, memories, roles and admins, invitations, notifications, onboarding. | 19 |
 | [`organizations/`](#organizations) | Org settings and custom metadata, branding, integrations and tokens, CRM. | 10 |
@@ -48,7 +48,7 @@ word ("memory", "settings", "metadata") exists at four scopes.
 
 ## Start
 
-`skills/start/` — Get an app running: the first conversation, credentials, sign-in, the starter, the REST bridge, keeping skills current.
+`skills/start/` — Get an app running: the first conversation, credentials, sign-in, the starter, Spec Kit, the REST bridge, keeping skills current.
 
 | Skill | Kind | What it does |
 |---|---|---|
@@ -62,6 +62,7 @@ word ("memory", "settings", "metadata") exists at four scopes.
 | [`/iblai-vibe-ops-init`](../skills/start/iblai-vibe-ops-init/SKILL.md) | 🛠️ ops | Start a new ibl.ai project by default, scaffold from the bundled vibe-starter template, and write the project CLAUDE.md with ibl.ai platf… |
 | [`/iblai-vibe-ops-upgrade`](../skills/start/iblai-vibe-ops-upgrade/SKILL.md) | 🛠️ ops | Upgrade the @iblai/iblai-js SDK and refresh every ibl.ai skill (both families |
 | [`/iblai-vibe-scaffold`](../skills/start/iblai-vibe-scaffold/SKILL.md) | 📖 guide | Scaffold a new ibl.ai app or add ibl.ai features to an existing Next.js project |
+| [`/iblai-vibe-spec-kit`](../skills/start/iblai-vibe-spec-kit/SKILL.md) | 🛠️ ops | Spec-driven development for ibl.ai projects with GitHub Spec Kit |
 | [`/iblai-vibe-start`](../skills/start/iblai-vibe-start/SKILL.md) | 📖 guide | The first conversation for anything on ibl.ai |
 
 ## Agents
@@ -280,4 +281,4 @@ word ("memory", "settings", "metadata") exists at four scopes.
 | [`/iblai-vibe-security-prompt-injection`](../skills/security/iblai-vibe-security-prompt-injection/SKILL.md) | 🛡️ security | Audit applications for AI prompt injection, agent security, and LLM permission boundary vulnerabilities |
 | [`/iblai-vibe-security-recon`](../skills/security/iblai-vibe-security-recon/SKILL.md) | 🛡️ security | Perform structured reconnaissance and attack surface enumeration for authorized penetration tests, CTF challenges, and bug bounty programs |
 
-Total: 164 skills.
+Total: 165 skills.
