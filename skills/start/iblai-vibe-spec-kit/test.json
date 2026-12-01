@@ -1,0 +1,8 @@
+{
+  "render_only": [
+    "assets/spec-template.md",
+    "assets/qa-template.md",
+    "assets/speckit-qa.md",
+    "assets/qa-check.mjs"
+  ]
+}

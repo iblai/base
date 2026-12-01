@@ -127,6 +127,9 @@ jobs:
         if: steps.changed.outputs.full == 'true' || steps.changed.outputs.any_skill == 'true'
         run: node scripts/test-skills-compose.mjs
 
+      - name: The QA gate the spec-kit skill installs (pnpm qa:check)
+        run: node --test skills/start/iblai-vibe-spec-kit/scripts/qa-check.test.mjs
+
       - name: Adapters are regenerated
         if: steps.changed.outputs.full == 'true' || steps.changed.outputs.any_skill == 'true' || contains(steps.changed.outputs.files, 'adapters/')
         run: |

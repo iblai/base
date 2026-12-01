@@ -1,6 +1,6 @@
 ---
 name: iblai-vibe-spec-kit
-description: Spec-driven development for ibl.ai projects with GitHub Spec Kit — required for every new app, built from the user's description, and recommended for headless integrations and existing codebases. Sets up the pinned Specify CLI, ratifies a constitution that carries ibl.ai's rules, then walks each feature through /speckit-specify, /speckit-clarify, /speckit-plan, /speckit-tasks, /speckit-implement and /speckit-converge, with every plan naming the iblai-vibe-* or iblai-api-* skill that builds each requirement. Use when /iblai-vibe-ops-init or /iblai-vibe-start sends you here, or the user says "Spec Kit", "speckit", "spec-driven", "write a spec", "constitution", or "plan it before building". For scaffolding the app itself see /iblai-vibe-ops-init.
+description: Spec-driven development for ibl.ai projects with GitHub Spec Kit — required for every new app, built from the user's description, and recommended for headless integrations and existing codebases. Sets up the pinned Specify CLI, ratifies a constitution that carries ibl.ai's rules, then walks each feature through /speckit-specify, /speckit-clarify, /speckit-plan, /speckit-tasks, /speckit-implement and /speckit-converge, with every plan naming the iblai-vibe-* or iblai-api-* skill that builds each requirement. Offers new apps an opt-in QA structure: /speckit-qa files each QA pass under the feature, every finding is answered in the spec, and pnpm qa:check fails on one left unanswered. Use when /iblai-vibe-ops-init or /iblai-vibe-start sends you here, or the user says "Spec Kit", "speckit", "spec-driven", "write a spec", "constitution", "plan it before building", "QA structure" or "speckit-qa". For scaffolding the app itself see /iblai-vibe-ops-init.
 globs:
 alwaysApply: false
 metadata:
@@ -47,12 +47,23 @@ Step 3; otherwise → Step 4.
 
 ## Step 1: The description, or the offer
 
-**A new app** gets no yes/no. Say in one line that every app here is built with
-Spec Kit from a description, then ask for it unless the user already gave it:
-what the app does and who it's for, in their own words (two or three
-sentences). It becomes the constitution's purpose (Step 3) and the first
+**A new app** gets no yes/no about Spec Kit. Say in one line that every app here
+is built with Spec Kit from a description, then ask for it unless the user
+already gave it: what the app does and who it's for, in their own words (two or
+three sentences). It becomes the constitution's purpose (Step 3) and the first
 `/speckit-specify` (Step 4). If they refuse Spec Kit, say plainly that new apps
 are built only this way, and stop there.
+
+Then offer the **QA structure**, once, in these words:
+
+> Add the **QA structure**? Good for maintainability and robustness: each feature
+> gets QA passes across roles, screen widths and languages, and every finding is
+> answered in the spec (a test that fails before the fix, or a recorded
+> follow-up), so nothing found gets lost. *(recommended)*
+
+Yes → Step 2 item 6 and Step 3's VI and VII. No → neither; ask no more. A
+headless project or an existing codebase isn't offered it; anyone who asks for it
+by name gets it: item 6, then VI and VII through `/speckit-constitution`.
 
 **A headless project or an existing codebase:** skip the question when the user
 already asked for Spec Kit in this conversation. Otherwise ask one yes/no
@@ -98,12 +109,14 @@ question, in plain words:
 
    `--force` is needed because the folder is not empty (the installed skills are
    in it); `--ignore-agent-tools` skips a check for the agent's CLI on `PATH`. A
-   non-zero exit → show its last lines and stop. Never write `.specify/` by hand.
+   non-zero exit → show its last lines and stop. Never write `.specify/` by hand;
+   item 6 only copies files into it.
 4. **What it wrote:** `.specify/` (templates, scripts and `memory/constitution.md`;
    commit it) and nine `speckit-*` commands in the agent's folder. It leaves
    `CLAUDE.md`, `AGENTS.md`, `.claude/settings.json` and git alone. vibe-starter
    gitignores `.claude/skills` and `.agents/skills`, so after a fresh clone run
-   this step again; it keeps the constitution.
+   this step again; it keeps the constitution and item 6's files, and overwrites
+   only the files Spec Kit ships.
 5. **The project's instructions:** add this block to `CLAUDE.md` (Codex, Cursor
    and OpenCode read `AGENTS.md`; in vibe-starter they are one file) unless it
    already names `/speckit-specify`:
@@ -117,6 +130,21 @@ question, in plain words:
    `/speckit-constitution`. After a fresh clone, `/iblai-vibe-spec-kit` reinstalls
    the `speckit-*` commands.
    ```
+6. **The QA structure** (a yes in Step 1, or asked for by name). Copy from this
+   skill's `assets/`:
+   - `spec-template.md` and `qa-template.md` → `.specify/templates/overrides/`
+     (Spec Kit reads an override before its own template);
+   - `qa-check.mjs` → `.specify/scripts/qa-check.mjs`, and add
+     `"qa:check": "node .specify/scripts/qa-check.mjs"` to `package.json`;
+   - `speckit-qa.md` → the agent's folder from the table as `speckit-qa/SKILL.md`
+     (OpenCode: `.opencode/commands/speckit.qa.md`, its frontmatter cut to
+     `description`).
+
+   `pnpm qa:check` must print `no QA passes yet`. Add to the block above:
+   "Before a release, `/speckit-qa` runs a QA pass under the feature's `qa/` and
+   answers every finding in its spec; `pnpm qa:check` fails on one left
+   unanswered." After a fresh clone, reinstall `speckit-qa` when
+   `.specify/templates/overrides/qa-template.md` exists.
 
 If your agent cannot invoke the new commands in this session, read
 `<its folder>/speckit-<command>/SKILL.md` from the table and follow it with the
@@ -127,9 +155,10 @@ same arguments.
 Run `/speckit-constitution` with the principles below, filled in: the app's name,
 its description (Step 1) as the purpose, and the decisions in `iblai.env`
 (`PROJECT`, `ARCHITECTURE`, `ACCESS`, `DOMAIN_FOCUS`). Keep the one Platform &
-Stack bullet that fits this project. Then show the user the five principles in
-five lines and ask what else
-must always hold; add it with another `/speckit-constitution`.
+Stack bullet that fits this project, and VI and VII only with the QA structure
+(`.specify/templates/overrides/qa-template.md` exists). Then show the user the
+principles, one line each, and ask what else must always hold; add it with
+another `/speckit-constitution`.
 
 ```markdown
 I. The platform first. Every capability the platform has (sign-in, agents and
@@ -153,6 +182,32 @@ V. Done means tested. Before "done": a vibe-starter app passes
    touch test in a real browser); another app passes its own build and tests plus
    that touch test; a headless project runs against the organization and its
    output is checked.
+VI. Every QA finding is answered (QA structure only). Before a release,
+   /speckit-qa runs a QA pass over what changed, or files a report it is given,
+   as specs/<feature>/qa/Q<n>-<date>.md. Each finding is answered in the
+   feature's spec and tagged Q<n>/<ID>: a journey whose e2e test fails before
+   the fix, an entry under Waiting on the Platform or Follow-ups Outside This
+   Feature, a recorded decision, or a removed feature. `pnpm qa:check` MUST pass.
+VII. What a QA pass holds the app to (QA structure only), one rule per category:
+   - Functional: after a reload the platform holds what the screen showed; an
+     endpoint that merges is sent the whole value; one write per intent; drafts
+     survive or leaving asks; lists page or say what they left out; counts and
+     empty states are true; data stays in this organization.
+   - Data entry and validation: input is checked against the platform's limits
+     before it is sent, each problem named beside its field.
+   - Permissions and security: the UI only hides; the platform refuses what a
+     role may not do, and a journey proves it with that role's account.
+   - Copy / translation / leftover names: no copy from another product and no
+     internal names; every string in every shipped locale.
+   - UX: an irreversible action asks the same way on every path; every page has
+     its own title.
+   - Accessibility: every control is named with its visible text; nothing is
+     hover-only; text is cut in whole characters.
+   - Mobile: at 412 px nothing scrolls sideways and every control is reachable
+     by touch.
+   - Platform configuration or server errors: errors are in the app's words and
+     the user's language; a feature the organization turned off says so; a
+     failed request is named, with a retry.
 
 Platform & Stack (keep one):
 - vibe-starter app: Next.js 16, @iblai/iblai-js, Tailwind v4, shadcn/ui, pnpm
@@ -167,11 +222,13 @@ Platform & Stack (keep one):
 
 Development workflow: every feature goes through /speckit-specify,
 /speckit-clarify, /speckit-plan, /speckit-tasks, /speckit-implement and
-/speckit-converge. Every plan names, for each requirement, the ibl.ai skill that
-builds it, or says why none does.
+/speckit-converge (with the QA structure, then /speckit-qa before a release,
+whose answers come back through /speckit-converge). Every plan names, for each
+requirement, the ibl.ai skill that builds it, or says why none does.
 
 Governance: amendments go through /speckit-constitution with the user's
-approval; versions follow semver.
+approval; versions follow semver; every plan's Constitution Check (and, with the
+QA structure, every QA pass) holds the work to these principles.
 ```
 
 ## Step 4: Build a feature with Spec Kit
@@ -202,10 +259,13 @@ script or job does. Every later feature starts here too.
    cross-check of spec, plan and tasks).
 7. `/speckit-implement`. A task that names an ibl.ai skill opens that skill.
 8. `/speckit-converge`; repeat 7 and 8 until it reports converged.
-9. Done means tested (principle V): `/iblai-vibe-ops-test` for apps. Then offer
-   to show it and do the one picked: a preview you start yourself (`pnpm dev` in
-   the background, then the URL it prints), a public URL with
-   `/iblai-vibe-ops-deploy`, or a desktop or phone app with `/iblai-vibe-ops-build`.
+9. With the QA structure, before a release: `/speckit-qa` (a pass over what
+   changed, or a report the user gives). Its answers come back through 7 and 8
+   until converged; then `pnpm test:e2e` and `pnpm qa:check`.
+10. Done means tested (principle V): `/iblai-vibe-ops-test` for apps. Then offer
+    to show it and do the one picked: a preview you start yourself (`pnpm dev` in
+    the background, then the URL it prints), a public URL with
+    `/iblai-vibe-ops-deploy`, or a desktop or phone app with `/iblai-vibe-ops-build`.
 
 ## Notes
 
@@ -215,5 +275,7 @@ script or job does. Every later feature starts here too.
   of `init …`), which does both.
 - Upgrade: re-run Step 2's command with a newer tag from the
   [Spec Kit releases](https://github.com/github/spec-kit/releases); the
-  constitution and `specs/` are kept.
+  constitution and `specs/` are kept. The QA structure's spec override is
+  1.4.5's `spec-template.md` with three edits: carry the new core's changes into
+  it (`diff` the two).
 - Amend the constitution only through `/speckit-constitution`, never by hand.

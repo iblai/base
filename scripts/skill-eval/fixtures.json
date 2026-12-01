@@ -65,6 +65,11 @@
       "goal": "write my app idea down as a spec and a plan before any code is written",
       "expectAny": ["iblai-vibe-spec-kit"],
       "forbid": ["iblai-vibe-design"]
+    },
+    {
+      "goal": "add a QA structure to my Spec Kit app so every QA finding gets answered in the spec",
+      "expectAny": ["iblai-vibe-spec-kit"],
+      "forbid": ["iblai-vibe-ops-test"]
     }
   ]
 }
