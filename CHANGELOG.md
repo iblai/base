@@ -3,6 +3,20 @@
 All notable changes to the [vibe](https://github.com/iblai/base) toolkit.
 
 
+## [2.31.0] - 2026-12-02
+
+### Added
+
+- the workflow builder that stays quiet while you build; starter to @iblai/iblai-js 3.6.0
+
+### Fixed
+
+- ship the chat-permissions hook with /iblai-vibe-workflow; Preview runs inactive workflows
+
+### Documentation
+
+- workflow screenshots on 3.6.0, and the Settings tab's Enable Cowork row
+
 ## [2.30.0] - 2026-12-01
 
 ### Added
