@@ -41,7 +41,7 @@ wrote) shows off: the chat offers screen sharing only while the flag is on.
 
 - Auth set up (`/iblai-vibe-auth`, or vibe-starter).
 - `AgentSettingsProvider` wraps the route (`/iblai-vibe-agent` §1).
-- `@iblai/iblai-js@^3.1.0` (resolves `@iblai/web-containers` 2.1.0, where
+- `@iblai/iblai-js@^3.6.0` (resolves `@iblai/web-containers` 2.6.0, where
   the switch saves `capability_screen_share`). Check with
   `pnpm why @iblai/web-containers`.
 - A platform that returns `capability_screen_share` on the agent's settings

@@ -40,7 +40,7 @@ in the agent-settings family; all tabs share `AgentSettingsProvider`.
 - MCP server + skills configured (`@iblai/mcp` in `.mcp.json`)
 - `AgentSettingsProvider` must wrap the route (see `/iblai-vibe-agent-setting`
   Step 2 if not already set up)
-- `@iblai/iblai-js@^3.1.0` (resolves `@iblai/web-containers` 2.1.0): the
+- `@iblai/iblai-js@^3.6.0` (resolves `@iblai/web-containers` 2.6.0): the
   Featured / Directory tabs, per-agent sign-in scope, "Allow Users to Turn
   Off", App Credentials and the chat's MCP panel arrived in
   `@iblai/web-containers` 1.58.1, the MCP switch in 2.0.0

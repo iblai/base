@@ -58,9 +58,13 @@ Admins Only back to All Members turns the catalog off.
   **Chat Experience** holds Verbose Reasoning, Reopen Last Conversation and
   Prompt Caching (Anthropic models; it also turns off document retrieval,
   memory and the current date/time in the system prompt). **Advanced** holds
-  Allow Copies and Show Additional Agents. **Context Limits** sets Chat
-  History Messages (`chat_history_max_messages`), Chat History Tokens
-  (`chat_history_max_tokens`) and Document Chunks (`rag_retrieval_k`).
+  Allow Copies, Enable Cowork (`enable_client_tools`, off by default) and Show
+  Additional Agents. Enable Cowork lets a chat turn carry tools that run on
+  the user's own device (`/iblai-vibe-os-agent-cowork`). While it is off the
+  platform refuses such a turn, so Cowork cannot be turned on for that agent.
+  **Context Limits** sets Chat History Messages (`chat_history_max_messages`),
+  Chat History Tokens (`chat_history_max_tokens`) and Document Chunks
+  (`rag_retrieval_k`).
   **File Uploads** opens with **Show Attachment**, the one row with a switch
   under each column: In-App Chat (`show_attachment`) and Embed Widget
   (`embed_show_attachment`). File Types Users Can Attach is the row below it.

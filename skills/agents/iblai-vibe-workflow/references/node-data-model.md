@@ -17,8 +17,8 @@ no-op.
   id: string;                 // step id — what step_results['<id>'] and {{steps.<id>}} refer to
   type: string;               // 'start' | 'mentor' | 'end' | 'note' | 'classifier' | 'if-else'
                               // (API alias 'conditional') | 'while' | 'transform' | 'set-state'
-                              // — and, not offered for new steps: 'file-search' | 'guardrails'
-                              // | 'mcp' | 'user-approval'
+                              // | 'file-search' (offered on backend 6.1.0 and later) — and, not
+                              // offered for new steps: 'guardrails' | 'mcp' | 'user-approval'
   position: { x: number; y: number };
   data: NodeConfig;           // below
   width?: number; height?: number;      // notes keep their size
@@ -45,12 +45,39 @@ Branch handles:
 | Classifier, Yes or No | `true` (**Yes**), `false` (**No**), `fallback` |
 | Classifier, Rate on a Scale | `next` (**Next**), `fallback` |
 | User Approval | **Approve** / **Reject** |
+| Start, Agent, Transform, Set State, File Search | one output: whichever side handle the edge starts from, it leads to one step |
+| End | none: the canvas draws no output points on it |
 
 Start accepts no incoming edge; a Note accepts none and is never executed.
+Backend 6.1.0 and later refuse, at publish, an edge into Start or out of End, and
+list each type's inputs and outputs in `node-types` (see
+[`rest-api.md`](rest-api.md#step-connections)).
 `CLASSIFIER_HANDLES` and `classifierBranches(data)` give the Classifier's
 handles in card order; publish refuses an edge on an answer the step no
 longer has, which is why `reconcileClassifierEdges` moves a renamed
 category's edge and drops a removed one.
+
+## A new workflow
+
+`WorkflowsList` creates every workflow with three steps and two edges.
+Backend 6.1.0 and later report no errors, warnings or notices for it; earlier ones
+only warn that the Agent step's agent is checked at run time.
+
+| `id` | `type` | `position` | `data` |
+|---|---|---|---|
+| `start` | `start` | `{ x: 100, y: 250 }` | `{ label: 'Start' }` |
+| `mentor-1` | `mentor` | `{ x: 350, y: 250 }` | `{ label: 'Agent', subtitle: 'Agent', mentor_id: <the list's mentorId> }` |
+| `end-1` | `end` | `{ x: 700, y: 250 }` | `{ label: 'End' }` |
+
+```ts
+// definition.edges of a new workflow (no handles)
+[
+  { id: 'e-start-mentor-1', source: 'start', target: 'mentor-1' },
+  { id: 'e-mentor-1-end-1', source: 'mentor-1', target: 'end-1' },
+]
+```
+
+A step added on the canvas gets the id `<type>-<timestamp>`.
 
 ## `NodeConfig`
 
@@ -111,15 +138,26 @@ interface NodeConfig {
   // Set state
   assignments?: SetStateAssignment[];     // { id, variable, expression }
 
+  // File search (offered on backend 6.1.0 and later)
+  datasetId?: string;                     // one of the workflow's own agent's documents; unset = all of them
+  datasetName?: string;                   // shown in the panel; the run ignores it
+  maxResults?: number;                    // 1–20; the panel shows 10 until changed, and an unset value runs as 10
+  fileSearchQuery?: string;               // takes placeholders; unset or blank = '{{input}}', the user's message
+
   // Not offered for new steps
   userApprovalMessage?: string;           // User approval
   mcpConnectors?: McpConnector[];         // MCP — { id, name, icon? }
-  datasetId?: string;                     // File search
-  datasetName?: string;
-  maxResults?: number;
-  fileSearchQuery?: string;
 }
 ```
+
+A File Search step's result, in `step_results['<id>']`, is
+`{ output, results }`: `output` is the passages found, joined by blank
+lines, and is what `{{steps.<id>}}` gives; each `results` item is
+`{ text, doc_id, page, relevance }` (`page` a string such as `"3"`; a
+higher `relevance` is a closer match). End never replies with it; an Agent
+step that names it, or a Transform whose Key is `output`, does. Publish
+refuses a `datasetId` that is not one of the workflow's own agent's
+documents.
 
 A new Classifier is `newClassifierData(label, [first, second])`:
 `answer_type: 'choice'`, `model: 'iblai'` (`IBLAI_DECISION_MODEL`, the
@@ -137,19 +175,21 @@ start with a letter, adds `_answer` to `fallback`, `next`, `true` and
 - A Start variable's `defaultValue` is parsed by its `type`
   (`parseVariableDefault`): numbers must parse, objects and lists must be
   valid JSON, booleans are `true` / `false`.
-- **Placeholders** (`instructions`, a Classifier's `input`) are text the
-  backend fills in before the step runs: `{{input}}`
-  (`INPUT_PLACEHOLDER`), `{{variables.<name>}}` (`variablePlaceholder`),
-  `{{steps.<id>}}` (`stepPlaceholder`). `placeholderSources(nodeId, nodes,
+- **Placeholders** (`instructions`, a Classifier's `input`, a File Search's
+  `fileSearchQuery`) are text the backend fills in before the step runs:
+  `{{input}}` (`INPUT_PLACEHOLDER`), `{{variables.<name>}}`
+  (`variablePlaceholder`), `{{steps.<id>}}` (`stepPlaceholder`), which
+  gives a result object's `output`. `placeholderSources(nodeId, nodes,
   edges)` lists what a step can name: Start's variables and what steps
   that run before it set. Publish refuses a placeholder that is always
   empty at that step.
 - **Expressions** (conditions, values) evaluate **subscript** access only:
   - `variables['attempts'] < 3` (While condition)
   - `variables['counter'] + 1` (Set state value)
-  - `step_results['mentor-1']['output']` (an earlier step's reply). Only
-    Agent, Classifier, Transform, Set state and While steps write
-    `step_results` (`stepHasResult`).
+  - `step_results['mentor-1']['output']` (an earlier step's reply). Agent,
+    Classifier, Transform, Set state and While steps write `step_results`
+    (`stepHasResult`, which the builder's lists follow), and so does File
+    Search on backend 6.1.0 and later, though `stepHasResult` leaves it out.
   - `variables['items'][0]`, `variables['items'][-1]` (first, last item)
   - `variables.counter` fails validation and evaluates to nothing.
 - `collectWorkflowVariables(nodes)` = Start's variables, names any Set
@@ -185,18 +225,25 @@ backend never sends them.
 A published workflow keeps running unchanged until someone edits and saves
 it — opening alone never writes.
 
-## Validation copy the editor rewrites
+## Validation messages
 
-The backend ends most messages with where it found the problem (`at
-nodes[2].data (field: instructions)`), and sends each line again in
-`error_details` / `warning_details` with its `node_id`. The editor links a
-line to that step and focuses the named field when it is opened, and words
-the backend's messages in terms of agents and step names: the
-agent-is-checked-at-run-time notice (shown once, not per step), an Agent
-step with no agent, one that uses the workflow's own run agent or an agent
-that no longer exists, an invalid Output Variable, a Classifier path that
-goes straight to End, two steps saving into one variable, and a Classifier
-model that is not switched on. The backend's connectivity check only
-exempts Start and End, so it warns about every Note;
-`withoutNoteConnectivityWarnings` drops those. Everything else is shown as
-the backend sent it.
+The editor shows `errors`, `warnings` and `notices` as the backend sends
+them; it no longer rewrites any into its own wording or drops any. Each
+line is linked to its step by the `node_id` of the entry at the same place
+in `error_details` / `warning_details` / `notice_details` (an entry whose
+`message` differs is ignored), and the same words about the same step show
+once. Opening a linked line centres, selects and opens the step; it no
+longer focuses a field. A Classifier **Try** likewise lists the backend's
+own `errors[]`, under its `detail` sentence when one is sent.
+
+Backend 6.1.0 and later word every message in the builder's labels, starting one
+about a step with its name (`Research step: No agent selected.`), and give
+each step that no path from Start reaches one notice (`'Draft step' isn't
+connected to the workflow.`) instead of checking it; Start, End and Notes
+get none. Earlier backends send no notices; they check every step, warn
+about each one with no connection at all, and warn that each Agent step's
+agent is checked at run time. The editor shows those as sent too.
+
+`withoutNoteConnectivityWarnings` is deprecated and no longer called: the
+backend no longer warns that a Note is not connected. It is still exported
+so existing imports keep compiling.

@@ -1,0 +1,5 @@
+{
+  "overlay": {
+    "assets/use-agent-chat-permissions.ts": "lib/iblai/use-agent-chat-permissions.ts"
+  }
+}
