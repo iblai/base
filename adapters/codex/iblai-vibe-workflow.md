@@ -62,8 +62,8 @@ feature:
 - `@iblai/iblai-js` 3.6.0 or later for the builder that stays quiet while
   you build (see Saving, validating, publishing); vibe-starter ships `^3.6.0`.
 - An agent to open the list from (`mentorId`): every new workflow is
-  **Start → Agent → End** with the Agent step bound to it, and newer
-  backends report nothing to fix in it. The list is organization-wide.
+  **Start → Agent → End** with the Agent step bound to it, and backend
+  6.1.0 and later report nothing to fix in it. The list is organization-wide.
 - A signed-in user: the editor loads each Agent step's settings by
   `username` and stays on its spinner without one.
 - `workflowsApiSlice` registered in the Redux store (Step 3) — it is **not**
@@ -167,19 +167,19 @@ export default function WorkflowEditorPage() {
 }
 ```
 
-`axdToken`, `baseWsUrl` and `redirectToAuthSpa` are the same three values
-the chat surface takes — the same `useAxdToken()`, `config.baseWsUrl()` and
-`lib/iblai/auth-utils` that `/iblai-vibe-agent-chat` wires. Resolve all of
-them inside the page, as the starter's home page does; a page component gets
-no other props from Next.js.
+`axdToken`, `baseWsUrl` and `redirectToAuthSpa` are the values
+`/iblai-vibe-agent-chat` wires (`useAxdToken()`, `config.baseWsUrl()`,
+`lib/iblai/auth-utils`); a page gets no other props, so resolve them inside it.
 
 Preview's composer stays disabled until the app reports the run agent's
-permissions loaded: `useAgentChatPermissions` (vibe-starter's `lib/iblai/`)
-loads its grants and marks them, keeping out anyone without chat access.
+permissions loaded. Copy `assets/use-agent-chat-permissions.ts` to
+`lib/iblai/use-agent-chat-permissions.ts` (vibe-starter already has it):
+`useAgentChatPermissions` loads the agent's grants, and the composer stays
+locked for a person they refuse. If they fail to load, it marks them loaded
+anyway, as the ibl.ai app does; the server's refusal is then the only gate.
 
-The editor fills its parent's height (`h-full`) rather than the window, so
-it sits under your navbar; the starter's `<main>` already gives it that
-height.
+The editor fills its parent's height (`h-full`), not the window, so it sits
+under your navbar; the starter's `<main>` gives it that height.
 
 ### Side-menu entry
 
@@ -297,7 +297,7 @@ become **Close Preview**, **New Chat** and **Publish**.
 
 - The sidebar lists every step `node-types` does not mark `planned`, in the
   order it sends them (a built-in list until it loads): **Core** — End,
-  Agent, Note · **Tools** — File Search, where the backend runs it · **Logic**
+  Agent, Note · **Tools** — File Search, on backend 6.1.0 and later · **Logic**
   — If / Else, While, Classifier · **Data** — Transform, Set State. Drag a
   step onto the canvas, or click it to drop it next to the selected step.
 - Steps connect left to right. If / Else has one row per condition plus
@@ -312,7 +312,7 @@ become **Close Preview**, **New Chat** and **Publish**.
   toolbar has Pan, Select (drag a box to select several steps), Undo, Redo
   and Zoom; each tooltip names its shortcut.
 - A saved step `node-types` marks `planned` (Guardrails, MCP, User Approval;
-  File Search where the backend does not run it) still shows on the canvas;
+  File Search before backend 6.1.0) still shows on the canvas;
   nothing new can add one, and publish refuses a connected one.
 - **On a phone** (below the `md` breakpoint): the sidebar becomes an **Add
   Step** button that opens the step list from the bottom, the settings panel
@@ -339,7 +339,7 @@ Opens on click (not on drag). What each step edits:
 | While | **Condition** (required), **Max Iterations** (default 10, at most 100) |
 | Transform | **Key** / **Value** expressions |
 | Set State | **Assign Value** → **To Variable** rows; **New** creates a variable |
-| File Search | Where the backend runs it: **Dataset** (**Select**, or **Change** once one is set, opens the workflow's own agent's Datasets tab to pick one document, and its **Add Resource** shows only with the grant `/iblai-vibe-agent-dataset` names in `agentSettings.rbacPermissions`; none = all of them) · **Max Results** (default 10; publish refuses anything outside 1–20) · **Query**, placeholders typed by hand (empty = the user's message). Later steps read the passages it found as `{{steps.<id>}}`; **Copy** and **Insert Variable or Step** do not offer it yet, so type its id. What it saves and its full result: [`references/node-data-model.md`](references/node-data-model.md) |
+| File Search | On backend 6.1.0 and later: **Dataset** (**Select**, or **Change** once one is set, opens the workflow's own agent's Datasets tab to pick one document, and its **Add Resource** shows only with the grant `/iblai-vibe-agent-dataset` names in `agentSettings.rbacPermissions`; none = all of them) · **Max Results** (default 10; publish refuses anything outside 1–20) · **Query**, placeholders typed by hand (empty = the user's message). Later steps read the passages it found as `{{steps.<id>}}`; **Copy** and **Insert Variable or Step** do not offer it yet, so type its id. What it saves and its full result: [`references/node-data-model.md`](references/node-data-model.md) |
 | End | Nothing to set; it sends the reply (below) |
 
 **End's reply.** Its panel says "Reply with whichever ran last: an Agent
@@ -413,20 +413,22 @@ Sends the message to a decision model and follows the path for its answer.
   hides it until one of those happens again.
 - Lines are the backend's messages as sent, errors (red) then warnings
   (amber). A line about one step is a link (**Show {step}**) that leaves
-  Preview, centres and selects the step and opens its settings; newer
-  backends start it with the step's name (`Research step: No agent selected.`).
+  Preview, centres and selects the step and opens its settings; from
+  backend 6.1.0 it starts with the step's name (`Research step: No agent selected.`).
 - Steps no path from Start reaches come last, in grey with an info icon
-  (`notices`, newer backends): runs skip them, and they never stop
+  (`notices`, backend 6.1.0 and later): runs skip them, and they never stop
   publishing. The header counts each kind (**Warnings and Errors · 2
   errors, 1 warning, 1 step not connected**), or reads **Not Connected · 2
-  steps** with only those. Older backends send no notices; they check every
-  step and warn about each one with no connection at all.
+  steps** with only those. Earlier backends send no notices; they check
+  every step and warn about each one with no connection at all.
 - **Save** (⌘S) patches now. **Publish** saves, validates and makes the
   workflow **Active** in one call; only errors refuse it (a `400` with
   `is_valid: false`). A new workflow is created Active.
 - **Activate** saves first, then activates; **Deactivate** and **Delete**
-  act directly. **Preview** also saves first — and runs only while the
-  workflow is Active ("Workflow is not active" otherwise).
+  act directly. **Preview** also saves first, then runs the saved workflow
+  for anyone who may edit it, Active or not. Saving also reaches an Active
+  workflow's users at once, unless the organization serves them the last
+  published copy.
 
 ## Related Exports
 
@@ -467,8 +469,6 @@ Options**, **Insert Variable or Step**).
 
 ## Important Notes
 
-- **Redux store**: Must include `mentorReducer`, `mentorMiddleware` **and**
-  `workflowsApiSlice` (reducer + middleware)
 - **`initializeDataLayer()`**: 5 args (v1.2+)
 - **`@reduxjs/toolkit`**: Deduplicated via webpack aliases in `next.config.ts`
 - **Peer deps**: `sonner` and `@iblai/iblai-web-mentor` must be installed
@@ -481,9 +481,9 @@ Options**, **Insert Variable or Step**).
 - **Two agent ids**: `mentorId` (the list's agent) only seeds new
   workflows. `entry_mentor_id` is the **run agent the backend creates for
   every workflow** (named after it, deleted with it): chatting with it runs
-  the workflow, Preview talks to it, an Agent step may not use it, and it
-  refuses an inactive workflow. An Agent step's own agent is
-  `definition.nodes[].data.mentor_id`.
+  the workflow, Preview talks to it, an Agent step may not use it, and
+  outside Preview it refuses an inactive workflow. An Agent step's own
+  agent is `definition.nodes[].data.mentor_id`.
 - **Definition is opaque to the API**: `definition.nodes` / `edges` are
   `unknown[]`; the editor owns the shapes (see the reference). A misnamed
   field is ignored by the backend and silently turns a step into a no-op.

@@ -13,35 +13,35 @@ where `dmUrl` is `${NEXT_PUBLIC_API_BASE_URL}/dm` (the starter's
 | GET | `workflows/` | List. Params `search`, `is_active`, `is_template`, `created_by`, `sort`, `limit`, `offset` |
 | POST | `workflows/` | Create `{ name, description?, definition? }` |
 | GET / PUT / PATCH / DELETE | `workflows/{unique_id}/` | One workflow; PATCH any of `name`, `description`, `definition`, `chat_name`, `chat_proactive_response`. The record carries `published_at` and `has_unpublished_changes` |
-| POST | `workflows/{unique_id}/validate/` | `{ is_valid, errors[], warnings[] }`, plus `error_details[]` / `warning_details[]` — the same lines as `{ message, node_id, edge_id }`. Newer backends add `notices[]` / `notice_details[]` in the same shape: the steps no path from Start reaches. Only `errors` make `is_valid` false |
+| POST | `workflows/{unique_id}/validate/` | `{ is_valid, errors[], warnings[] }`, plus `error_details[]` / `warning_details[]` — the same lines as `{ message, node_id, edge_id }`. Backend 6.1.0 and later add `notices[]` / `notice_details[]` in the same shape: the steps no path from Start reaches. Only `errors` make `is_valid` false |
 | POST | `workflows/{unique_id}/publish/` · `unpublish/` | Publish saves (optional `{ definition }`), validates and makes the workflow Active, answering the validation shape; a failed validation is a `400` with the same shape. `unpublish/` is an alias of `deactivate/` |
 | POST | `workflows/{unique_id}/activate/` · `deactivate/` | Activate validates and answers the validation shape (`400` when it finds errors) |
 | POST | `workflows/{unique_id}/classifier-test/` | Runs one **saved** Classifier step: `{ node_id, input (≤ 20,000 characters), variables? }` → `{ answer, confidence, probabilities, route, uncertain, output, model }`. A billed model call: `402` no credits, `429` spend limit, `502` model failed or not enabled, `400` with `errors[]` for settings that cannot run |
-| POST | `workflows/{unique_id}/chat/` | `{ message }` → `{ response, workflow_id, session_id }`; `400 {"detail": "Workflow is not active"}` unless the workflow is Active |
+| POST | `workflows/{unique_id}/chat/` | **Not on hosted ibl.ai**: it answers `404`, and the live schema leaves it out. Where a deployment serves it, `{ message }` → `{ response, workflow_id, session_id }`, and an inactive workflow gets `400 {"detail": "This workflow isn't active."}`. People chat with a workflow through its run agent (`entry_mentor_id`) |
 | GET | `workflows/node-types/` | The step catalogue: `{ node_types: { [id]: { label, category, executable, status?, description, required_fields, optional_fields, config_schema?, handles?, connections? } }, categories, connection_rules? }`; `status: "planned"` marks a step that cannot run yet |
 
 ## What publishing checks
 
 - Only `errors` refuse publish and activate; `warnings` and `notices` never
   do.
-- A step that no path from Start reaches never runs. Newer backends do not
-  check it either: each such step gets one notice instead of its own errors
+- A step that no path from Start reaches never runs. From backend 6.1.0
+  it is not checked either: each such step gets one notice instead of its own errors
   and warnings (`'Draft step' isn't connected to the workflow.`); Start,
-  End and Notes get none. Older backends send no `notices`; they check
+  End and Notes get none. Earlier backends send no `notices`; they check
   every step, warn about each one with no connection at all, and warn that
   each Agent step's agent is checked at run time.
-- Newer backends refuse a connection into Start (`'Check answer' can't
+- Backend 6.1.0 and later refuse a connection into Start (`'Check answer' can't
   connect to Start.`) or out of End (`'End step' can't connect to another
   step.`).
 - A connected step whose type is `planned` is refused.
-- Newer backends word each message in the builder's labels, starting one
+- Backend 6.1.0 and later word each message in the builder's labels, starting one
   about a step with its name: `Research step: No agent selected.`,
   `Classifier step: Category 2 needs a name.`, and about the whole
   workflow `Add an End step. The workflow replies when it reaches End.`
 
 ## Step connections
 
-On newer backends each `node_types` entry has a `connections` block:
+From backend 6.1.0 each `node_types` entry has a `connections` block:
 
 ```json
 { "while": { "connections": { "incoming": true, "outputs": [

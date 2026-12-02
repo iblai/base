@@ -17,7 +17,7 @@ no-op.
   id: string;                 // step id — what step_results['<id>'] and {{steps.<id>}} refer to
   type: string;               // 'start' | 'mentor' | 'end' | 'note' | 'classifier' | 'if-else'
                               // (API alias 'conditional') | 'while' | 'transform' | 'set-state'
-                              // | 'file-search' (offered where the backend runs it) — and, not
+                              // | 'file-search' (offered on backend 6.1.0 and later) — and, not
                               // offered for new steps: 'guardrails' | 'mcp' | 'user-approval'
   position: { x: number; y: number };
   data: NodeConfig;           // below
@@ -49,7 +49,7 @@ Branch handles:
 | End | none: the canvas draws no output points on it |
 
 Start accepts no incoming edge; a Note accepts none and is never executed.
-Newer backends refuse, at publish, an edge into Start or out of End, and
+Backend 6.1.0 and later refuse, at publish, an edge into Start or out of End, and
 list each type's inputs and outputs in `node-types` (see
 [`rest-api.md`](rest-api.md#step-connections)).
 `CLASSIFIER_HANDLES` and `classifierBranches(data)` give the Classifier's
@@ -60,7 +60,7 @@ category's edge and drops a removed one.
 ## A new workflow
 
 `WorkflowsList` creates every workflow with three steps and two edges.
-Newer backends report no errors, warnings or notices for it; older ones
+Backend 6.1.0 and later report no errors, warnings or notices for it; earlier ones
 only warn that the Agent step's agent is checked at run time.
 
 | `id` | `type` | `position` | `data` |
@@ -138,7 +138,7 @@ interface NodeConfig {
   // Set state
   assignments?: SetStateAssignment[];     // { id, variable, expression }
 
-  // File search (offered where the backend runs it)
+  // File search (offered on backend 6.1.0 and later)
   datasetId?: string;                     // one of the workflow's own agent's documents; unset = all of them
   datasetName?: string;                   // shown in the panel; the run ignores it
   maxResults?: number;                    // 1–20; the panel shows 10 until changed, and an unset value runs as 10
@@ -189,7 +189,7 @@ start with a letter, adds `_answer` to `fallback`, `next`, `true` and
   - `step_results['mentor-1']['output']` (an earlier step's reply). Agent,
     Classifier, Transform, Set state and While steps write `step_results`
     (`stepHasResult`, which the builder's lists follow), and so does File
-    Search where the backend runs it, though `stepHasResult` leaves it out.
+    Search on backend 6.1.0 and later, though `stepHasResult` leaves it out.
   - `variables['items'][0]`, `variables['items'][-1]` (first, last item)
   - `variables.counter` fails validation and evaluates to nothing.
 - `collectWorkflowVariables(nodes)` = Start's variables, names any Set
@@ -236,11 +236,11 @@ once. Opening a linked line centres, selects and opens the step; it no
 longer focuses a field. A Classifier **Try** likewise lists the backend's
 own `errors[]`, under its `detail` sentence when one is sent.
 
-Newer backends word every message in the builder's labels, starting one
+Backend 6.1.0 and later word every message in the builder's labels, starting one
 about a step with its name (`Research step: No agent selected.`), and give
 each step that no path from Start reaches one notice (`'Draft step' isn't
 connected to the workflow.`) instead of checking it; Start, End and Notes
-get none. Older backends send no notices; they check every step, warn
+get none. Earlier backends send no notices; they check every step, warn
 about each one with no connection at all, and warn that each Agent step's
 agent is checked at run time. The editor shows those as sent too.
 

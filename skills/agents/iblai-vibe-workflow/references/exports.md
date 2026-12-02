@@ -53,16 +53,19 @@ From `@iblai/iblai-js/data-layer` (`workflowsApiSlice`):
   uniqueId, data?: { definition? } }`) and `useActivateWorkflowMutation`
   answer `WorkflowValidationResponse` `{ is_valid, errors, warnings,
   notices?, error_details?, warning_details?, notice_details?, workflow? }`.
-  `notices` / `notice_details` come from newer backends: the steps no path
+  `notices` / `notice_details` come from backend 6.1.0 and later: the steps no path
   from Start reaches, which runs skip. Only `errors` stop publishing.
   `useUnpublishWorkflowMutation` and `useDeactivateWorkflowMutation` answer
   `{ workflow }`.
 - `useTestWorkflowClassifierMutation` (`{ org, uniqueId, data: { node_id,
   input, variables? } }` → `ClassifierTestResponse`)
 - `useChatWithWorkflowMutation` (`{ org, uniqueId, message }` →
-  `{ response, workflow_id, session_id }`), `useGetNodeTypesQuery` →
-  `{ node_types: Record<id, NodeTypeInfo>, categories }`. Newer backends
-  also send each type's `connections` and a top-level `connection_rules`,
+  `{ response, workflow_id, session_id }`) calls `chat/`, which hosted
+  ibl.ai does not serve (`404`); chat through the run agent instead
+  ([`rest-api.md`](rest-api.md)).
+- `useGetNodeTypesQuery` →
+  `{ node_types: Record<id, NodeTypeInfo>, categories }`. Backend 6.1.0 and
+  later also send each type's `connections` and a top-level `connection_rules`,
   which `NodeTypeInfo` / `NodeTypesResponse` do not type yet
   ([`rest-api.md`](rest-api.md#step-connections)).
 - Types: `Workflow` (`unique_id`, `name`, `definition`, `is_active`,
