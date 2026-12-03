@@ -3,6 +3,12 @@
 All notable changes to the [vibe](https://github.com/iblai/base) toolkit.
 
 
+## [2.32.0] - 2026-12-03
+
+### Added
+
+- the chat's Canvas, with HTML pages that run, file previews and versions; starter wiring for HTML previews
+
 ## [2.31.0] - 2026-12-02
 
 ### Added
