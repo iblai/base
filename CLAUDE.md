@@ -23,6 +23,7 @@ macOS, Windows, iOS, and Android — in about twenty minutes.
 | "Spec Kit", "spec-driven", "write a spec", "plan it before building", "constitution" | `/iblai-vibe-spec-kit` — the pinned Specify CLI, a constitution carrying ibl.ai's rules, then each feature as specify → clarify → plan → tasks → implement → converge; required for every new app (built from the user's description), recommended for headless projects and existing codebases |
 | "chat", "talk to the agent", "assistant" | The starter's `/` already chats; it needs an agent — `/setup` (pick or create) or `/iblai-vibe-agent-create`; customize with `/iblai-vibe-agent-chat` |
 | "an assistant on every page", "Default Agent in the header", "agent beside the page", "side panel chat", "master agent" | `/iblai-vibe-agent-assistant` — the SDK's Assistant (`MasterAgentProvider`, `MasterAgent`, `MasterAgentPanel`): a header button opening the Default Agent in a resizable panel beside the page |
+| "canvas", "artifact", "Open Canvas", "html preview", "the agent made a pdf / Word / Excel / Python file", "canvas versions" | `/iblai-vibe-agent-canvas` — the chat's Canvas: documents in an editor, code and data files read-only, pdf / Word / Excel previews, HTML pages run in a sandboxed frame, versions with Restore; the app adds `/api/html-preview`, `configureHtmlPreview`, two middleware changes and an icon (vibe-starter ships them). Canvas LMS is `/iblai-api-canvas-course-builder` |
 | "turn on web search / image generation / code interpreter for the agent", "agent capabilities", "where did the Tools tab go" | `/iblai-vibe-agent-tool` — the map of where each capability is switched now (Settings, Datasets, Grader, Support, Screen, MCP, Voice) |
 | "create an agent", "another agent" | `/iblai-vibe-agent-create` ★ → `/iblai-vibe-agent-setting` ★; every tab via `/iblai-vibe-agent` |
 | "users", "admins", "roles", "invite", "who can" | `/iblai-vibe-admin` (User/Admin mode, `/admin/users`), `/iblai-vibe-invite`, `/iblai-vibe-rbac` |
@@ -287,6 +288,7 @@ feature template (`templates/skill-template-feature.md`), and ≤ 400 lines.
 | `/iblai-vibe-agent-chat` | The in-process chat surface (message stream, canvas, voice, prompts) |
 | `/iblai-vibe-agent-chat-sidebar` | Wrap the chat with the SDK sidebar (projects, pinned/recent) |
 | `/iblai-vibe-agent-assistant` | The Assistant: a header button that docks the organization's Default Agent beside every page (resizable, full screen, phone overlay) |
+| `/iblai-vibe-agent-canvas` | The chat's Canvas: what opens where (editor, code view, pdf / Word / Excel, HTML pages that run), versions, export, and the preview route + middleware an app needs |
 | `/iblai-vibe-project` | Projects surface (files, instructions, assigned agents) |
 | `/iblai-vibe-agent-search` | Agent browser (starred, featured, custom, all) |
 | `/iblai-vibe-agent-create` ★ | Create an agent from the app (the SDK's Create Agent form, showing only the fields each person may set; server route + setup screen) |

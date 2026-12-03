@@ -65,6 +65,16 @@
       "goal": "write my app idea down as a spec and a plan before any code is written",
       "expectAny": ["iblai-vibe-spec-kit"],
       "forbid": ["iblai-vibe-design"]
+    },
+    {
+      "goal": "the HTML page my agent made in the canvas shows as code instead of running",
+      "expectAny": ["iblai-vibe-agent-canvas"],
+      "forbid": ["iblai-api-canvas-course-builder"]
+    },
+    {
+      "goal": "let users open the pdf and Excel files the agent shares, right next to the chat",
+      "expectAny": ["iblai-vibe-agent-canvas"],
+      "forbid": ["iblai-api-canvas-course-builder"]
     }
   ]
 }

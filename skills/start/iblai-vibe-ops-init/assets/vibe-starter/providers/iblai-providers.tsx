@@ -16,6 +16,9 @@
  *   }
  */
 
+// First, for its side effect: the canvas's HTML preview guard must be
+// listening before any listener the imports below add.
+import "@/lib/iblai/html-preview-frame";
 import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Provider as ReduxProvider } from "react-redux";
 import { usePathname, useRouter } from "next/navigation";

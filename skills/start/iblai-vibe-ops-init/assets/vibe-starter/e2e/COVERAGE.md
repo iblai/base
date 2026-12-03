@@ -44,6 +44,7 @@ project, a Pixel 7 viewport); `pnpm test:e2e:all` adds Firefox and WebKit.
 | R3 | api | the admin reads a member's metadata through /api/admin/user-metadata | `journeys/api.journey.spec.ts` |
 | R4 | api | reading metadata without a username is refused with 400 | `journeys/api.journey.spec.ts` |
 | R5 | api | a member is refused with 403 | `journeys/api.journey.spec.ts` |
+| R6 | api | /api/html-preview answers with the preview policy alone, never stored | `journeys/api.journey.spec.ts` |
 | P1 | mobile | a phone shows every page without sideways overflow | `journeys/mobile.journey.spec.ts` |
 | P2 | mobile | the drawer reaches Agents | `journeys/mobile.journey.spec.ts` |
 
