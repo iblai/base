@@ -1,0 +1,7 @@
+{
+  "overlay": {
+    "assets/html-preview-route.ts": "app/api/html-preview/route.ts",
+    "assets/html-preview-frame.ts": "lib/iblai/html-preview-frame.ts",
+    "assets/my-mentors.svg": "public/icons/my-mentors.svg"
+  }
+}

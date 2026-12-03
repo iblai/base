@@ -363,6 +363,7 @@ components), the wiring in BRAND.md.
 | `app/(app)/admin/**` | Admin mode only: users (+ invites), analytics tabs, billing, memory, organization (+ `OrgSettingsForm`) |
 | `app/setup/` | First-run: name the app, pick/create the agent → org metadata. Admins only; no navbar. |
 | `app/api/admin/**` | Server routes: `requireAdmin` (forwarded session token → `token/verify/`) then `Api-Token` calls |
+| `app/api/html-preview/route.ts`, `lib/iblai/html-preview-frame.ts` | The page the chat's canvas runs an agent's HTML files in, and where it is registered (the providers' first import); see `/iblai-vibe-agent-canvas` |
 | `lib/iblai/config.ts` | Env accessors; `apiKey()` is server-only |
 | `lib/iblai/tenant.ts` | `resolveAppTenant()`, `readTenants()`, `isTenantAdmin()` (not the SDK's `useIsAdmin`) |
 | `lib/iblai/admin-mode.tsx` | `AdminModeProvider` / `useAdminMode` — the User/Admin view |
@@ -385,6 +386,9 @@ components), the wiring in BRAND.md.
   `useOrgSettings` / `mergeAppNamespace`; never a secret.
 - Admin UI gates on `useAdminMode().adminMode`; admin *writes* gate on the server.
 - No `output: 'export'` — the admin routes need a server.
+- `middleware.ts` never matches `api/html-preview`, and `lib/iblai/html-preview-frame.ts` stays the
+  providers' first import; otherwise the canvas shows an agent's HTML pages as code, in production
+  only (`next dev` hides it). Add CSP hosts to the existing `applyCsp` arrays; keep `STORAGE_HOSTS`.
 
 ## SDK Imports
 

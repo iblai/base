@@ -7,7 +7,8 @@ import fs from 'node:fs';
  * calls them (the session token as `Authorization: Token …`): the admin gets
  * answers, bad input gets 400, a member gets 403. Nothing is created: the only
  * admin POST sends an empty name, which the route refuses before calling the
- * platform.
+ * platform. /api/html-preview, the page the chat's canvas runs HTML files in,
+ * needs no session and is checked for its headers alone.
  */
 const appHost = process.env.APP_HOST || 'http://localhost:3000';
 
@@ -58,5 +59,20 @@ test.describe('api journey', () => {
     test.skip(!headers, 'no member session saved by auth.setup.ts');
     const res = await page.request.post(`${appHost}/api/admin/agents`, { headers: headers!, data: { name: 'never created' } });
     expect(res.status()).toBe(403);
+  });
+
+  // The canvas runs an HTML file only when this answer's policy is exactly the
+  // SDK's; otherwise it shows the file's code. The middleware's policy must not
+  // reach it either: replacing it (production) or riding beside it report-only
+  // (`next dev`) both mean the middleware matches a path it must leave alone.
+  test('R6 · /api/html-preview answers with the preview policy alone, never stored', async ({ page }) => {
+    // Imported here, not at the top: Playwright loads specs as CommonJS, and
+    // this entry's CommonJS build cannot be required from them.
+    const { HTML_PREVIEW_CSP } = await import('@iblai/iblai-js/security');
+    const res = await page.request.get(`${appHost}/api/html-preview`);
+    expect(res.status()).toBe(200);
+    expect(res.headers()['content-security-policy']).toBe(HTML_PREVIEW_CSP);
+    expect(res.headers()['content-security-policy-report-only']).toBeUndefined();
+    expect(res.headers()['cache-control']).toBe('no-store');
   });
 });

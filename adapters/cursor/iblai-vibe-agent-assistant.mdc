@@ -97,8 +97,9 @@ a reload. Pass `agentId` to open one agent instead.
   one.
 - The page must be allowed to frame the ibl.ai app. vibe-starter's CSP
   (`applyCsp` in `middleware.ts`) already allows `https://*.iblai.app` and
-  `https://*.ibl.ai`. On a self-hosted domain, add the app's origin:
-  `applyCsp(request, { requestHeaders, frameSrc: ["https://mentorai.<domain>"] })`.
+  `https://*.ibl.ai`. On a self-hosted domain, add the app's origin to the
+  `frameSrc` array already in that call:
+  `frameSrc: ["blob:", ...STORAGE_HOSTS, "https://mentorai.<domain>"]`.
 
 ## Step 1: Add the provider
 

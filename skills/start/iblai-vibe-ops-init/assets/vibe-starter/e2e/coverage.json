@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "summary": { "totalCheckpoints": 31, "totalJourneys": 7 },
+  "summary": { "totalCheckpoints": 32, "totalJourneys": 7 },
   "journeys": [
     {
       "id": "sign-in",
@@ -73,13 +73,14 @@
     {
       "id": "api",
       "spec": "journeys/api.journey.spec.ts",
-      "sourceFiles": ["app/api/admin/agents/route.ts", "app/api/admin/user-metadata/route.ts"],
+      "sourceFiles": ["app/api/admin/agents/route.ts", "app/api/admin/user-metadata/route.ts", "app/api/html-preview/route.ts"],
       "checkpoints": [
         { "id": "R1", "name": "the admin lists the agents through /api/admin/agents" },
         { "id": "R2", "name": "creating an agent without a name is refused with 400" },
         { "id": "R3", "name": "the admin reads a member's metadata through /api/admin/user-metadata" },
         { "id": "R4", "name": "reading metadata without a username is refused with 400" },
-        { "id": "R5", "name": "a member is refused with 403" }
+        { "id": "R5", "name": "a member is refused with 403" },
+        { "id": "R6", "name": "/api/html-preview answers with the preview policy alone, never stored" }
       ]
     },
     {

@@ -1595,17 +1595,20 @@ import { PaywallGate } from "@/components/paywall-gate";
 
 The SDK's default policy allows `js.stripe.com`, `api.stripe.com` and `hooks.stripe.com`, not
 Stripe's embedded checkout; without these lines the pay modal stays empty on a production
-build (`pnpm dev` only reports the violation). Add them to the existing `applyCsp` call:
+build (`pnpm dev` only reports the violation). Add them to the existing `applyCsp` call, into
+the arrays already there (vibe-starter's `connectSrc` and `frameSrc` carry the chat canvas's
+`STORAGE_HOSTS`; a second key of the same name does not compile):
 
 ```ts
   return applyCsp(request, {
     requestHeaders,
     mode:
       process.env.NODE_ENV === 'development' ? 'report-only' : undefined,
-    // Stripe's embedded checkout (the paywall's pay modal).
+    // Stripe's embedded checkout (the paywall's pay modal), beside the
+    // storage hosts the chat's canvas reads shared files from.
     scriptSrc: ['https://checkout.stripe.com'],
-    connectSrc: ['https://checkout.stripe.com'],
-    frameSrc: ['https://checkout.stripe.com'],
+    connectSrc: [...STORAGE_HOSTS, 'https://checkout.stripe.com'],
+    frameSrc: ['blob:', ...STORAGE_HOSTS, 'https://checkout.stripe.com'],
     imgSrc: ['https://*.stripe.com'],
   });
 ```

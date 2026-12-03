@@ -148,6 +148,7 @@ app/
       users/  analytics/  billing/  memory/  organization/
   setup/page.tsx                  # First-run (admins): app name, pick/create agent
   api/admin/                      # agents (list/create), user-metadata (other users)
+  api/html-preview/route.ts       # The page the canvas runs an agent's HTML files in (middleware stays off it)
   sso-login-complete/             # SSO callback (outside the route group)
   layout.tsx                      # Root layout — <IblaiProviders>
 components/
@@ -156,10 +157,11 @@ components/
   settings/                       # app-preferences (user), org-settings (org)
   setup/                          # setup-screen
   ui/                             # shadcn/ui
-lib/iblai/                        # config, storage-service, auth-utils, tenant, admin-mode, metadata(-core), platform, admin-client
+lib/iblai/                        # config, storage-service, auth-utils, tenant, admin-mode, metadata(-core), platform, admin-client, html-preview-frame
 providers/iblai-providers.tsx     # Redux + Auth + Tenant + service worker + toaster
 store/iblai-store.ts              # RTK store (slice keys fixed by the SDK)
 public/sw.js                      # Offline service worker the SDK <Chat> registers
+public/icons/my-mentors.svg       # Icon the canvas's Ask Anything box loads from the app
 e2e/                              # Playwright journeys, COVERAGE.md + coverage.json, coverage.mjs (pnpm e2e:coverage)
 .env.example                      # → .env.local: org key, IBLAI_API_KEY, optional agent/app name
 iblai.env.example                 # → iblai.env: DOMAIN, PLATFORM, TOKEN
