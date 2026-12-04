@@ -3,13 +3,8 @@
 How a self-hosted ibl.ai platform is laid out on AWS. Two supported topologies:
 **single-server** (everything on one EC2 box — the default the infra CLI provisions)
 and **multi-server** (app nodes split from data nodes, with DB replicas). Both are
-stood up by [`iblai-infra-cli`](infra-cli.md) — Terraform builds the AWS resources,
+stood up by [the platform installer](installer.md) — Terraform builds the AWS resources,
 Ansible installs the platform.
-
-> Source repo: [github.com/iblai/infra-cli](https://github.com/iblai/infra-cli).
-> The diagrams in the source docs render as Mermaid on GitHub; the same facts are
-> captured as tables/lists below. To regenerate an image from a Mermaid source:
-> `npx @mermaid-js/mermaid-cli -i architecture.md -o architecture.png`.
 
 ## Single-server topology
 
@@ -62,8 +57,7 @@ read/write S3.
 
 ## Provisioning & setup flow
 
-The infra CLI runs the whole build in three phases (see [`infra-cli.md`](infra-cli.md)
-for the commands):
+The infra CLI runs the whole build in three phases (the installer's own documentation has the commands):
 
 1. **CLI wizard** (`iblai infra provision`): AWS credentials → project & compute
    config → network & SSH → domain & certificates → review & confirm.
@@ -90,6 +84,4 @@ inventory for a node (richer than the single-server diagram, which simplifies it
 | 8. iblai-web-frontend | The SPAs | Auth SPA, Agent SPA, Skills SPA |
 | 9. Final Steps | Auth wiring | OAuth2 Server, OIDC Provider |
 
-See [`infra-cli.md`](infra-cli.md) for exactly what each role configures and the
-full "what gets created" breakdown, and [`ami-pipeline.md`](ami-pipeline.md) for the
-AMI-baked variant used in staging.
+See [`ami-pipeline.md`](ami-pipeline.md) for the AMI-baked variant used in staging.
