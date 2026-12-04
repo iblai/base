@@ -152,7 +152,8 @@ Writes.
   - **PUT** `…/orgs/{org}/users/{user}/sessions/{session_id}/shared/` (`403`; tenant
     admins are not asked for one)
   - **POST** `…/orgs/{org}/users/{user}/mentors/{mentor}/create-call-credentials/`
-    (`400` `Invalid Session ID`)
+    (`400` `Invalid Session ID`). This endpoint accepts only
+    `Authorization: Token <axd_token>`; an `Api-Token` or a `dm_token` gets `403`.
   - **POST** `…/orgs/{org}/users/{user}/chat/files/upload-url/` (`403`)
 
 ## Example
