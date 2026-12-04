@@ -109,12 +109,6 @@ from `data:` and `blob:` addresses and the first three. So ask the agent
 for a self-contained page: inline data, inline SVG, or one of those
 libraries for charts.
 
-What it does not hold in, as the SDK itself says: a page can still send out
-a little of what it holds through DNS lookups, can replace what is on the
-clipboard when someone clicks in it, and in Safari, Firefox and phone
-browsers a page that never stops running can freeze the tab. Treat a
-previewed page as a stranger's page, and never type a password into one.
-
 - A page that floods the app with messages, or keeps taking the keyboard
   without a click into it, is stopped and shown with its scripts off, with
   **Run Again**.
