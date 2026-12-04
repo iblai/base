@@ -63,7 +63,7 @@ An org-wide `enable_memsearch` flag gates the whole feature (see `memsearch-stat
 
 - **GET** `…/users/{username}/mentors/{mentor}/mentor-memories-list/?page={n}&page_size={n}&category={slug}&my_memory={bool}&user_id={id}&email={e}&start_date={yyyy-MM-dd}&end_date={yyyy-MM-dd}` — paged flat list for one agent.
 - **GET** `…/users/{username}/mentors/{mentor}/mentor-memories/?my_memory={bool}&user_id={id}&email={e}&start_date=&end_date=` — the same memories grouped by category.
-- **GET** `{u}/mentor-memories/?mentor={agent}&user_id={id}&email={e}&start_date=&end_date=` — the user's agent memories across **all** agents; add `?mentor=` to scope to one. Twin spelling: `{u}/agent-memories/`.
+- **GET** `{u}/mentor-memories/?mentor={agent}&user_id={username}&email={e}&start_date=&end_date=` — the caller's agent memories across **all** agents; add `?mentor=` to scope to one. The path does not choose the user: `user_id` (a username) lists another user's and needs `Ibl.Mentor/Memory/list` on that user's memories, else `403`. A username outside the organization returns `404` to a caller who may list every user's memories, `403` to anyone else. Twin spelling: `{u}/agent-memories/`.
 
 ### Categories
 

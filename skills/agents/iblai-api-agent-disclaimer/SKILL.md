@@ -19,6 +19,8 @@ when adding legal or advisory notices users must see or accept. The UI twin is
 - **Header:** `Authorization: Api-Token $IBLAI_API_KEY` on every request.
 - **Path vars:** `{org}` = `$IBLAI_ORG`, `{username}` = `$IBLAI_USERNAME`,
   `{mentor}` = the agent's unique id (e.g. `d17dc729-60fd-4363-81a0-f67d9318b03e`).
+- On `disclaimers/` and `disclaimer-agreements/`, `{org}` must be the token's
+  organization and `{username}` the caller; anything else returns `403`.
 - Not connected yet? Run **`/iblai-api-login`** first to populate `IBLAI_ORG`,
   `IBLAI_USERNAME`, and `IBLAI_API_KEY`.
 
