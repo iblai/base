@@ -127,9 +127,8 @@ started):
   ```
 - **Option B — enterprise.** For full backend infrastructure, request an enterprise
   license (full backend codebase) at [ibl.ai/contact](https://ibl.ai/contact). If you
-  already have the Docker images, deploy them via
-  [iblai/infra-cli](https://github.com/iblai/infra-cli) (see
-  `/iblai-api-infrastructure`).
+  already have the Docker images, deploy them with the installer the ibl.ai team
+  provides (see `/iblai-api-infrastructure`).
 - **Desktop & mobile:** native build instructions in the repo's `docs/development.md`;
   full deployment in `docs/standalone-deployment.md`.
 
@@ -250,17 +249,11 @@ analytics/billing/users/notifications — and the conversational AI API). Visit
 
 ---
 
-## iblai/iblai-infra-cli — the deploy layer
+## Self-hosting — the deploy layer
 
-> **[github.com/iblai/infra-cli](https://github.com/iblai/infra-cli)**
+Deploy the ibl.ai platform on **your own infrastructure**, your AWS or GCP account or
+your own servers, with an installer the ibl.ai team provides to licensed customers
+([ibl.ai/contact](https://ibl.ai/contact)). This is the alternative to running
+against the hosted `api.iblai.app`.
 
-Deploy the ibl.ai platform on **your own infrastructure** — your AWS account or your
-own servers — with Terraform + Ansible, given access to the backend images. This is
-the alternative to running against the hosted `api.iblai.app`: the os and lms sample
-apps and the api skills all point at *some* backend, and this repo is how you stand up
-that backend yourself.
-
-Its doc isn't reproduced here — the full infrastructure reference (the CLI,
-AMI-based launch pipeline, single- vs. multi-server AWS architecture, and edX SSO
-setup) lives in the **`/iblai-api-infrastructure`** skill. Reach for it when you need
-to self-host rather than use the hosted backend.
+The infrastructure reference lives in the **`/iblai-api-infrastructure`** skill.
