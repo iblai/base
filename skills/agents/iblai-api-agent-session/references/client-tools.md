@@ -129,7 +129,9 @@ An agent that runs a workflow (its settings show `is_workflow: true`) takes
 `client_tools` like any other agent; its own `enable_client_tools` decides.
 Every agent step of the workflow is offered the turn's tools, and its calls
 arrive on the same stream with the turn's `generation_id`, answered the same
-way. A step whose agent has `enable_client_tools` off, or whose agent cannot
+way. A step's call `id` is prefixed with the step's own run id, so it matches no
+`tool_call` display frame; answer with the `id` exactly as the frame gives it.
+A step whose agent has `enable_client_tools` off, or whose agent cannot
 call tools, runs without them. A call waits at most for the rest of its step
 (120 seconds); a step that runs out of time while a call waits sends
 `client_tool_call.cancelled` with the call's `id`, and the workflow carries on
