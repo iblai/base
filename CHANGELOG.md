@@ -3,6 +3,12 @@
 All notable changes to the [vibe](https://github.com/iblai/base) toolkit.
 
 
+## [2.32.1] - 2026-12-07
+
+### Documentation
+
+- trim the HTML preview limits paragraph from the Canvas skill
+
 ## [2.32.0] - 2026-12-03
 
 ### Added
