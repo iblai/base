@@ -35,5 +35,13 @@
   "iblai-vibe-course-access": {
     "all": true,
     "reason": "documents v1-era course hooks: useGetDepartmentMemberCheckQuery is gone from the v2 runtime entirely, useCourseNavigator/exam/enrollment hooks are d.ts gaps — the skill needs a v2 rewrite"
+  },
+  "iblai-vibe-studio": {
+    "targets": ["app/(app)/admin/studio/page.tsx", "app/(app)/admin/studio/[courseKey]/page.tsx"],
+    "reason": "thin route wrappers that mount this skill's own components; the fence error parser cannot read '(app)' paths, so their imports of components/studio/* are never stubbed — the components themselves are typechecked"
+  },
+  "iblai-vibe-certificate": {
+    "targets": ["components/certificates/certificate-view.tsx", "app/(app)/credentials/[id]/page.tsx"],
+    "reason": "PublicCertificate and useTenantLogo ship in a newer @iblai/iblai-js than vibe-starter pins (the skill's prerequisite says to upgrade); drop this entry once the starter moves up"
   }
 }

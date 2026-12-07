@@ -44,6 +44,8 @@ macOS, Windows, iOS, and Android — in about twenty minutes.
 | "sandbox", "run code", "virtual machine", "what can the agent reach", "give the agent an API key" | `/iblai-vibe-agent-sandbox` (pick the kind) → `/iblai-vibe-agent-virtual-machine` (one agent's egress, network, environment variables), `/iblai-vibe-virtual-machine` (the org's networks + environment variables) |
 | "MCP", "connector", "connect GitHub / Google Drive / Linear to the agent", "let users switch a connector off", "OAuth client id for a connector" | `/iblai-vibe-agent-mcp` — the tab (Featured / Directory, per-agent switch, sign-in scope, the org's own OAuth app) and the chat's MCP panel; REST in `/iblai-api-agent-mcp` |
 | "Studio", "Open edX", "xblock", "build a course on our LMS", section / subsection / unit, grading policy, publish | `/iblai-api-studio` — the index; `/iblai-api-studio-auth` first (browser session → `studio.env`), then the `iblai-api-studio-*` skill for the piece |
+| "create courses in my app", "Studio inside the app", "embed the course outline", "course settings page" | `/iblai-vibe-studio` — create a course through the Data Manager's Studio proxy, edit its catalog settings, and embed Studio's own outline signed in with a one-time code (Studio must allow your origin to frame it) |
+| "certificate page", "share / verify a certificate", "issue / revoke a certificate", "Add to LinkedIn" | `/iblai-vibe-certificate` — the SDK's `PublicCertificate` on a public `/certificates/<id>` and an in-app route, the profile's `certificateUrl`, issue and revoke as the admin; REST in `/iblai-api-credential` |
 | anything with no component | `/iblai-vibe-api` — server route + `Api-Token`, and the matching `iblai-api-*` skill (same repo) |
 | "configure / operate the org from the terminal, a script, CI" (no app) | `/iblai-api-login`, then the `iblai-api-*` skill for that family — `curl`, never UI |
 | "chat with a deployed agent from my assistant" | `/iblai-api-agent-chat` (hosted MCP server) or `/iblai-api-agent-session` (raw REST/SSE) |
@@ -333,6 +335,9 @@ selling items via Stripe Connect: `/iblai-vibe-monetization-onboard`,
 `/iblai-vibe-monetization-configure`, `/iblai-vibe-monetization-checkout`,
 `/iblai-vibe-monetization-subscription`, `/iblai-vibe-monetization-analytics`), `/iblai-vibe-application` (admissions gate),
 `/iblai-vibe-course-access`, `/iblai-vibe-course-create`,
+`/iblai-vibe-studio` (course workspace: create, settings, embedded Studio
+outline), `/iblai-vibe-certificate` (shareable certificate pages; issue and
+revoke),
 `/iblai-vibe-crm-overview`, `/iblai-vibe-workflow`, `/iblai-vibe-onboard`,
 `/iblai-vibe-house-journeys` (official apps only: the OS's three first-run journeys),
 `/iblai-vibe-local-llm`, `/iblai-vibe-os-agent-code-mode` (the OS app's
