@@ -187,6 +187,7 @@
       "iblai-vibe-crm-overview",
       "iblai-api-org",
       "iblai-api-integration",
+      "iblai-api-secret",
       "iblai-api-token",
       "iblai-api-crm",
       "iblai-api-external-service-proxy"

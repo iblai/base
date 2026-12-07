@@ -28,7 +28,7 @@ providers or services, or issuing API keys.
 Third-party model provider keys. DM base: `/api/ai-account/…`.
 
 - **GET** `https://api.iblai.app/dm/api/ai-account/orgs/{org}/masked-llm-credential/` — list configured providers (masked).
-- **GET** `https://api.iblai.app/dm/api/ai-account/orgs/{org}/credential/schema/` — provider field schema.
+- **GET** `https://api.iblai.app/dm/api/ai-account/orgs/{org}/credential/schema/` — provider field schema, as `[{ name, display_name, schema, service_info }]`. `name` is the provider key; show `display_name`, which equals `name` until ibl.ai sets one.
 - **GET** `https://api.iblai.app/dm/api/ai-mentor/orgs/{org}/users/{username}/mentor/llms/` — available provider list.
 - **GET** `https://api.iblai.app/dm/api/ai-account/orgs/{org}/users/{username}/default-llm-key-usage` — whether the organization may borrow ibl.ai’s LLM keys: `{"use_main_llm_key": true}` (or `false`) once the switch is stored, `{"use_main_credentials": false}` when it never was. It reports the stored switch only, which ibl.ai sets; a free trial or the deployment default can still let the organization borrow.
 
@@ -39,7 +39,7 @@ DM base: `/api/ai-account/…`.
 
 - **GET** `https://api.iblai.app/dm/api/ai-account/orgs/{org}/integration-credential/[?name=]` — list credentials as `[{ id, name, value, platform }]`. An admin gets every credential with its sensitive fields masked; `?unmask_sensitive_fields=true` returns them in full to an admin of `{org}`, for the organization's own credentials only (see `/iblai-vibe-credential` for the token grant). Anyone else gets only the non-sensitive fields.
 - **GET** `https://api.iblai.app/dm/api/ai-account/orgs/{org}/masked-integration-credential/` — list configured services (masked).
-- **GET** `https://api.iblai.app/dm/api/ai-account/orgs/{org}/integration-credential/schema/v2/[?name=]` — each service's fields with `is_sensitive` (and `required: false` on an optional one).
+- **GET** `https://api.iblai.app/dm/api/ai-account/orgs/{org}/integration-credential/schema/v2/[?name=]` — each service's fields with `is_sensitive` (and `required: false` on an optional one), as `[{ name, display_name, schema, service_info }]`. Show `display_name` and send `name`.
 
 ### APIs
 

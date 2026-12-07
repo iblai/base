@@ -116,7 +116,7 @@ script, a CI job, or your own backend. [How they differ →](docs/skill-kinds.md
 | [`start/`](skills/start) | The first conversation, connecting your organization, sign-in, the starter, Spec Kit | 12 |
 | [`agents/`](skills/agents) | Chat, browse, create, and configure agents — every settings tab | 64 |
 | [`users/`](skills/users) | Profiles, custom user data, memories, roles and admins, invitations, the official apps' first-run journeys | 19 |
-| [`organizations/`](skills/organizations) | Organization settings and metadata, branding, integrations | 10 |
+| [`organizations/`](skills/organizations) | Organization settings and metadata, branding, integrations | 11 |
 | [`billing/`](skills/billing) | How you are charged, credits, spend caps, what happens when they run out, choosing a pricing rail | 6 |
 | [`monetization/`](skills/monetization) | Charge your users: app paywall, item sales, subscriptions, revenue | 7 |
 | [`analytics/`](skills/analytics) | Usage, users, topics, transcripts, costs, reports | 2 |
