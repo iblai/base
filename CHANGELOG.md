@@ -3,6 +3,12 @@
 All notable changes to the [vibe](https://github.com/iblai/base) toolkit.
 
 
+## [2.33.0] - 2026-12-07
+
+### Added
+
+- lms studio certificate skills
+
 ## [2.32.2] - 2026-12-07
 
 ### Documentation
