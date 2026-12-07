@@ -66,9 +66,11 @@ not guaranteed to be retrieved if higher-scoring eligible documents fill the top
 OpenAI-style function definitions for tools that run on the user's machine (`read_page`,
 `click`). When the agent calls one, the stream carries a `client_tool_call` frame; the
 client runs the tool and posts the output to `/v1/chat/tool-results`, and the agent continues
-on the same turn. The agent must have `enable_client_tools` on, the definitions are sent
-on every turn that may use them (nothing is stored on the session), and an unanswered call
-fails after at most 300 seconds. Frame shapes, limits and status codes:
+on the same turn. The agent must have `enable_client_tools` on (and its organization
+must not have turned client tools off), the definitions are sent on every turn that may use
+them (nothing is stored on the session), and an unanswered call fails after at most 300
+seconds. Workflow agents and sessions with no user (anonymous, shareable link, privacy
+mode) take them too. Frame shapes, limits and status codes:
 [`references/client-tools.md`](references/client-tools.md).
 
 ## Reads
@@ -125,7 +127,8 @@ fails after at most 300 seconds. Frame shapes, limits and status codes:
   ```
   `200 {"detail": "Accepted"}`; `404` when no call of yours is waiting under that id
   (timed out, finished, or not yours); `409` when it was already answered. Post with the
-  credential that started the turn.
+  credential that started the turn, or, on a session with no user, with its session
+  token in `X-Session-Token`.
 - **POST** `…/dm/api/ai-mentor/orgs/{org}/users/{user}/sessions/` — create/retrieve a
   session (`ChatSessionView`; the body's `mentor` field picks the agent). Or let the
   first chat turn create one by passing a new `session_id`.

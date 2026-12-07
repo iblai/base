@@ -10,7 +10,7 @@ where `dmUrl` is `${NEXT_PUBLIC_API_BASE_URL}/dm` (the starter's
 
 | Method | Path | Purpose |
 |---|---|---|
-| GET | `workflows/` | List. Params `search`, `is_active`, `is_template`, `created_by`, `sort`, `limit`, `offset` |
+| GET | `workflows/` | List. Params `search`, `is_active`, `is_template`, `created_by`, `sort`, `limit`, `offset`, and `agent_id` (a run agent's `unique_id`: only the workflow it runs; `400` when not a UUID) |
 | POST | `workflows/` | Create `{ name, description?, definition? }` |
 | GET / PUT / PATCH / DELETE | `workflows/{unique_id}/` | One workflow; PATCH any of `name`, `description`, `definition`, `chat_name`, `chat_proactive_response`. The record carries `published_at` and `has_unpublished_changes` |
 | POST | `workflows/{unique_id}/validate/` | `{ is_valid, errors[], warnings[] }`, plus `error_details[]` / `warning_details[]` — the same lines as `{ message, node_id, edge_id }`. Backend 6.1.0 and later add `notices[]` / `notice_details[]` in the same shape: the steps no path from Start reaches. Only `errors` make `is_valid` false |
