@@ -3,7 +3,7 @@
 An automated GitHub Actions pipeline that launches an isolated staging environment
 from a pre-built **golden AMI**, runs the Playwright E2E suite against it, and tears
 it down. Used for `stg1`–`stg4`. This is the CI counterpart to a
-[Terraform/Ansible provision](infra-cli.md): most of the AWS infrastructure is
+[Terraform/Ansible provision](installer.md): most of the AWS infrastructure is
 permanent and reused; only the EC2 instance is ephemeral.
 
 ## Pipeline at a glance
@@ -60,7 +60,7 @@ it to Oracle Cloud Container Registry (OCIR). Runs on an `ubuntu-latest` runner.
 ### 2. Launch EC2 from AMI
 
 Provisions a fresh EC2 into the existing VPC/subnet/security group, via boto3 inside
-the `iblai-infra-cli` tool:
+the platform installer:
 
 1. `ec2:RunInstances` with the AMI ID, `t3.2xlarge`, 200 GB gp3 volume.
 2. Wait for `running`.
@@ -139,7 +139,7 @@ when tests fail. VPC, ALB, Route53, and S3 persist for the next launch.
 
 | Repo | Role |
 | --- | --- |
-| [`iblai-infra-cli`](https://github.com/iblai/infra-cli) | CLI with `service-update`, Ansible playbooks, Terraform templates |
+| The platform installer | CLI with `service-update`, Ansible playbooks, Terraform templates |
 | `iblai-web-ops` | Reusable GitHub Actions workflows (OCI test runner, Docker builds, domain locking) |
 | `iblai-prod-images` | Container image version pins (DM, edX, SPAs) |
 | `mentorai` | SPA source, Playwright tests, PR-validation workflows |
