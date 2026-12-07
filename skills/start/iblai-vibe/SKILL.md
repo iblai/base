@@ -49,6 +49,7 @@ what: [docs/catalogue.md#core](https://raw.githubusercontent.com/iblai/vibe/refs
 | Ship: a URL; macOS / Windows / iOS / Android; the stores | `/iblai-vibe-ops-deploy`, `/iblai-vibe-ops-build`, `/iblai-vibe-ops-release`, `/iblai-vibe-windows-msix`, `/iblai-vibe-iconography` | `iblai-api-infrastructure` (self-host) |
 | Test before showing work (build, tests, a browser touch test); upgrade | `/iblai-vibe-ops-test`, `/iblai-vibe-ops-upgrade` | — |
 | Courses, applications, CRM, workflows, local LLMs | `/iblai-vibe-course-access`, `-course-create`, `-application`, `-crm-overview`, `-workflow`, `-local-llm` | `iblai-api-catalog`, `apply`, `crm` |
+| Course authoring in the app (create, settings, embedded Studio outline); shareable certificate pages, issuing and revoking | `/iblai-vibe-studio`, `/iblai-vibe-certificate` | `iblai-api-studio`, `credential` |
 | **Anything with no component** | `/iblai-vibe-api` — server route + `Api-Token` inside the app | the `iblai-api-*` skill for that family (51) |
 
 Not sure? Run `/iblai-vibe-ops-init` — the starter already has the first

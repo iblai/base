@@ -120,7 +120,7 @@ script, a CI job, or your own backend. [How they differ →](docs/skill-kinds.md
 | [`billing/`](skills/billing) | How you are charged, credits, spend caps, what happens when they run out, choosing a pricing rail | 6 |
 | [`monetization/`](skills/monetization) | Charge your users: app paywall, item sales, subscriptions, revenue | 7 |
 | [`analytics/`](skills/analytics) | Usage, users, topics, transcripts, costs, reports | 2 |
-| [`content/`](skills/content) | Courses, catalog, credentials, admissions, Open edX Studio, avatar video | 26 |
+| [`content/`](skills/content) | Courses, catalog, credentials and certificate pages, admissions, Open edX Studio, avatar video | 28 |
 | [`ship/`](skills/ship) | Test, deploy, hosting, native builds, app stores | 12 |
 | [`security/`](skills/security) | Authorized-use security work | 8 |
 

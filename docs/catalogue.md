@@ -16,7 +16,7 @@ six data families almost every app reads or writes (the section right below).
 | [`billing/`](#billing) | How you are charged, credits, spend caps, and which rail to charge your users on. | 6 |
 | [`monetization/`](#monetization) | Charge your users: pay-to-enter app paywall, or per-item sales on Stripe Connect — onboard, configure, checkout, subscriptions, revenue analytics. | 7 |
 | [`analytics/`](#analytics) | Usage, users, topics, transcripts, costs, audit, reports — org-wide or per agent. | 2 |
-| [`content/`](#content) | Courses, catalog, credentials, admissions — and other LMSs. | 26 |
+| [`content/`](#content) | Courses, catalog, credentials, admissions — and other LMSs. | 28 |
 | [`ship/`](#ship) | Test, deploy, native builds, app stores, icons, polish, self-hosting. | 12 |
 | [`security/`](#security) | Authorized-use security work, unrelated to the platform. | 8 |
 
@@ -245,8 +245,10 @@ word ("memory", "settings", "metadata") exists at four scopes.
 | [`/iblai-api-studio-team`](../skills/content/iblai-api-studio-team/SKILL.md) | 🔌 api | Manage an Open edX course team on Studio |
 | [`/iblai-api-studio-unit`](../skills/content/iblai-api-studio-unit/SKILL.md) | 🔌 api | Manage units (vertical blocks) of an Open edX course on Studio |
 | [`/iblai-vibe-application`](../skills/content/iblai-vibe-application/SKILL.md) | 🖥️ ui | Add the platform application gate (admissions) |
+| [`/iblai-vibe-certificate`](../skills/content/iblai-vibe-certificate/SKILL.md) | 🖥️ ui | Shareable, verifiable certificate pages for the certificates your organization issues |
 | [`/iblai-vibe-course-access`](../skills/content/iblai-vibe-course-access/SKILL.md) | 🖥️ ui | Add course-content pages (the edX course-viewing UI) to your Next.js app |
 | [`/iblai-vibe-course-create`](../skills/content/iblai-vibe-course-create/SKILL.md) | 🔌 api | Use this skill when a user asks to create, draft, scaffold, generate, or publish a course on ibl.ai / OpenEdX |
+| [`/iblai-vibe-studio`](../skills/content/iblai-vibe-studio/SKILL.md) | 🖥️ ui | Course authoring inside your app, the way the ibl.ai LMS does it |
 
 ## Ship
 
@@ -282,4 +284,4 @@ word ("memory", "settings", "metadata") exists at four scopes.
 | [`/iblai-vibe-security-prompt-injection`](../skills/security/iblai-vibe-security-prompt-injection/SKILL.md) | 🛡️ security | Audit applications for AI prompt injection, agent security, and LLM permission boundary vulnerabilities |
 | [`/iblai-vibe-security-recon`](../skills/security/iblai-vibe-security-recon/SKILL.md) | 🛡️ security | Perform structured reconnaissance and attack surface enumeration for authorized penetration tests, CTF challenges, and bug bounty programs |
 
-Total: 166 skills.
+Total: 168 skills.
