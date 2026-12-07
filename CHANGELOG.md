@@ -3,6 +3,12 @@
 All notable changes to the [vibe](https://github.com/iblai/base) toolkit.
 
 
+## [2.32.2] - 2026-12-07
+
+### Documentation
+
+- the platform installer comes from the ibl.ai team
+
 ## [2.32.1] - 2026-12-07
 
 ### Documentation
