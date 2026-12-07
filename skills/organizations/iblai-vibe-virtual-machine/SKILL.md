@@ -46,6 +46,8 @@ agent happens on its Sandbox tab — see `/iblai-vibe-agent-virtual-machine`.
   Ephemeral Virtual Machine on in the first place.
 - **`/iblai-vibe-account`** — the settings page that hosts both, with the
   rest of Secrets (**LLMs**, **Services**) and the **API** page.
+- **`/iblai-api-secret`** — the secrets vault an environment variable can
+  read its value from (`secret_id`).
 - **`/iblai-vibe-credential`** — the RBAC that lets a token list and
   unmask the Services keys (integration credentials) an environment
   variable can read its value from.
@@ -204,8 +206,8 @@ For custom UI. Both records live under
 
 | Method | Body / notes |
 |---|---|
-| GET | `[{ id, name, env_var, allow_hosts, source_credential_id, source_field, created_at, updated_at }]` — never a value |
-| POST | `{ "name", "env_var": "ACME_API_KEY", "allow_hosts": ["api.acme.com:443"], "value": "…" }` **or** `{ …, "source_credential_id": 7, "source_field": "key" }` to read a Services key — exactly one form |
+| GET | `[{ id, name, env_var, allow_hosts, source_credential_id, source_field, secret_id, created_at, updated_at }]` — never a value. `secret_id` is `null` unless the variable reads a vault secret |
+| POST | `{ "name", "env_var": "ACME_API_KEY", "allow_hosts": ["api.acme.com:443"], "value": "…" }` **or** `{ …, "source_credential_id": 7, "source_field": "key" }` to read a Services key **or** `{ …, "secret_id": 5 }` to read a vault secret (`/iblai-api-secret`) — exactly one form |
 | PATCH | keyed by `{ "env_var": "ACME_API_KEY" }`; send only what changes. `env_var` itself cannot change |
 | DELETE | `{ "env_var": "ACME_API_KEY" }` → 204; also turns it off for every agent |
 
@@ -216,6 +218,12 @@ used. The field to read is the service's one sensitive field (`key` for
 Stripe, ElevenLabs and HeyGen); a service signed in with `client_id` /
 `client_secret` has none, and only ibl.ai can use its key. The rest of the
 Services REST surface is in `/iblai-api-integration`.
+
+A vault secret for the third form comes from `GET /v1/secrets` (an
+organization's or an agent's secret, never a personal one); a rotation there
+reaches the variable on the next virtual machine. While a variable reads a
+vault secret, deleting that secret is refused with `409`. The vault's REST
+surface is in `/iblai-api-secret`.
 
 ### Validation the UI mirrors
 

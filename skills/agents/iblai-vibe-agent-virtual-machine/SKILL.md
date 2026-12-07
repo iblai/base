@@ -249,7 +249,7 @@ Read from `GET`, written with `PUT` on
 |---|---|---|
 | `virtual_machine_egress` | `"none" \| "registries" \| "public" \| "custom"` | same |
 | `virtual_machine_network_policy` | `{ id, name, allowed_hosts }` or `null` | written as `virtual_machine_network_policy_id: number \| null` |
-| `virtual_machine_secrets` | `[{ id, name, env_var, allow_hosts, source_credential_id }]` | written as `virtual_machine_secret_ids: number[]` — replaces the whole set, `[]` turns all off |
+| `virtual_machine_secrets` | `[{ id, name, env_var, allow_hosts, source_credential_id, secret_id }]` | written as `virtual_machine_secret_ids: number[]` — replaces the whole set, `[]` turns all off. A variable that reads another agent's vault secret (`/iblai-api-secret`) is refused with `400` |
 
 The backend binds environment variables only to an agent with network
 access (`public` or `custom`). The network and environment variable
