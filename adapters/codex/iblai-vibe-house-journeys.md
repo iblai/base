@@ -4,6 +4,10 @@
 
 # /iblai-vibe-house-journeys
 
+The full checklist for an official app (platform switcher, `main` users, credits, out of
+credits, languages, proof) is in `/iblai-vibe-start` → "An ibl.ai official app: the checklist";
+this skill builds its first-run lines.
+
 **Only for ibl.ai official apps.** Run this skill only when the user explicitly says the app
 is an ibl.ai official app ("make an ibl.ai official app", "this is an official ibl.ai app").
 Any other app — a customer's, a demo, an unspecified one — keeps vibe-starter's default first
@@ -30,7 +34,9 @@ user — plus the organization's own form for its members:
   `OnboardingWizard` setup flow — organization → sector → invite your team → done — once per
   session until it is completed. Then the Stripe path: the credit badge (plan, **Upgrade**,
   **Add Credits**, **Manage Usage**; the SDK runs every checkout) and the Billing tab of the
-  account dialog, where a 402 lands.
+  account dialog. Out of credits, they get the plan picker on the page in change mode
+  (**Add One-Time Credits** → Admin mode on → Billing); a member gets the contact-your-admin
+  notice (`/iblai-vibe-credit-exhaustion`).
 - **A member.** The form the admin authored in the account dialog's Onboarding tab, with its
   agent on the last step, at `/platform/<org>/onboarding` until they answer; nothing when none is set up.
 

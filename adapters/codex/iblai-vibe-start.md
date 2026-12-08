@@ -13,6 +13,30 @@ and wiring SSO into something that only needed a server token).
 > Sign-in mechanics and the three architectures in full: [docs/auth-model.md](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/docs/auth-model.md).
 > The entities every app is built on: [docs/domain-model.md](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/docs/domain-model.md).
 
+## An ibl.ai official app: the checklist
+
+Only when the user says the app is an **ibl.ai official app** (the OS, the CRM,
+the SIS, Recruit, Base — not a customer's app or a demo; when in doubt, ask).
+Its answers are fixed: `PROJECT=new`, `ARCHITECTURE=multi-org`,
+`ACCESS=members`. Show the user this list, build it in this order, and call the
+app done only when every line passes its check.
+
+| # | What it must do | Skill | Done when |
+|---|---|---|---|
+| 1 | **The platform is in the URL.** Every page lives under `/platform/<org>/…`; the app runs on the house shell (the SDK sidebar, top bar and account dialog) and looks like the OS | `/iblai-vibe-auth` → "Going multi-org", `/iblai-vibe-component` | Opening `/platform/<your-org>` shows that platform; edges line up with the OS's |
+| 2 | **Sign-in lands on the user's own platform.** A user whose only platform is `main` lands on `main` | `/iblai-vibe-auth`, `/iblai-vibe-house-journeys` | Signing in from `/` lands on the user's platform, never on a blank page or a sign-in loop |
+| 3 | **The platform switcher.** The profile menu's **Organizations** item, shown to everyone, opens the sign-in app's chooser in its own tab; picking a platform brings this tab to that platform's Home | `/iblai-vibe-auth` → move 3, `/iblai-vibe-profile` | Organizations → pick another platform → this tab is on its Home |
+| 4 | **Other open tabs follow a switch.** An idle tab moves to the new platform; a tab with unsaved work stays and says "You switched to … in another tab." with **Go**, and follows once idle; its writes on the old platform fail loudly | `/iblai-vibe-auth` → move 3 | Two tabs: switch in one, the other follows (or holds while a form is dirty) |
+| 5 | **The platform row in the menu is admin-only.** It opens the platform's settings, so it shows only to an admin in Admin mode (or the app passes RBAC) | `/iblai-vibe-profile` | A member sees no clickable platform row |
+| 6 | **A user on `main` (free trial).** The app runs on read-only sample data with a notice above the page; the admin menu is shown but every click opens **Upgrade for free** — a $0 checkout that gives them their own platform and returns them here as its admin | `/iblai-vibe-house-journeys` | As a `main`-only user: sample data, nothing reaches the platform, Upgrade for free → own platform |
+| 7 | **A visitor on someone else's platform** (a link into `/platform/<org>`). A preview with the platform's logo and name, **Join**, **Create your own organization**, **Back to my organization** | `/iblai-vibe-house-journeys` | Open another platform's link: the preview, not an error |
+| 8 | **First run.** An admin's first visit opens the setup flow (platform → sector → invite your team); a member gets the platform's own onboarding form when it has one | `/iblai-vibe-house-journeys` | A new admin sees the setup flow once; a member the form once |
+| 9 | **Credits and plans.** The credit badge in the top bar (plan, **Upgrade**, **Add Credits**, **Manage Usage**) and the account dialog's **Billing** tab; the SDK runs every Stripe checkout | `/iblai-vibe-credit`, `/iblai-vibe-billing`, `/iblai-vibe-house-journeys` | An admin in Admin mode (and a `main`-only user, as "Free") sees the badge; a member does not. It shows only on a platform with a paywall (`show_paywall`, set by ibl.ai) |
+| 10 | **Out of credits.** An admin gets the plan picker on the page (**Change Your Plan**, their plan marked, **Add One-Time Credits** turns Admin mode on and opens Billing — also from User mode); a free-trial user or a refusal carrying a pricing table gets the four plans (**Choose Your Plan**); everyone else **Your organization has run out of credits** with **Contact Now**. One picker on the page; the chat passes `on402Error` | `/iblai-vibe-credit-exhaustion` | The three cases, dispatched by hand in the browser console (the skill's Verify), each show their screen |
+| 11 | **User and Admin mode.** Admin screens open only in Admin mode; an admin can view the app as a member | `/iblai-vibe-admin` | In User mode no admin screen opens |
+| 12 | **Words and languages.** Say "platform", never `tenant`, in anything a user reads; every string in `en`, `es`, `fr`, `zh` unless the app's constitution says English only | `/iblai-vibe-component` | No `tenant` on screen; all locales present |
+| 13 | **Proof.** Spec Kit for every feature; an e2e checkpoint for every line above; a touch test in a real browser | `/iblai-vibe-spec-kit`, `/iblai-vibe-ops-test` | The PR names the e2e run that covers 1–12 |
+
 ## Step 0: Skip what is already answered
 
 Read `iblai.env` if it exists. These keys are the record of this conversation;
