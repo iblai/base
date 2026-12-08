@@ -114,6 +114,13 @@ Then, for every project:
   `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement`
   → `/speckit-converge`, and each plan picks the focus skills below. Without it,
   open the focus skills directly (headless: the `iblai-api-*` skill per family).
+- **Out of credits.** Every app spends the organization's credits, so it needs
+  an answer for when they run out: `/iblai-vibe-credit-exhaustion`. An admin
+  gets the plan picker on the page (**Change Your Plan**, their plan marked,
+  **Add One-Time Credits** → Billing), a free-trial user on `main` the four
+  plans, everyone else a contact-your-admin notice. vibe-starter ships it; an
+  existing app adds it after `/iblai-vibe-auth`; a headless project gets the
+  402 itself (`/iblai-api-billing`).
 - **Test.** `/iblai-vibe-ops-test` — build, tests and its touch test in a real
   browser — before showing work or calling it done; a headless project runs
   against the organization and its output is checked.
@@ -151,7 +158,7 @@ For `new` + `single-org`, the message reads:
 | users | `/iblai-vibe-profile` ★, `/iblai-vibe-user-metadata` ★, `/iblai-vibe-admin` |
 | memories | `/iblai-vibe-memory-guide` ★ |
 | agents | `/iblai-vibe-agent-create` ★ → `/iblai-vibe-agent-setting` ★ → `/iblai-vibe-agent` |
-| organizations | `/iblai-vibe-org-metadata` ★, `/iblai-vibe-account`, `/iblai-vibe-pricing` |
+| organizations | `/iblai-vibe-org-metadata` ★, `/iblai-vibe-account`, `/iblai-vibe-pricing`, `/iblai-vibe-credit-exhaustion` |
 
 ## Notes
 
