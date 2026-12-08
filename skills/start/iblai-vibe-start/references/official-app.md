@@ -13,6 +13,11 @@ your app only sends people to it and takes them back.
 
 ![The sign-in page for one organization](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/skills/start/iblai-vibe-start/iblai-vibe-start-1-sign-in.png)
 
+With nothing set (or with no organization in the address) it shows ibl.ai's own
+text:
+
+![The default sign-in page](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/skills/start/iblai-vibe-start/iblai-vibe-start-14-sign-in-default.png)
+
 **Changing its text.** An admin edits it in the account dialog: **Advanced →
 Authentication Interface**. No code, no deploy; it shows on the next visit.
 
@@ -76,6 +81,10 @@ The account dialog, from the platform's name:
 picker are gone; the platform's name still opens settings.
 
 ![The same admin in User mode](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/skills/start/iblai-vibe-start/iblai-vibe-start-7-admin-user-mode.png)
+
+The profile menu in User mode is unchanged:
+
+![The admin's profile menu in User mode](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/skills/start/iblai-vibe-start/iblai-vibe-start-13-admin-user-mode-menu.png)
 
 Out of credits, an admin gets **Change Your Plan** on the page, their plan
 marked, with **Add One-Time Credits**:
