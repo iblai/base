@@ -152,7 +152,7 @@ under the notice (edit 8).
  import { useRouter } from "next/navigation";
 +import { useDispatch } from "react-redux";
  …
-+import { setOpenPricingModal } from "@iblai/iblai-js/web-utils";
++import { openHouseUpgrade } from "@/lib/iblai/sample-seam";
  import { useAccountSheet } from "@/components/sis/account-sheet";
  …
  import { tenantDisplayName } from "@/lib/iblai/tenant";
@@ -167,7 +167,7 @@ under the notice (edit 8).
    const onFooterAction = (id: PlatformSidebarFooterActionId) => {
      if (isMobile) setOpenMobile(false);
 +    if (trial) {
-+      dispatch(setOpenPricingModal(true));
++      openHouseUpgrade(dispatch);
 +      return;
 +    }
  …
@@ -288,24 +288,34 @@ action opens the dialog).
 
 ## The 402
 
-The SDK chat's default `on402Error` sends an admin to `navigateToAdminBilling` — wire it to
-the account dialog's Billing tab (`openTab("billing")` from the account-sheet provider). An
-app without a chat adds the same for its own calls:
+One picker on the page: `UpgradeModal` answers every `setOpenPricingModal(true)` that is not
+the house gate's. Point the providers' `openBillingTab` at it, so an admin out of credits gets
+change mode on the page (`openTab("billing")` only when billing is off):
 
 ```diff
-       initializeDataLayer(
-         config.dmUrl(),
-         config.lmsUrl(),
-         config.legacyLmsUrl(),
-         storageService,
--        { 401: () => redirectToAuthSpa(undefined, undefined, true) },
-+        {
-+          401: () => redirectToAuthSpa(undefined, undefined, true),
-+          // Out of credits: an admin tops up in Billing; a member reads the platform's words.
-+          402: () => (isTenantAdmin(routeTenant) ? openBilling() : toast.error(outOfCredits)),
-+        },
+-      openBillingTab: () => openTab("billing"),
++      openBillingTab: () =>
++        config.stripeEnabled() ? iblaiStore.dispatch(setOpenPricingModal(true)) : openTab("billing"),
 ```
 
-where `openBilling` opens the account dialog on `billing` and `outOfCredits` is the
-platform's message. Not applied by the rehearsal (the SIS has no credit-spending call of its
-own); shown so the admin's Stripe path is complete where it matters.
+The SDK chat's default `on402Error` sends an admin to `navigateToAdminBilling` instead; pass
+the page's own `use402ErrorCheck().handle402Error` as `on402Error` and keep
+`navigateToAdminBilling` (`openTab("billing")`) for a spend limit's **Open Billing**. In the
+platform layout, mount the contact-admin notice, the Apple notice and the `creditsexhausted`
+listener without a second picker, and give the picker its way to Billing:
+
+```diff
++      <CreditExhaustionHandler planPicker={false} />
+-      <UpgradeModal org={tenantKey} app={config.iblPlatform()} />
++      <UpgradeModal
++        org={tenantKey}
++        app={config.iblPlatform()}
++        onAddCredits={() => {
++          setAdminMode(true);
++          openTab("billing");
++        }}
++      />
+```
+
+The data layer's `402` dispatches the same event (vibe-starter's providers,
+`/iblai-vibe-credit-exhaustion` Step 2), so a REST refusal routes like a chat one.

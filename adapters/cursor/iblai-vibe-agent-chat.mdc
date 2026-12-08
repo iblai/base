@@ -309,7 +309,7 @@ import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Chat, type ChatConfig } from "@iblai/iblai-js/web-containers/next";
 import {
   useUsername, useAxdToken, useUserTenants, useVisitingTenant,
-  useIsAdmin, useCachedSessionId,
+  useIsAdmin, useCachedSessionId, use402ErrorCheck,
 } from "@iblai/iblai-js/web-utils";
 import { redirectToAuthSpa } from "@/lib/iblai/auth-utils";
 import config from "@/lib/iblai/config";
@@ -380,6 +380,7 @@ function AgentChatPage() {
   const { userTenants } = useUserTenants();
   const { visitingTenant } = useVisitingTenant();
   const isAdmin = useIsAdmin();
+  const { handle402Error } = use402ErrorCheck();
 
   const chatConfig: ChatConfig = {
     baseWsUrl: () => config.baseWsUrl(),
@@ -388,8 +389,12 @@ function AgentChatPage() {
       process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "support@ibl.ai",
     authUrl: () => config.authUrl(),
     mainTenantKey: config.mainTenantKey(),
+    // The Open Billing button when a spend limit refuses a send.
     navigateToAdminBilling: () =>
       router.push(`/agents/${mentorId}/settings?tab=billing`),
+    // Out of credits: the provider's next step (the admin's plan picker),
+    // not navigateToAdminBilling (/iblai-vibe-credit-exhaustion).
+    on402Error: handle402Error,
     navigateToExplore: () => router.push("/agents"),
     navigateToMentor: (id) => router.push(`/agents/${id}`),
   };
@@ -514,14 +519,14 @@ controls appear (a host flag can only hide a control, never force it on).
 | `supportEmail` | `() => string` | Footer / error-toast email (env fallback if host config lacks it) |
 | `authUrl` | `() => string` | Auth SPA origin |
 | `mainTenantKey` | `string` | Default organization key |
-| `navigateToAdminBilling` | `() => void` | Open the billing tab; also the **Open Billing** button an admin gets when a spend limit refuses a send |
+| `navigateToAdminBilling` | `() => void` | The **Open Billing** button an admin gets when a spend limit refuses a send; also the admin's step after a 402 unless `on402Error` is set |
 | `navigateToExplore` | `() => void` | "Browse All" agents link |
 | `navigateToMentor` | `(id: string) => void` | Open an individual agent |
 | `appSyncBanner?` | `{ badge, text, link, linkText } \| null` | Optional sync banner |
 | `features?` | `ChatFeatures` | Allow-list: `voiceCall`, `dictation`, `screenShare`, `fileUpload`, `camera`, `canvas`, `memory`, `prompts`, `skills`, `suggestedPrompts`, `cowork`. All default `true`; `false` hides the control |
 | `navigateToProject?` | `(projectId: string, mentorId: string) => void` | Open a project |
 | `onUpgradeRequired?` | `(proceed, isAdminAction?) => unknown` | Gate on an action that costs credits; run `proceed` when the user may continue. The SDK's own gate is `useShowFreeTrialDialog().executeWithTrialCheck` (`/iblai-vibe-credit-exhaustion`). Without it every gated action runs |
-| `on402Error?` | `(data) => void \| Promise<void>` | Credits exhausted. Defaults to the SDK's `use402ErrorCheck`: a toast, then `navigateToAdminBilling` for an admin, the plan picker for a free-trial user, the contact-admin notice for everyone else — the last two are modals **your app renders** from the `subscription` slice (vibe-starter's `CreditExhaustionHandler`, `/iblai-vibe-credit-exhaustion`) |
+| `on402Error?` | `(data) => void \| Promise<void>` | Credits exhausted. Pass the page's own `use402ErrorCheck().handle402Error`: a toast, then the provider's `openBillingTab` for an admin (vibe-starter: the plan picker in change mode), the plan picker for a free-trial user, the contact-admin notice for everyone else — modals **your app renders** from the `subscription` slice (vibe-starter's `CreditExhaustionHandler`, `/iblai-vibe-credit-exhaustion`). Left unset, the chat sends an admin to `navigateToAdminBilling` instead |
 | `onSessionChange?` | `(sessionId: string) => void` | Called whenever the active session id changes |
 | `freeTrialDialog?` | `{ component, isOpen, onClose } \| null` | A host-owned upgrade dialog the chat renders while `isOpen`; `null` renders none. Not needed with the SDK's plan picker (`UpgradePackageModal`), which the 402 flow opens on its own |
 | `markdownComponent?` | `ComponentType<{ children?: string; className?: string }>` | Custom renderer for message bodies |

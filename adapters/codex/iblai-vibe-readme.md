@@ -102,7 +102,7 @@ Releasing), and keep the section order.
 | **Account** | Organization settings, user management, integrations, advanced, and billing tabs |
 | **Analytics** | Agent and learner analytics dashboards (usage, courses, programs, users, topics, transcripts, financial, reports) |
 | **Notifications** | Header dropdown showing recent notifications and unread badge |
-| **Tenant Switching** | Switch between organizations from the avatar dropdown |
+| **Platform Switching** | **Organizations** in the avatar dropdown opens the sign-in chooser; other open tabs follow |
 | **SSO Authentication** | Login via iblai.app — no tokens to manage |
 }}
 

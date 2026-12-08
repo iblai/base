@@ -105,7 +105,7 @@ Map to `DOMAIN_FOCUS=…`. Most apps say "users and agents"; that is fine.
 | Answers | Steps before building |
 |---|---|
 | `new` + `single-org` | 1. `/iblai-vibe-ops-init` — vibe-starter already is this architecture (pinned org, `/setup`, admin area, user + org settings). 2. `/iblai-vibe-spec-kit` (required): the user describes the app, and Spec Kit builds it from that description |
-| `new` + `multi-org` | 1. `/iblai-vibe-ops-init`. 2. `/iblai-vibe-spec-kit` (required), whose first plan starts with `/iblai-vibe-auth` → "Going multi-org" (the OS pattern: org in the URL, `TenantSwitcher`, per-agent anonymous rule) |
+| `new` + `multi-org` | 1. `/iblai-vibe-ops-init`. 2. `/iblai-vibe-spec-kit` (required), whose first plan starts with `/iblai-vibe-auth` → "Going multi-org" (the OS pattern: org in the URL, the **Organizations** chooser with other tabs following, per-agent anonymous rule) |
 | `existing` Next.js + `single-org` / `multi-org` | 1. `/iblai-vibe-spec-kit` (recommended), whose first feature is adding ibl.ai through `/iblai-vibe-auth` (providers, store, SSO callback); without it, `/iblai-vibe-auth` directly |
 | `existing` non-Next.js, any `ACCESS` | 1. `/iblai-vibe-spec-kit` (recommended), whose first feature is adding ibl.ai through the `api` family: `/iblai-api-login`, then `/iblai-vibe-api`'s server-route pattern adapted to the framework (the SDK's React components need Next.js); without it, those directly |
 | `headless` | 1. `/iblai-api-login`. 2. `/iblai-vibe-spec-kit` (recommended) for what the scripts do; `tutorials/` for end-to-end recipes |

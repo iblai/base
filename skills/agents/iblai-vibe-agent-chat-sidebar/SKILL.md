@@ -96,6 +96,7 @@ import {
   useUserTenants,
   useVisitingTenant,
   useIsAdmin,
+  use402ErrorCheck,
   isLoggedIn,
 } from "@iblai/iblai-js/web-utils";
 import { Home, Settings, LogOut } from "lucide-react";
@@ -133,14 +134,19 @@ function AgentChatProjectsPage() {
   const { userTenants } = useUserTenants();
   const { visitingTenant } = useVisitingTenant();
   const isAdmin = useIsAdmin();
+  const { handle402Error } = use402ErrorCheck();
 
   const chatConfig: ChatConfig = {
     baseWsUrl: () => config.wsUrl(),
     supportEmail: () => `support@${config.platformBaseDomain()}`,
     authUrl: () => config.authUrl(),
     mainTenantKey: config.mainTenantKey(),
+    // The Open Billing button when a spend limit refuses a send.
     navigateToAdminBilling: () =>
       router.push(`/agents/${mentorId}/settings?tab=billing`),
+    // Out of credits: the provider's next step (the admin's plan picker),
+    // not navigateToAdminBilling (/iblai-vibe-credit-exhaustion).
+    on402Error: handle402Error,
     navigateToExplore: () => router.push("/agents"),
     navigateToMentor: (id) => router.push(`/agents/${id}`),
   };

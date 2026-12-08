@@ -316,7 +316,7 @@ feature template (`templates/skill-template-feature.md`), and ≤ 400 lines.
 | `/iblai-vibe-pricing` | How money works; which rail to charge users |
 | `/iblai-vibe-credit` | Credit balance widget |
 | `/iblai-vibe-billing` | Org Billing: plan & credits, spend limits, agent limits, user limits + the default for new users |
-| `/iblai-vibe-credit-exhaustion` | Out of credits: the plan picker, Billing or the contact-admin notice; the free-trial gate; the hand-off from an embedded OS agent |
+| `/iblai-vibe-credit-exhaustion` | Out of credits: the plan picker (change mode for an admin) or the contact-admin notice; the free-trial gate; the hand-off from an embedded OS agent |
 | `/iblai-vibe-agent-billing` | One agent's spend cap and per-user caps |
 | `/iblai-vibe-monetization-app-paywall` | Pay-to-enter on the org's own Stripe key |
 | `/iblai-vibe-api` | REST without a component: server route + `Api-Token`; map to the `iblai-api-*` twin |

@@ -254,7 +254,9 @@ is near ("Usage is nearing its limit."), and once a **Block Requests**
 limit is exceeded a red banner with **Send** disabled until the period
 resets. A refused send tells a member to contact their administrator and
 gives an admin an **Open Billing** button, which calls the chat config's
-`navigateToAdminBilling` (vibe-starter sends it to `/admin/billing`).
+`navigateToAdminBilling` (vibe-starter sends it to `/admin/billing`). Running
+out of credits is not a spend limit: the admin gets the plan picker on the
+page instead (`/iblai-vibe-credit-exhaustion`).
 
 ## Related Exports
 

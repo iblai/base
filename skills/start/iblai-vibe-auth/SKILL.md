@@ -418,14 +418,21 @@ version is `providers/index.tsx` in [iblai/os](https://github.com/iblai/os):
    `onTenantMismatch` that goes to `/` unless `isTenantSwitchInProgress()`, so a
    route still naming another org lands on the user's own.
 3. **Switching** — the profile dropdown's **Organizations** item
-   (`UserProfileDropdown showOrganizationsLink`, on by default) opens the
-   sign-in app's organization chooser (`openTenantSwitcher({ authUrl, tenant })`
-   from `@iblai/iblai-js/web-utils`); the user picks there and comes back
-   signed in to that organization. The sign-in writes the picked organization
-   to `tenant` but never to `app_tenant`, which `resolveAppTenant()` reads
-   first, so point it there on the way in, or the next page re-authenticates
-   into the old organization. In `app/sso-login-complete/page.tsx`, add to
-   the starter's `<SsoLogin>`:
+   (`UserProfileDropdown showOrganizationsLink`, on by default whenever
+   `authURL` is set) opens the sign-in app's organization chooser through
+   `openTenantSwitcher({ authUrl, tenant, popup: true })` from
+   `@iblai/iblai-js/web-utils`: in its own named tab on the web (a second
+   click focuses it), in place in a Tauri build, and inside an iframe it posts
+   `{ tenantSwitch: true, chooserUrl }` to the host instead. Show it to
+   everyone, not only to people with two organizations: the chooser is also
+   where a user creates one, and the app's list of organizations can be
+   stale. The user picks there; the chooser sends this tab through
+   `/sso-login-complete` signed in to that organization and closes itself.
+   `SsoLogin` writes the picked organization to `tenant` (removing
+   `current_tenant` first) and never to `app_tenant`, which
+   `resolveAppTenant()` reads first, so point it there on the way in, or the
+   next page re-authenticates into the old organization. In
+   `app/sso-login-complete/page.tsx`, add to the starter's `<SsoLogin>`:
 
    ```tsx
    onLoginSuccess={(data: Record<string, string>) => {
@@ -433,6 +440,26 @@ version is `providers/index.tsx` in [iblai/os](https://github.com/iblai/os):
    }}
    ```
 
+   **Other open tabs follow.** Nothing in the SDK moves them: a tab still on
+   the old organization keeps its page while its session is already the new
+   one. Listen for the new session token (written last, once the sign-in has
+   finished — `tenant` alone is written when a switch only starts) and follow
+   to the new organization's home; a tab with unsaved work or a request
+   still running stays, says so, and follows once idle.
+
+   Copy [`assets/use-follow-platform-switch.ts`](assets/use-follow-platform-switch.ts)
+   to `hooks/` and call it in the platform layout with the route's
+   organization, whether the page holds work, and the organization's home;
+   while it returns an organization, show "You switched to {name} in another
+   tab." with a Go button.
+
+
+   While held, the tab's writes go out on the new organization's session:
+   let the platform refuse them and show the error, never retry them on the
+   new organization. **The organization row** (`showTenantSwitcher`) opens
+   that organization's settings for anyone outside `main` unless you pass
+   `enableRbac` and `rbacPermissions` — gate it on Admin mode
+   (`showTenantSwitcher={isAdmin && adminMode}`) or pass both.
    To switch from code, `handleTenantSwitch(org, { authUrl })` clears
    storage, re-enters the SPA with `tenant=`, broadcasts to other tabs.
 4. **Anonymous per agent** — in `AuthProvider`'s `middleware`, for

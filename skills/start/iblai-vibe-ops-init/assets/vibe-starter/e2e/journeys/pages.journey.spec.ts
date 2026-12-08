@@ -65,7 +65,7 @@ test.describe('pages journey', () => {
   /**
    * An embedded OS agent (`<agent-ai handlecreditexhaustion>`) hands a 402 to
    * the page as the `creditsexhausted` event; `CreditExhaustionHandler` feeds it
-   * to the SDK, which routes by who is signed in: the admin lands on Billing, a
+   * to the SDK, which routes by who is signed in: the admin gets the plan picker, a
    * free-trial owner gets the plan picker, a member the contact-admin notice.
    * Dispatched by hand, so it runs on any organization without spending credits.
    */

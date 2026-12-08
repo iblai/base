@@ -2,33 +2,76 @@
 
 import { useDispatch, useSelector } from "react-redux";
 import { UpgradePackageModal } from "@iblai/iblai-js/web-containers";
-import { setOpenPricingModal } from "@iblai/iblai-js/web-utils";
+import { setOpenPricingModal, useIsAdmin } from "@iblai/iblai-js/web-utils";
+import { useGetAccountBillingInfoQuery } from "@iblai/iblai-js/data-layer";
 import config from "@/lib/iblai/config";
 import { createOrganizationUrl, loginReturnUrl, mainOrg, readUserEmail } from "@/lib/iblai/house-journeys";
+import { clearHouseUpgrade, isHouseUpgrade } from "@/lib/iblai/sample-seam";
 
 type State = { subscription?: { openPricingModal?: boolean } };
 
 /**
- * The SDK's "Upgrade for free" dialog — the $0 checkout that gives a user on
- * the community organization one of their own. Opened by any trial-gated
- * click (`setOpenPricingModal(true)`) and by a 402 that carries a pricing
- * table. Upgrade for free goes straight to the $0 checkout, which returns them
- * into this app (`config.appUrl()`) on the new organization.
- * Mount once in the platform layout.
+ * The page's one plan picker, the SDK `UpgradePackageModal` on the
+ * `openPricingModal` flag. Opened by the house trial gate (`openHouseUpgrade`):
+ * "Upgrade for free" goes straight to the $0 checkout, which returns them into
+ * this app (`config.appUrl()`) on a new organization. Opened by anything else —
+ * a refusal, the SDK's own gate, an admin out of credits — it shows the
+ * platform's plans: in change mode for an admin, with "Add One-Time Credits"
+ * when the app passes `onAddCredits`. Mount once in the platform layout.
  */
-export function UpgradeModal({ org, app = "mentor" }: { org: string; app?: string }) {
+export function UpgradeModal({
+  org,
+  app = "mentor",
+  onAddCredits,
+}: {
+  org: string;
+  app?: string;
+  /** An admin's "Add One-Time Credits": Admin mode on, then the account dialog's Billing. */
+  onAddCredits?: () => void;
+}) {
   const dispatch = useDispatch();
   const open = useSelector((state: State) => !!state.subscription?.openPricingModal);
+  const isAdmin = useIsAdmin();
+  const house = open && isHouseUpgrade();
+  const { data: billing, refetch } = useGetAccountBillingInfoQuery(
+    { platform_key: org },
+    { skip: !open || house || !isAdmin },
+  );
   if (!open) return null;
+  const close = () => {
+    clearHouseUpgrade();
+    dispatch(setOpenPricingModal(false));
+  };
+  const common = {
+    open: true,
+    onClose: close,
+    redirectUrl: loginReturnUrl(config.appUrl(), app),
+    sourcePlatformKey: org,
+    mainPlatformKey: mainOrg(),
+    currentUserEmail: readUserEmail(),
+  };
+  if (house) {
+    return (
+      <UpgradePackageModal {...common} checkoutUrl={createOrganizationUrl(config.appUrl(), readUserEmail(), app)} />
+    );
+  }
+  const currentPlanKey =
+    isAdmin && billing && !(billing.free_trial && billing.platform_key === mainOrg())
+      ? (billing.plan_key ?? null)
+      : null;
   return (
     <UpgradePackageModal
-      open
-      onClose={() => dispatch(setOpenPricingModal(false))}
-      redirectUrl={loginReturnUrl(config.appUrl(), app)}
-      checkoutUrl={createOrganizationUrl(config.appUrl(), readUserEmail(), app)}
-      sourcePlatformKey={org}
-      mainPlatformKey={mainOrg()}
-      currentUserEmail={readUserEmail()}
+      {...common}
+      currentPlanKey={currentPlanKey}
+      onPlanChanged={() => void refetch()}
+      onAddCredits={
+        isAdmin && onAddCredits
+          ? () => {
+              close();
+              onAddCredits();
+            }
+          : undefined
+      }
     />
   );
 }

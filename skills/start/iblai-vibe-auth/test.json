@@ -7,7 +7,8 @@
     "assets/iblai-store.ts": "store/iblai-store.ts",
     "assets/iblai-providers.tsx": "providers/iblai-providers.tsx",
     "assets/sso-login-complete-page.tsx": "app/sso-login-complete/page.tsx",
-    "assets/home-page.tsx": "app/(app)/page.tsx"
+    "assets/home-page.tsx": "app/(app)/page.tsx",
+    "assets/use-follow-platform-switch.ts": "hooks/use-follow-platform-switch.ts"
   },
   "render_only": ["assets/iblai-styles.css"]
 }

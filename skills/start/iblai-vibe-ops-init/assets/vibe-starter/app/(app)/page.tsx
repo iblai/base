@@ -10,6 +10,7 @@ import {
   useUserTenants,
   useVisitingTenant,
   useCachedSessionId,
+  use402ErrorCheck,
 } from "@iblai/iblai-js/web-utils";
 import { Bot } from "lucide-react";
 import { EmptyState } from "@/components/empty-state";
@@ -87,13 +88,17 @@ function AgentChat() {
   const axdToken = useAxdToken();
   const { userTenants } = useUserTenants();
   const { visitingTenant } = useVisitingTenant();
+  const { handle402Error } = use402ErrorCheck();
 
   const chatConfig: ChatConfig = {
     baseWsUrl: () => config.baseWsUrl(),
     supportEmail: () => config.supportEmail(),
     authUrl: () => config.authUrl(),
     mainTenantKey: config.mainTenantKey(),
+    // The Open Billing button when a spend limit refuses a send.
     navigateToAdminBilling: () => router.push("/admin/billing"),
+    // Out of credits: the provider's next step (an admin's plan picker).
+    on402Error: handle402Error,
     navigateToExplore: () => router.push("/agents"),
     navigateToMentor: (id: string) => router.push(`/?agent=${encodeURIComponent(id)}`),
   };

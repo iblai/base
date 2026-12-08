@@ -199,15 +199,21 @@ dropdown has two pieces:
   organization but `main`, so pass both. For an admin of that organization
   outside `main` (its `is_admin` entry, or an RBAC grant to manage its users,
   groups, roles, policies or invites), clicking the row opens the profile
-  modal on the organization's settings.
-  The template shows it to **admins only** (`showTenantSwitcher={isAdmin}`),
-  as the reference app does.
+  modal on the organization's settings. Without `enableRbac` the RBAC check
+  passes for everyone, so the row opens settings for any member outside
+  `main`: gate it yourself. The template shows it to **admins only**
+  (`showTenantSwitcher={isAdmin}`); a multi-org app gates it on Admin mode
+  too, or passes `enableRbac` and `rbacPermissions`.
 - **Organizations** (`showOrganizationsLink`, on by default) — opens the
-  sign-in app's organization chooser in a new tab; picking one there signs
-  the user in to it and returns them to this app. `onOrganizationsClick`
-  overrides where it goes. The template turns it **off**: a single-org app
-  pins its organization, so moving the session elsewhere makes no sense.
-  Turn it on for a multi-org app (`/iblai-vibe-auth`, "Going multi-org").
+  sign-in app's organization chooser in its own tab
+  (`openTenantSwitcher({ authUrl, tenant, popup: true })`); picking one there
+  signs the user in to it and returns this tab to the app. `onOrganizationsClick`
+  overrides where it goes (wrap the default to ask "Leave without saving?"
+  first on a page with unsaved changes). The template turns it **off**: a
+  single-org app pins its organization, so moving the session elsewhere makes
+  no sense. A multi-org app shows it to everyone, whatever their number of
+  organizations, and follows the switch in its other tabs (`/iblai-vibe-auth`,
+  "Going multi-org", move 3).
 
 There is no switch callback any more: `UserProfileDropdown` dropped
 `onTenantChange` when switching moved into the sign-in app.
@@ -345,7 +351,7 @@ The generated dropdown component. Import from `@iblai/iblai-js/web-containers/ne
 | `enableGravatarOnProfilePic` | `boolean?` | Gravatar fallback when the user has no uploaded image (default `true`) |
 | `showProfileTab` | `boolean` | Show profile link |
 | `showAccountTab` | `boolean` | Show the dedicated "Account" item (keep `false` — account lives on `/account`) |
-| `showTenantSwitcher` | `boolean` | Show the current-organization row (needs `tenantKey` and `userTenants`); gate on `userIsAdmin` |
+| `showTenantSwitcher` | `boolean` | Show the current-organization row (needs `tenantKey` and `userTenants`); gate on `userIsAdmin` (and Admin mode), since without `enableRbac` it opens settings for any member outside `main` |
 | `showLogoutButton` | `boolean` | Show logout button |
 | `showHelpLink` | `boolean` | Show the **Help** item (opens the help URL in a new tab). Renders only once `metadataLoaded` is `true`, and not when `metadata.show_help === false` or no URL resolves |
 | `helpCenterUrl` | `string?` | Fallback help URL, used when the org metadata has neither `support_url` nor `help_center_url` |

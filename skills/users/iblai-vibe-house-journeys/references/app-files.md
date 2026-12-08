@@ -189,6 +189,7 @@ export function firstRunTarget({
  * seam sits in the app's RTK Query base query, so every page reads the sample
  * without knowing it.
  */
+import type { UnknownAction } from "@reduxjs/toolkit";
 import type { BaseQueryFn, FetchArgs } from "@reduxjs/toolkit/query";
 import { setOpenPricingModal } from "@iblai/iblai-js/web-utils";
 // Relative import (not @/): vitest resolves no alias for lib files.
@@ -196,6 +197,23 @@ import { isTrialUser, mainOrg, readTenants } from "./house-journeys";
 
 /** The app's own sample: a read's response body, or `undefined` for anything that is not one. */
 export type SampleRespond = (method: string, url: string, body?: unknown) => unknown;
+
+let houseUpgrade = false;
+
+/**
+ * Opens the upgrade dialog as the house trial gate (the $0 "Upgrade for free"),
+ * not as a refusal: both share the SDK's `openPricingModal` flag.
+ */
+export function openHouseUpgrade(dispatch: (action: UnknownAction) => unknown): void {
+  houseUpgrade = true;
+  dispatch(setOpenPricingModal(true));
+}
+
+/** Whether the open dialog is the house gate's; `clear` when it closes. */
+export const isHouseUpgrade = (): boolean => houseUpgrade;
+export const clearHouseUpgrade = (): void => {
+  houseUpgrade = false;
+};
 
 /** The organization this page runs on: the route's `/platform/<org>`, else the session's. */
 export function currentOrg(): string {
@@ -221,7 +239,7 @@ export function withSample<E>(
     const request = typeof args === "string" ? { url: args } : args;
     const data = respond(request.method ?? "GET", request.url, request.body);
     if (data !== undefined) return { data };
-    api.dispatch(setOpenPricingModal(true));
+    openHouseUpgrade(api.dispatch);
     return { error: { status: "SAMPLE" } };
   };
 }
@@ -240,7 +258,7 @@ import {
   onboardingFlow,
   ownOrg,
 } from "../lib/iblai/house-journeys";
-import { onSample, withSample } from "../lib/iblai/sample-seam";
+import { clearHouseUpgrade, isHouseUpgrade, onSample, withSample } from "../lib/iblai/sample-seam";
 
 // The seam's one SDK call: the upgrade dialog's action.
 vi.mock("@iblai/iblai-js/web-utils", () => ({
@@ -369,6 +387,10 @@ describe("withSample", () => {
       error: { status: "SAMPLE" },
     });
     expect(dispatch).toHaveBeenCalledWith({ type: "subscription/setOpenPricingModal", payload: true });
+    // Marked as the house gate, so the dialog offers the $0 checkout, not a refusal's plans.
+    expect(isHouseUpgrade()).toBe(true);
+    clearHouseUpgrade();
+    expect(isHouseUpgrade()).toBe(false);
     expect(live).not.toHaveBeenCalled();
   });
   it("is off where there is no page", () => {
@@ -463,33 +485,76 @@ export function OrganizationPreview({ org, app = "mentor" }: { org: string; app?
 
 import { useDispatch, useSelector } from "react-redux";
 import { UpgradePackageModal } from "@iblai/iblai-js/web-containers";
-import { setOpenPricingModal } from "@iblai/iblai-js/web-utils";
+import { setOpenPricingModal, useIsAdmin } from "@iblai/iblai-js/web-utils";
+import { useGetAccountBillingInfoQuery } from "@iblai/iblai-js/data-layer";
 import config from "@/lib/iblai/config";
 import { createOrganizationUrl, loginReturnUrl, mainOrg, readUserEmail } from "@/lib/iblai/house-journeys";
+import { clearHouseUpgrade, isHouseUpgrade } from "@/lib/iblai/sample-seam";
 
 type State = { subscription?: { openPricingModal?: boolean } };
 
 /**
- * The SDK's "Upgrade for free" dialog — the $0 checkout that gives a user on
- * the community organization one of their own. Opened by any trial-gated
- * click (`setOpenPricingModal(true)`) and by a 402 that carries a pricing
- * table. Upgrade for free goes straight to the $0 checkout, which returns them
- * into this app (`config.appUrl()`) on the new organization.
- * Mount once in the platform layout.
+ * The page's one plan picker, the SDK `UpgradePackageModal` on the
+ * `openPricingModal` flag. Opened by the house trial gate (`openHouseUpgrade`):
+ * "Upgrade for free" goes straight to the $0 checkout, which returns them into
+ * this app (`config.appUrl()`) on a new organization. Opened by anything else —
+ * a refusal, the SDK's own gate, an admin out of credits — it shows the
+ * platform's plans: in change mode for an admin, with "Add One-Time Credits"
+ * when the app passes `onAddCredits`. Mount once in the platform layout.
  */
-export function UpgradeModal({ org, app = "mentor" }: { org: string; app?: string }) {
+export function UpgradeModal({
+  org,
+  app = "mentor",
+  onAddCredits,
+}: {
+  org: string;
+  app?: string;
+  /** An admin's "Add One-Time Credits": Admin mode on, then the account dialog's Billing. */
+  onAddCredits?: () => void;
+}) {
   const dispatch = useDispatch();
   const open = useSelector((state: State) => !!state.subscription?.openPricingModal);
+  const isAdmin = useIsAdmin();
+  const house = open && isHouseUpgrade();
+  const { data: billing, refetch } = useGetAccountBillingInfoQuery(
+    { platform_key: org },
+    { skip: !open || house || !isAdmin },
+  );
   if (!open) return null;
+  const close = () => {
+    clearHouseUpgrade();
+    dispatch(setOpenPricingModal(false));
+  };
+  const common = {
+    open: true,
+    onClose: close,
+    redirectUrl: loginReturnUrl(config.appUrl(), app),
+    sourcePlatformKey: org,
+    mainPlatformKey: mainOrg(),
+    currentUserEmail: readUserEmail(),
+  };
+  if (house) {
+    return (
+      <UpgradePackageModal {...common} checkoutUrl={createOrganizationUrl(config.appUrl(), readUserEmail(), app)} />
+    );
+  }
+  const currentPlanKey =
+    isAdmin && billing && !(billing.free_trial && billing.platform_key === mainOrg())
+      ? (billing.plan_key ?? null)
+      : null;
   return (
     <UpgradePackageModal
-      open
-      onClose={() => dispatch(setOpenPricingModal(false))}
-      redirectUrl={loginReturnUrl(config.appUrl(), app)}
-      checkoutUrl={createOrganizationUrl(config.appUrl(), readUserEmail(), app)}
-      sourcePlatformKey={org}
-      mainPlatformKey={mainOrg()}
-      currentUserEmail={readUserEmail()}
+      {...common}
+      currentPlanKey={currentPlanKey}
+      onPlanChanged={() => void refetch()}
+      onAddCredits={
+        isAdmin && onAddCredits
+          ? () => {
+              close();
+              onAddCredits();
+            }
+          : undefined
+      }
     />
   );
 }
@@ -503,7 +568,7 @@ export function UpgradeModal({ org, app = "mentor" }: { org: string; app?: strin
 import { useDispatch } from "react-redux";
 import { useTranslations } from "next-intl";
 import { CircleAlert } from "lucide-react";
-import { setOpenPricingModal } from "@iblai/iblai-js/web-utils";
+import { openHouseUpgrade } from "@/lib/iblai/sample-seam";
 
 /** On the community organization every page sits under this line: sample data, and the way to one's own. */
 export function SampleNotice() {
@@ -519,7 +584,7 @@ export function SampleNotice() {
       <button
         type="button"
         className="cursor-pointer font-medium text-amber-900 underline underline-offset-4 hover:text-amber-950"
-        onClick={() => dispatch(setOpenPricingModal(true))}
+        onClick={() => openHouseUpgrade(dispatch)}
       >
         {t("preview.create")}
       </button>

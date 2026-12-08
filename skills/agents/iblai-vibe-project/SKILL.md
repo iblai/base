@@ -125,6 +125,7 @@ import {
   useUserTenants,
   useVisitingTenant,
   useIsAdmin,
+  use402ErrorCheck,
 } from "@iblai/iblai-js/web-utils";
 import { redirectToAuthSpa } from "@/lib/iblai/auth-utils";
 import config from "@/lib/iblai/config";
@@ -163,6 +164,7 @@ function AgentProjectPage() {
   const { userTenants } = useUserTenants();
   const { visitingTenant } = useVisitingTenant();
   const isAdmin = useIsAdmin();
+  const { handle402Error } = use402ErrorCheck();
 
   const chatConfig: ChatConfig = {
     baseWsUrl: () => config.wsUrl(),
@@ -170,8 +172,12 @@ function AgentProjectPage() {
       process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "support@ibl.ai",
     authUrl: () => config.authUrl(),
     mainTenantKey: config.mainTenantKey(),
+    // The Open Billing button when a spend limit refuses a send.
     navigateToAdminBilling: () =>
       router.push(`/agents/${mentorId}/settings?tab=billing`),
+    // Out of credits: the provider's next step (the admin's plan picker),
+    // not navigateToAdminBilling (/iblai-vibe-credit-exhaustion).
+    on402Error: handle402Error,
     navigateToExplore: () => router.push("/agents"),
     navigateToMentor: (id) => router.push(`/agents/${id}`),
   };
