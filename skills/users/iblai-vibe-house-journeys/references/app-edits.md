@@ -289,20 +289,10 @@ action opens the dialog).
 ## The 402
 
 One picker on the page: `UpgradeModal` answers every `setOpenPricingModal(true)` that is not
-the house gate's. Point the providers' `openBillingTab` at it, so an admin out of credits gets
-change mode on the page (`openTab("billing")` only when billing is off):
-
-```diff
--      openBillingTab: () => openTab("billing"),
-+      openBillingTab: () =>
-+        config.stripeEnabled() ? iblaiStore.dispatch(setOpenPricingModal(true)) : openTab("billing"),
-```
-
-The SDK chat's default `on402Error` sends an admin to `navigateToAdminBilling` instead; pass
-the page's own `use402ErrorCheck().handle402Error` as `on402Error` and keep
-`navigateToAdminBilling` (`openTab("billing")`) for a spend limit's **Open Billing**. In the
-platform layout, mount the contact-admin notice, the Apple notice and the `creditsexhausted`
-listener without a second picker, and give the picker its way to Billing:
+the house gate's. In the platform layout, mount `CreditExhaustionHandler` without a second
+picker: it routes every 402, an admin's to this picker in change mode (billing off: the
+providers' `openBillingTab`, which stays `openTab("billing")`, the top banner's Add Credits
+too), and renders the contact-admin and Apple notices. Give the picker its way to Billing:
 
 ```diff
 +      <CreditExhaustionHandler planPicker={false} />
@@ -317,5 +307,8 @@ listener without a second picker, and give the picker its way to Billing:
 +      />
 ```
 
-The data layer's `402` dispatches the same event (vibe-starter's providers,
+The SDK chat's default `on402Error` sends an admin to `navigateToAdminBilling` instead; pass
+`reportCreditsExhausted` from the handler's module as `on402Error` and keep
+`navigateToAdminBilling` (`openTab("billing")`) for a spend limit's **Open Billing**. The data
+layer's `402` dispatches the same `creditsexhausted` event (vibe-starter's providers,
 `/iblai-vibe-credit-exhaustion` Step 2), so a REST refusal routes like a chat one.

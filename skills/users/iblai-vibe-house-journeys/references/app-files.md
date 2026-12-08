@@ -483,9 +483,10 @@ export function OrganizationPreview({ org, app = "mentor" }: { org: string; app?
 ```text
 "use client";
 
+import { useEffect } from "react";
 import { useDispatch, useSelector } from "react-redux";
 import { UpgradePackageModal } from "@iblai/iblai-js/web-containers";
-import { setOpenPricingModal, useIsAdmin } from "@iblai/iblai-js/web-utils";
+import { setOpenPricingModal, useIsAdmin, useSubscriptionConfig } from "@iblai/iblai-js/web-utils";
 import { useGetAccountBillingInfoQuery } from "@iblai/iblai-js/data-layer";
 import config from "@/lib/iblai/config";
 import { createOrganizationUrl, loginReturnUrl, mainOrg, readUserEmail } from "@/lib/iblai/house-journeys";
@@ -509,17 +510,29 @@ export function UpgradeModal({
 }: {
   org: string;
   app?: string;
-  /** An admin's "Add One-Time Credits": Admin mode on, then the account dialog's Billing. */
+  /** An admin's way to Billing (Admin mode on, then the account dialog's): "Add One-Time Credits", or when their plan can't be read. */
   onAddCredits?: () => void;
 }) {
   const dispatch = useDispatch();
   const open = useSelector((state: State) => !!state.subscription?.openPricingModal);
   const isAdmin = useIsAdmin();
+  const { openBillingTab } = useSubscriptionConfig();
   const house = open && isHouseUpgrade();
-  const { data: billing, refetch } = useGetAccountBillingInfoQuery(
-    { platform_key: org },
-    { skip: !open || house || !isAdmin },
-  );
+  // An admin's picker waits for their plan, or it would open as Choose Your Plan and then switch.
+  const needsPlan = open && !house && isAdmin;
+  const {
+    data: billing,
+    isSuccess: planLoaded,
+    isError: planFailed,
+    refetch,
+  } = useGetAccountBillingInfoQuery({ platform_key: org }, { skip: !needsPlan });
+  const openBilling = onAddCredits ?? openBillingTab;
+  // Without their plan the picker would offer checkout as if on a trial.
+  useEffect(() => {
+    if (!needsPlan || !planFailed) return;
+    dispatch(setOpenPricingModal(false));
+    openBilling();
+  }, [needsPlan, planFailed, dispatch, openBilling]);
   if (!open) return null;
   const close = () => {
     clearHouseUpgrade();
@@ -538,6 +551,7 @@ export function UpgradeModal({
       <UpgradePackageModal {...common} checkoutUrl={createOrganizationUrl(config.appUrl(), readUserEmail(), app)} />
     );
   }
+  if (needsPlan && !planLoaded) return null;
   const currentPlanKey =
     isAdmin && billing && !(billing.free_trial && billing.platform_key === mainOrg())
       ? (billing.plan_key ?? null)

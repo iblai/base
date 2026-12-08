@@ -25,7 +25,7 @@ one thing that person can do next:
 
 | Who ran out | Toast | Next step |
 |---|---|---|
-| An **admin** of the organization | "You've run out of credits. Add credits to continue." | `openBillingTab` from `SubscriptionConfigProvider` — vibe-starter opens the plan picker on the page in change mode (their plan marked **Current Plan**, **Add One-Time Credits** → Admin mode on, then `/admin/billing`), and `/admin/billing` itself when billing is off; the OS opens its profile modal on Billing (`?profileTab=billing`) |
+| An **admin** of the organization | "You've run out of credits. Add credits to continue." | The caller's `navigateToAdminBilling`, else `openBillingTab` from `SubscriptionConfigProvider`. vibe-starter's handler opens the plan picker on the page in change mode (their plan marked **Current Plan**, **Add One-Time Credits** → Admin mode on, then `/admin/billing`), and `/admin/billing` itself when billing is off; the OS opens its profile modal on Billing (`?profileTab=billing`) |
 | A **free-trial** user — signed up on the platform's main organization (`main`) and in no other (the backend sends a `pricing_table` only to the account owner; `useUserIsOnTrial` is the fallback) | "You've run out of your free trial credits. Pick a plan to continue." | `UpgradePackageModal` — **Choose Your Plan**: Free ($0, no card, their own workspace), Pro, Max, Ultra, with a "contact our team" line for enterprise |
 | Everyone else (a **member**) | "Your organization has run out of credits." | `ContactAdminModal` — one line and a **Contact Now** button that mails the organization's support address |
 | A desktop/iOS build that may not sell in-app (Apple's rules) | — | `AppleRestrictionModal` instead of any checkout |
@@ -39,8 +39,9 @@ carries a `pricing_table`, and an organization already on a plan meets it as
 
 Two more things read the same store: the **free-trial gate** (Step 3) sends a
 trial user to the plan picker *before* an admin action instead of letting it
-fail, and the **top banner** (`SubscriptionTopBanner`) carries the
-"credits exhausted" line with its own button. Nothing here charges anyone —
+fail, and the **top banner** (`SubscriptionTopBanner`) carries the "credits
+exhausted" line with an **Add Credits** button that calls `openBillingTab`,
+which therefore stays on Billing (Step 1). Nothing here charges anyone —
 plans and credits are bought on Stripe through the ibl.ai backend
 (`/iblai-vibe-credit`, `/iblai-vibe-billing`).
 
@@ -48,8 +49,9 @@ plans and credits are bought on Stripe through the ibl.ai backend
 
 - `components/credit-exhaustion-handler.tsx` (`assets/`): renders
   `UpgradePackageModal`, `ContactAdminModal` and `AppleRestrictionModal` from
-  the store, and listens for an embedded agent's `creditsexhausted` event.
-  Mounted once in `app/(app)/layout.tsx`.
+  the store, and listens for the `creditsexhausted` event that `<Chat>`
+  (through its `reportCreditsExhausted`), the app's REST calls and an
+  embedded agent send. Mounted once in `app/(app)/layout.tsx`.
 - `SubscriptionConfigProvider` in the provider chain, with the credits
   switch, support address, plan bullets and where Billing lives (the main
   organization stays the SDK's default: the platform's, not the app's); the
@@ -104,9 +106,8 @@ its own provider chain, wrap it):
 
 import { useMemo, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
-import { SubscriptionConfigProvider, setOpenPricingModal } from "@iblai/iblai-js/web-utils";
+import { SubscriptionConfigProvider } from "@iblai/iblai-js/web-utils";
 import config from "@/lib/iblai/config";
-import { iblaiStore } from "@/store/iblai-store";
 
 export function CreditsConfig({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -120,12 +121,9 @@ export function CreditsConfig({ children }: { children: ReactNode }) {
       supportEmail: config.supportEmail(),
       // The plan picker's bullets, by plan key (Step 4).
       planFeatures: config.planFeatures(),
-      // An admin who ran out of credits: the plan picker on the page, in
-      // change mode (Step 2); Billing when billing is off.
-      openBillingTab: () =>
-        config.stripeEnabled()
-          ? iblaiStore.dispatch(setOpenPricingModal(true))
-          : router.push("/admin/billing"),
+      // The app's Billing: the top banner's Add Credits, and an admin's 402
+      // when billing is off (with it on, the handler opens the picker, Step 2).
+      openBillingTab: () => router.push("/admin/billing"),
     }),
     [router],
   );
@@ -134,16 +132,14 @@ export function CreditsConfig({ children }: { children: ReactNode }) {
 ```
 
 Every field has a default, so the hooks work without the provider: billing
-on, `openBillingTab` pushing `?profileTab=billing` for the OS's profile
-modal (set those), and `mainTenantKey: "main"`, the platform's main
-organization — where free-trial users live and the only one that lists and
-changes plans. Leave that one alone. It is not your app's organization: with
-`NEXT_PUBLIC_MAIN_TENANT_KEY` in the slot, Change Plan is refused (404,
-"Only the main platform offers plan changes"), every admin sees the credit
-balance whether or not the organization sells credits, and the free-trial
-gate sends every member to the picker. Read it back with
-`useSubscriptionConfig().mainTenantKey` wherever a component takes
-`mainPlatformKey`.
+on, `openBillingTab` pushing `?profileTab=billing` for the OS's profile modal
+(set those), and `mainTenantKey: "main"`, the platform's main organization,
+where free-trial users live and the only one that lists and changes plans.
+Leave that one alone: with `NEXT_PUBLIC_MAIN_TENANT_KEY` in the slot, Change
+Plan is refused (404, "Only the main platform offers plan changes"), every
+admin sees the credit balance whether or not the organization sells credits,
+and the free-trial gate sends every member to the picker. A component that
+takes `mainPlatformKey` reads it from `useSubscriptionConfig().mainTenantKey`.
 
 ## Step 2: Mount the handler
 
@@ -164,36 +160,27 @@ signed-in layout, next to the navbar:
 />
 ```
 
-What it does: `use402ErrorCheck()` gives it `handle402Error`; it renders the
-three modals whenever `state.subscription.openPricingModal`,
+What it does: it calls `use402ErrorCheck` with a `navigateToAdminBilling`
+that opens the picker when billing is on, so an admin's 402 gets the picker
+while `openBillingTab` stays on Billing; it renders the three modals whenever
+`state.subscription.openPricingModal`,
 `state.subscription.openContactAdminModal` or
 `state.appleRestriction.openAppleRestrictionModal` is set; and it listens on
-`document` for the `creditsexhausted` event (the providers below, Step 5),
-dropping a repeat within a second — one REST 402 reaches the data layer's
-handler twice. The picker's `mainPlatformKey` is the provider's
-`mainTenantKey`, `sourcePlatformKey` the current organization, and its
-`redirectUrl` the login page with the app nested inside
-(`<auth>/login?app=custom&redirect-to=<origin>`): the checkout appends a
-sign-in token the login page consumes before returning to the app, and the
-pricing session refuses a return URL on a domain it does not allow, which an
-app's own domain is not (400 "Redirect URL domain is not allowed"). For an
-admin (`useIsAdmin()`) the picker opens in change mode: the handler reads
-`useGetAccountBillingInfoQuery` and passes `currentPlanKey` (none on a free
-trial on the main organization), refetches on `onPlanChanged`, and shows the
-**Add One-Time Credits** strip when the layout passes `onAddCredits` — the SDK
-does not export its Add Credits dialog, so the strip leads to Billing. That URL
-is `loginReturnUrl()` in `lib/iblai/auth-utils.ts`; `/iblai-vibe-auth`
-installs it, and an older copy of the file needs it added:
-
-```ts
-// lib/iblai/auth-utils.ts
-import config from "@/lib/iblai/config";
-
-/** The login page with this app nested inside: where a checkout returns the person. */
-export function loginReturnUrl(origin: string = config.appUrl()): string {
-  return `${config.authUrl()}/login?app=custom&redirect-to=${encodeURIComponent(origin)}`;
-}
-```
+`document` for the `creditsexhausted` event, dropping a repeat within a
+second — one REST 402 reaches the data layer's handler twice. The picker's
+`mainPlatformKey` is the provider's `mainTenantKey`, `sourcePlatformKey` the
+current organization, and its `redirectUrl` the login page with the app
+nested inside: `loginReturnUrl()` in `lib/iblai/auth-utils.ts`, which
+`/iblai-vibe-auth` installs (Customize says why). For an admin
+(`useIsAdmin()`) the picker opens in change mode: the
+handler reads `useGetAccountBillingInfoQuery`, passes `currentPlanKey` (none
+on a free trial on the main organization) and opens only once that answer is
+in — before it, the picker would show **Choose Your Plan** and then switch.
+If the read fails, the admin goes to Billing (`onAddCredits`, else
+`openBillingTab`) rather than see checkout as if on a trial. It refetches on
+`onPlanChanged`, and shows the **Add One-Time Credits** strip when the layout
+passes `onAddCredits` — the SDK does not export its Add Credits dialog, so the
+strip leads to Billing.
 
 Then route the app's own REST 402s the same way. The data layer takes one
 handler per status; vibe-starter's `providers/iblai-providers.tsx` passes
@@ -219,21 +206,20 @@ const httpErrorHandler = {
 ```
 
 `<Chat>` needs one line: left alone, its default `on402Error` sends an admin
-to `navigateToAdminBilling`, skipping the picker. Pass the page's own
-`use402ErrorCheck().handle402Error` as `on402Error`, and keep
-`navigateToAdminBilling` for the **Open Billing** button a spend limit shows
-(vibe-starter's `app/(app)/page.tsx`):
+to its own `navigateToAdminBilling`, skipping the picker. Hand its 402 to the
+handler with `reportCreditsExhausted` (exported beside it from
+`@/components/credit-exhaustion-handler`; it logs an error when no handler is
+mounted), and keep `navigateToAdminBilling` for the **Open Billing** button a
+spend limit shows (vibe-starter's `app/(app)/page.tsx`; no
+`config.freeTrialDialog` needed):
 
 ```ts
-const { handle402Error } = use402ErrorCheck();
 const chatConfig: ChatConfig = {
   // … baseWsUrl, authUrl, mainTenantKey, navigateToExplore, navigateToMentor
   navigateToAdminBilling: () => router.push("/admin/billing"), // spend limits
-  on402Error: handle402Error, // credits: the admin's picker
+  on402Error: reportCreditsExhausted, // credits: the handler's next step
 };
 ```
-
-A host-owned dialog through `config.freeTrialDialog` is not needed.
 
 ## Step 3: Gate admin actions for free-trial users
 
@@ -272,10 +258,9 @@ open the picker on click, instead of hiding the menu. `<Chat>` exposes the
 same gate as `config.onUpgradeRequired`.
 
 The predicate asks whether the current organization is the platform's main
-one (or an advertising one) and the person is not its admin; it does not
-count the person's organizations. On an app's own organization it is false
-for everyone, so the gate blocks only on exhausted credits; on the main
-organization it sends every non-admin to the picker.
+one (or an advertising one) and the person is not its admin, not how many
+organizations they have: on an app's own organization the gate blocks only on
+exhausted credits; on the main one it sends every non-admin to the picker.
 
 ## Step 4: The plan picker's bullets
 
@@ -301,93 +286,36 @@ courses and cohorts, the OS lists agents and workflows.
 
 ## Step 5: An embedded OS agent
 
-> **Not live yet.** The OS sends the `credits.exhausted` frame only from
-> iblai/os#677, which is still open: OS `main` posts nothing for a 402. Until
-> that release the attribute is accepted and the embed keeps its own modals;
-> wire it now and the hand-off starts when the OS ships.
-
 When the agent on the page is the OS itself in an iframe (`<agent-ai>` from
-`@iblai/agent-ai` — the OS's own chat, sidebar and settings, signed in as
-your user), a 402 would open the picker inside the widget. The
-`handlecreditexhaustion` attribute hands it to the page instead:
-
-1. On load (and whenever the attribute changes) the element tells the agent
-   `{ type: 'MENTOR:HANDLE_CREDIT_EXHAUSTION', data: true }`.
-2. On a 402 the agent still shows its toast, but instead of a modal it posts
-   `{ type: 'credits.exhausted', audience: 'admin' | 'trial' | 'user', error, message, pricing_table }`
-   to the parent.
-3. The element re-dispatches that frame as the `creditsexhausted` DOM event
-   (`detail` is the frame; it bubbles and is composed) — the one the handler
-   from Step 2 listens for — which feeds it to the host's `handle402Error`:
-   same routing, at page size.
-
-Copy `assets/embedded-agent.tsx` to `components/embedded-agent.tsx`:
-
-```tsx
-// components/embedded-agent.tsx — the element, with the hand-off on
-"use client";
-
-import { createElement, useEffect, useState } from "react";
-import config from "@/lib/iblai/config";
-import { resolveAppTenant } from "@/lib/iblai/tenant";
-
-export function EmbeddedAgent({ agentId }: { agentId: string }) {
-  const [ready, setReady] = useState(false);
-  useEffect(() => {
-    let active = true;
-    // Registers <agent-ai>; a browser-only module, never at import time.
-    void import("@iblai/agent-ai").then(() => {
-      if (active) setReady(true);
-    });
-    return () => {
-      active = false;
-    };
-  }, []);
-  if (!ready) return null;
-  return createElement("agent-ai", {
-    authurl: config.authUrl(),
-    lmsurl: config.legacyLmsUrl(),
-    tenant: resolveAppTenant(),
-    mentor: agentId,
-    authRelyOnHost: true,       // signed in as this app's user
-    handleCreditExhaustion: true, // the 402's next step opens here, not in the widget (from the OS release with iblai/os#677)
-    theme: "light",
-    style: { display: "block", width: "100%", height: "100%" },
-  });
-}
-```
-
-`authRelyOnHost` makes the embed use the session this app's SSO stored and
-never redirect to the login page on its own. Self-hosting the OS? Add
-`mentorurl` with its origin. The raw `postMessage` reaches `window` too, for
-a host without a handle on the element. The wire contract is in
-`/iblai-api-agent-embed` (references, §5).
+`@iblai/agent-ai`), its `handlecreditexhaustion` attribute hands a 402 to the
+page as the same `creditsexhausted` event, so the picker opens at page size
+instead of inside the widget. Not live until the OS ships iblai/os#677. The
+element (`assets/embedded-agent.tsx`), the frames and the self-hosting note:
+[`references/embedded-agent.md`](references/embedded-agent.md).
 
 ## Verify
 
 1. `pnpm build` and `pnpm test` pass; `pnpm e2e:coverage` lists the
-   checkpoint below.
-2. Touch test as `/iblai-vibe-ops-test` says, signed in as an admin: in the
-   browser console run
+   checkpoints below.
+2. Touch test as `/iblai-vibe-ops-test` says. Signed in as an admin, run
    `document.dispatchEvent(new CustomEvent('creditsexhausted', { detail: { type: 'credits.exhausted', audience: 'admin' } }))`
-   — a toast, then the plan picker on the page: **Change Your Plan** with the
-   current plan marked and **Add One-Time Credits** when the organization is
-   on a plan (it closes the picker and opens `/admin/billing`, in Admin mode
-   even from User mode), **Choose Your Plan** when it is not. Signed in as a member of the same
-   organization: the "Your organization has run out of credits" dialog, and
-   **Contact Now** opens a mail draft. A user who signed up moments ago (a
-   free trial, on the platform's main organization): the "Choose Your Plan"
-   dialog with four cards and your bullets; console clean; no sideways
-   scroll at phone width.
+   in the console: a toast, then the plan picker on the page — **Change Your
+   Plan** with the current plan marked and **Add One-Time Credits** (Billing,
+   in Admin mode even from User mode) when the organization is on a plan,
+   **Choose Your Plan** when it is not. As a member: "Your organization has
+   run out of credits", and **Contact Now** opens a mail draft. As a user who
+   signed up moments ago (a free trial on the platform's main organization):
+   **Choose Your Plan** with four cards and your bullets. Console clean; no
+   sideways scroll at phone width.
 3. The real thing needs an organization with no credits left (ask an ibl.ai
    operator to zero a test organization's balance): send a chat message —
-   the same screens, from a real 402. vibe-starter's checkpoints dispatch
-   the event by hand so the suite never spends credits: K10 (the admin gets
-   the picker and stays on the page), K11 (on a plan: change mode, Add
-   One-Time Credits → Billing) and K12 (from User mode: Billing opens in
-   Admin mode; all in `e2e/journeys/pages.journey.spec.ts`), M6 (a member gets the
-   notice) and M7 (a `pricing_table` opens the picker; both in
-   `member.journey.spec.ts`).
+   the same screens, from a real 402. vibe-starter's checkpoints dispatch the
+   event by hand so the suite never spends credits. In
+   `e2e/journeys/pages.journey.spec.ts`: K10 (the admin gets the picker and
+   stays on the page), K11 (on a plan: change mode, Add One-Time Credits →
+   Billing), K12 (the same from User mode: Billing opens in Admin mode), K13
+   (the plan can't be read: Billing, no picker). In `member.journey.spec.ts`:
+   M6 (a member gets the notice), M7 (a `pricing_table` opens the picker).
 
 ## Customize
 
@@ -443,10 +371,9 @@ All hooks from `@iblai/iblai-js/web-utils`, the queries from
   (an admin to Billing, since there are no plans to pick, a member to the
   contact-admin notice) — the ledger does not know the switch.
 - **Who is an admin**: `is_admin` on the current organization in the
-  signed-in user's `tenants`, not your app's Admin/User switch. An admin
-  browsing in User mode gets the same picker; its **Add One-Time Credits**
-  turns Admin mode on before opening Billing, since vibe-starter's
-  `/admin/*` is Admin-mode-only.
+  signed-in user's `tenants`, not your app's Admin/User switch: in User mode
+  an admin gets the same picker, and **Add One-Time Credits** turns Admin
+  mode on before opening Billing (vibe-starter's `/admin/*` needs it).
 - **The main organization is the platform's, not yours**: `mainPlatformKey`
   everywhere (the picker, `CreditBalance`, `BillingTab`, the navbar rule) is
   `useSubscriptionConfig().mainTenantKey`, never `NEXT_PUBLIC_MAIN_TENANT_KEY`

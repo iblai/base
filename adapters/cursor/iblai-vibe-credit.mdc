@@ -317,9 +317,8 @@ not being scanned — go back to Step 1.
   sells credits, and members are sent to the plan picker. Read it from
   `useSubscriptionConfig()`, never from `NEXT_PUBLIC_MAIN_TENANT_KEY`.
 - **No `SubscriptionConfigProvider`**: the credits switch, `openBillingTab`
-  (vibe-starter's opens this same plan picker for an admin who ran out) and
-  the plan bullets then fall back to the SDK's (the OS's) defaults. Mount it
-  once (`/iblai-vibe-credit-exhaustion`).
+  and the plan bullets then fall back to the SDK's (the OS's) defaults. Mount
+  it once (`/iblai-vibe-credit-exhaustion`).
 - **Rendering on organizations without paywall**: the panel will show
   "Unable to load credit balance" indefinitely. The rule covers this.
 

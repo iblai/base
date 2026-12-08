@@ -31,7 +31,6 @@ import {
   ServiceWorkerProvider,
   SubscriptionConfigProvider,
   TenantProvider,
-  setOpenPricingModal,
 } from "@iblai/iblai-js/web-utils";
 import { Toaster } from "sonner";
 import { RadixPointerEventsGuard } from "@/components/radix-pointer-events-guard";
@@ -65,8 +64,8 @@ export function IblaiProviders({ children }: { children: ReactNode }) {
   const router = useRouter();
 
   // The SDK's credits flows (the 402 next step, the free-trial gate, the plan
-  // picker's bullets) read this once; an admin who runs out of credits gets
-  // the plan picker on the page (Billing when billing is off).
+  // picker's bullets) read this once; an admin who runs out of credits is
+  // sent to the app's Billing page instead of the OS's `?profileTab=billing`.
   // `mainTenantKey` stays at the SDK's default, the platform's main
   // organization (`main`): where free-trial users live and the only one that
   // sells plans. It is not this app's organization (NEXT_PUBLIC_MAIN_TENANT_KEY).
@@ -75,10 +74,7 @@ export function IblaiProviders({ children }: { children: ReactNode }) {
       stripeEnabled: config.stripeEnabled(),
       supportEmail: config.supportEmail(),
       planFeatures: config.planFeatures(),
-      openBillingTab: () =>
-        config.stripeEnabled()
-          ? iblaiStore.dispatch(setOpenPricingModal(true))
-          : router.push("/admin/billing"),
+      openBillingTab: () => router.push("/admin/billing"),
     }),
     [router],
   );

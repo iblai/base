@@ -193,34 +193,27 @@ export default function ProfilePage() {
 
 ## Step 4: Organization row and switching
 
-Switching organizations happens in the sign-in app, not in the dropdown. The
-dropdown has two pieces:
+Switching organizations happens in the sign-in app, not in the dropdown
+(which dropped its `onTenantChange` callback). The dropdown has two pieces:
 
-- **The organization row** (`showTenantSwitcher`) — the name of the
-  organization the user is in. The dropdown looks **`tenantKey`** up in
-  **`userTenants`** (the `tenants` list from localStorage) and shows its
-  `platform_name`, or the key. It hides itself when `userTenants` holds no
-  organization but `main`, so pass both. For an admin of that organization
-  outside `main` (its `is_admin` entry, or an RBAC grant to manage its users,
-  groups, roles, policies or invites), clicking the row opens the profile
-  modal on the organization's settings. Without `enableRbac` the RBAC check
-  passes for everyone, so the row opens settings for any member outside
-  `main`: gate it yourself. The template shows it to **admins only**
-  (`showTenantSwitcher={isAdmin}`); a multi-org app gates it on Admin mode
-  too, or passes `enableRbac` and `rbacPermissions`.
+- **The organization row** (`showTenantSwitcher`) — the organization the
+  user is in: **`tenantKey`** looked up in **`userTenants`** (the `tenants`
+  list from localStorage), its `platform_name` or the key; hidden when
+  `userTenants` holds no organization but `main`, so pass both. A click opens
+  the profile modal on the organization's settings for its admin (`is_admin`,
+  or an RBAC grant to manage its users, groups, roles, policies or invites)
+  and does nothing for anyone else, given `enableRbac` and `rbacPermissions`;
+  without them, it opens for everyone outside `main`. The template shows the
+  row to **admins only** (`showTenantSwitcher={isAdmin}`); a multi-org app
+  wires it as the OS does (`/iblai-vibe-auth`, "Going multi-org", move 3).
 - **Organizations** (`showOrganizationsLink`, on by default) — opens the
   sign-in app's organization chooser in its own tab
-  (`openTenantSwitcher({ authUrl, tenant, popup: true })`); picking one there
-  signs the user in to it and returns this tab to the app. `onOrganizationsClick`
-  overrides where it goes (wrap the default to ask "Leave without saving?"
-  first on a page with unsaved changes). The template turns it **off**: a
-  single-org app pins its organization, so moving the session elsewhere makes
-  no sense. A multi-org app shows it to everyone, whatever their number of
-  organizations, and follows the switch in its other tabs (`/iblai-vibe-auth`,
-  "Going multi-org", move 3).
-
-There is no switch callback any more: `UserProfileDropdown` dropped
-`onTenantChange` when switching moved into the sign-in app.
+  (`openTenantSwitcher({ authUrl, tenant, popup: true })`); picking one signs
+  the user in to it and returns this tab to the app. `onOrganizationsClick`
+  overrides it (wrap the default to ask "Leave without saving?" on a page
+  with unsaved changes). The template turns it **off**: a single-org app pins
+  its organization. A multi-org app shows it to everyone and follows the
+  switch in its other tabs (`/iblai-vibe-auth`, "Going multi-org", move 3).
 
 > **The `main` organization displays as "Community".** The row drops `main` from
 > `userTenants` before the lookup, so `tenantKey="main"` falls back to the SDK's
@@ -350,12 +343,12 @@ The generated dropdown component. Import from `@iblai/iblai-js/web-containers/ne
 | `tenantKey` | `string` | Active org key — the organization row looks it up in `userTenants` |
 | `currentTenant` | `Tenant?` | Accepted but not read by the dropdown; the organization row comes from `tenantKey` and `userTenants` |
 | `userTenants` | `Tenant[]` | The full `tenants` list from localStorage — names the organization row, which hides when it holds nothing but `main` |
-| `userIsAdmin` | `boolean` | Shows admin badge + gates the organization row |
+| `userIsAdmin` | `boolean` | Gates the **Account** item and the User/Admin switch row, and is the profile modal's `isAdmin`; not the organization row |
 | `userIsStudent` | `boolean?` | `true` when the viewer sees the member view — `!isAdmin`, or `!adminMode` when you have a User/Admin switch. Labels the dropdown's switch row "User" or "Admin" |
 | `enableGravatarOnProfilePic` | `boolean?` | Gravatar fallback when the user has no uploaded image (default `true`) |
 | `showProfileTab` | `boolean` | Show profile link |
 | `showAccountTab` | `boolean` | Show the dedicated "Account" item (keep `false` — account lives on `/account`) |
-| `showTenantSwitcher` | `boolean` | Show the current-organization row (needs `tenantKey` and `userTenants`); gate on `userIsAdmin` (and Admin mode), since without `enableRbac` it opens settings for any member outside `main` |
+| `showTenantSwitcher` | `boolean` | Show the current-organization row (needs `tenantKey` and `userTenants`); without `enableRbac` and `rbacPermissions` it opens settings for any member outside `main` (Step 4) |
 | `showLogoutButton` | `boolean` | Show logout button |
 | `showHelpLink` | `boolean` | Show the **Help** item (opens the help URL in a new tab). Renders only once `metadataLoaded` is `true`, and not when `metadata.show_help === false` or no URL resolves |
 | `helpCenterUrl` | `string?` | Fallback help URL, used when the org metadata has neither `support_url` nor `help_center_url` |
@@ -376,7 +369,7 @@ The generated dropdown component. Import from `@iblai/iblai-js/web-containers/ne
 | `metadataLoaded` | `boolean?` | Whether metadata has finished loading (`useTenantMetadata().metadataLoaded`); the Help item waits for it |
 | `enableMemoryTab` | `boolean?` | Show AI memory management tab |
 | `enableCatalogInvite` | `boolean?` | Enable catalog invite feature |
-| `enableRbac` | `boolean?` | Enable RBAC permission checks |
+| `enableRbac`, `rbacPermissions` | `boolean?`, `object?` | RBAC permission checks and the permissions they read (`selectRbacPermissions`); never one without the other |
 | `isModalOpen` | `boolean?` | Control profile modal open state externally |
 | `onModalOpenChange` | `(open: boolean) => void` | Callback when modal open state changes |
 | `defaultActiveTab` | `string?` | Default tab when profile modal opens — any id from the **Profile tabs** table, e.g. `llmUsage` |

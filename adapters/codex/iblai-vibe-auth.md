@@ -437,10 +437,12 @@ version is `providers/index.tsx` in [iblai/os](https://github.com/iblai/os):
 
    **Other open tabs follow.** Nothing in the SDK moves them: a tab still on
    the old organization keeps its page while its session is already the new
-   one. Listen for the new session token (written last, once the sign-in has
-   finished — `tenant` alone is written when a switch only starts) and follow
-   to the new organization's home; a tab with unsaved work or a request
-   still running stays, says so, and follows once idle.
+   one. Listen for the new session token (`dm_token`) and follow to the new
+   organization's home: `SsoLogin` writes the sign-in's keys in the order the
+   payload lists them, `tenant` before `dm_token`, so when the token changes
+   `tenant` already names the new organization (a switch that only starts
+   changes `tenant` alone). A tab with unsaved work or a request still
+   running stays, says so, and follows once idle.
 
    Copy [`assets/use-follow-platform-switch.ts`](assets/use-follow-platform-switch.ts)
    to `hooks/` and call it in the platform layout with the route's
@@ -448,13 +450,22 @@ version is `providers/index.tsx` in [iblai/os](https://github.com/iblai/os):
    while it returns an organization, show "You switched to {name} in another
    tab." with a Go button.
 
-
    While held, the tab's writes go out on the new organization's session:
    let the platform refuse them and show the error, never retry them on the
-   new organization. **The organization row** (`showTenantSwitcher`) opens
-   that organization's settings for anyone outside `main` unless you pass
-   `enableRbac` and `rbacPermissions` — gate it on Admin mode
-   (`showTenantSwitcher={isAdmin && adminMode}`) or pass both.
+   new organization.
+
+   **The organization row** (`showTenantSwitcher`, the organization's name
+   in the profile menu): wire it as the OS does. Show it to an admin and to
+   anyone with an organization besides `main` and this one (never on a build
+   locked to one organization), and let it open the organization's settings
+   only where the person's permissions allow: pass `enableRbac` with
+   `rbacPermissions={useSelector(selectRbacPermissions)}`, which
+   `TenantProvider` fills through
+   `onLoadPlatformPermissions={(p) => dispatch(updateRbacPermissions(p ?? {}))}`.
+   Never one without the other: `enableRbac` alone empties Management. A
+   member's row is then a label and an admin's opens settings in User mode
+   too; without the pair it opens settings for anyone outside `main`.
+
    To switch from code, `handleTenantSwitch(org, { authUrl })` clears
    storage, re-enters the SPA with `tenant=`, broadcasts to other tabs.
 4. **Anonymous per agent** — in `AuthProvider`'s `middleware`, for

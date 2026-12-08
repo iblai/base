@@ -10,9 +10,9 @@ import {
   useUserTenants,
   useVisitingTenant,
   useCachedSessionId,
-  use402ErrorCheck,
 } from "@iblai/iblai-js/web-utils";
 import { Bot } from "lucide-react";
+import { reportCreditsExhausted } from "@/components/credit-exhaustion-handler";
 import { EmptyState } from "@/components/empty-state";
 import { redirectToAuthSpa } from "@/lib/iblai/auth-utils";
 import config from "@/lib/iblai/config";
@@ -88,7 +88,6 @@ function AgentChat() {
   const axdToken = useAxdToken();
   const { userTenants } = useUserTenants();
   const { visitingTenant } = useVisitingTenant();
-  const { handle402Error } = use402ErrorCheck();
 
   const chatConfig: ChatConfig = {
     baseWsUrl: () => config.baseWsUrl(),
@@ -97,8 +96,8 @@ function AgentChat() {
     mainTenantKey: config.mainTenantKey(),
     // The Open Billing button when a spend limit refuses a send.
     navigateToAdminBilling: () => router.push("/admin/billing"),
-    // Out of credits: the provider's next step (an admin's plan picker).
-    on402Error: handle402Error,
+    // Out of credits: the layout's CreditExhaustionHandler shows the next step.
+    on402Error: reportCreditsExhausted,
     navigateToExplore: () => router.push("/agents"),
     navigateToMentor: (id: string) => router.push(`/?agent=${encodeURIComponent(id)}`),
   };

@@ -60,8 +60,8 @@ test.describe('member journey', () => {
   });
 
   // The credits flows, without spending credits: the `creditsexhausted` event
-  // is what the providers dispatch for a REST 402 and what an embedded agent
-  // hands to the page. The admin's branch (Billing) is K10.
+  // is what the chat, the providers (a REST 402) and an embedded agent hand to
+  // the page. The admin's branch (the plan picker) is K10–K13.
   test('M6 · an out-of-credits event shows a member the contact-your-admin notice', async ({ page }) => {
     await page.goto(appHost);
     await expect(page.getByRole('link', { name: 'Agents' })).toBeVisible({ timeout: 30_000 });
