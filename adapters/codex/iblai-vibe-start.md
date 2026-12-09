@@ -63,7 +63,7 @@ done when every line passes its check.
 | 1 | **One organization**, from `NEXT_PUBLIC_MAIN_TENANT_KEY`; never `main`, never the URL | `/iblai-vibe-ops-init` | Every page works on that organization |
 | 2 | **Sign-in** on ibl.ai's page, always into that organization; outsiders refused (or join, where allowed); another organization's session signed back in | `/iblai-vibe-auth` | Sign-in returns to the app, locally and deployed; an outsider never gets in |
 | 3 | **No switcher.** No **Organizations** in the profile menu; the organization's name shows to admins only and opens settings | `/iblai-vibe-profile` | A member's menu has neither |
-| 4 | **First run.** Until an agent is chosen, an admin's Home offers **Set up** (`/setup`) to pick or create it | `/iblai-vibe-ops-init` | A new admin goes from Home through `/setup` to a chat |
+| 4 | **First run** (vibe-starter). Until an agent is chosen, an admin's Home offers **Set up** (`/setup`) to pick or create it | `/iblai-vibe-ops-init` | A new admin goes from Home through `/setup` to a chat |
 | 5 | **Admin mode.** `/admin/*` and the credit badge (on an organization with a paywall) only for an admin in Admin mode | `/iblai-vibe-admin`, `/iblai-vibe-credit` | In User mode `/admin/users` goes Home; a member sees no badge |
 | 6 | **Out of credits.** Admin: the plan picker on the page. Everyone else: **Contact Now**. No free-trial picker: `main`-only users never sign in | `/iblai-vibe-credit-exhaustion` | Both cases, dispatched from the console, show their screens |
 | 7 | **Proof.** Spec Kit for a new app's features; an e2e checkpoint per line; a touch test in a real browser | `/iblai-vibe-spec-kit`, `/iblai-vibe-ops-test` | The PR names the e2e run covering 1–6 |
@@ -168,10 +168,7 @@ Then, for every project:
   → `/speckit-converge`, and each plan picks the focus skills below. Without it,
   open the focus skills directly (headless: the `iblai-api-*` skill per family).
 - **Out of credits.** Every app spends the organization's credits, so it needs
-  an answer for when they run out: `/iblai-vibe-credit-exhaustion`. An admin
-  gets the plan picker on the page (**Change Your Plan**, their plan marked,
-  **Add One-Time Credits** → Billing), a free-trial user on `main` the four
-  plans (multi-org apps only), everyone else a contact-your-admin notice.
+  an answer for when they run out: `/iblai-vibe-credit-exhaustion`.
   vibe-starter ships it; an existing app adds it after `/iblai-vibe-auth`; a
   headless project gets the 402 itself (`/iblai-api-billing`).
 - **Expired sessions.** The platform answers a dead session 403 on most reads,
@@ -216,7 +213,7 @@ For `new` + `single-org`, the message reads:
 | users | `/iblai-vibe-profile` ★, `/iblai-vibe-user-metadata` ★, `/iblai-vibe-admin` |
 | memories | `/iblai-vibe-memory-guide` ★ |
 | agents | `/iblai-vibe-agent-create` ★ → `/iblai-vibe-agent-setting` ★ → `/iblai-vibe-agent` |
-| organizations | `/iblai-vibe-org-metadata` ★, `/iblai-vibe-account`, `/iblai-vibe-pricing`, `/iblai-vibe-credit-exhaustion` |
+| organizations | `/iblai-vibe-org-metadata` ★, `/iblai-vibe-account`, `/iblai-vibe-pricing` |
 
 ## Notes
 

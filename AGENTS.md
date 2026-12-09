@@ -21,6 +21,18 @@ install (`npx skills add iblai/vibe --all`), two skill families:
   single-org, multi-org, or headless; who signs in; users / memories / agents /
   organizations. Recorded in `iblai.env`; every later skill reads it.
   How sign-in and organizations work: [docs/auth-model.md](docs/auth-model.md).
+- **When an app is done** — a single-organization app or an ibl.ai official app
+  is done only when every line of its checklist in
+  [`skills/start/iblai-vibe-start/SKILL.md`](skills/start/iblai-vibe-start/SKILL.md)
+  passes; each line there names its skill and its check.
+  - Single-organization (most apps): one organization, never `main` · sign-in
+    only into it · no **Organizations** · first run (vibe-starter's **Set up**) ·
+    Admin mode for admin screens and the credit badge · out of credits · proof (e2e).
+  - ibl.ai official app (only when the user says so): the organization in the
+    URL · the sign-in page · landing on the user's organization ·
+    **Organizations** · other tabs follow · the organization's name · the `main`
+    free trial · the visitor preview · first run · credits and plans · out of
+    credits · User / Admin mode · words and languages · proof (e2e).
 - **Start at [`skills/start/iblai-vibe/SKILL.md`](skills/start/iblai-vibe/SKILL.md)** — what
   you want → which skill. Headless: [`skills/start/iblai-api-login/SKILL.md`](skills/start/iblai-api-login/SKILL.md).
 - The families and kinds: [docs/skill-kinds.md](docs/skill-kinds.md). Sibling

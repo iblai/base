@@ -82,6 +82,41 @@ apps are built on — users (profile, metadata, memories), agents (settings and
 tabs), organizations (metadata, people, billing) — hook by hook:
 [docs/domain-model.md](docs/domain-model.md).
 
+## When an app is done — the checklists
+
+A single-organization app or an ibl.ai official app is done only when every
+line of its checklist passes. Each line's skill and full check:
+[`/iblai-vibe-start`](skills/start/iblai-vibe-start/SKILL.md).
+
+**Single-organization app** (most apps):
+
+1. Every page works on the one organization (`NEXT_PUBLIC_MAIN_TENANT_KEY`), never `main`.
+2. Sign-in goes into that organization and returns, locally and deployed; an outsider never gets in.
+3. No **Organizations** in the profile menu; the organization's name for admins only.
+4. A new admin goes from Home's **Set up** (`/setup`) to a chat (vibe-starter).
+5. In User mode `/admin/users` goes Home; a member never sees the credit badge.
+6. Out of credits: an admin gets the plan picker, everyone else **Contact Now**.
+7. The PR names the e2e run covering 1–6.
+
+**ibl.ai official app** (only when the user says so):
+
+1. Every page sits under `/platform/<org>/…` on the house shell, edges lined up with the OS's.
+2. Signed out, `/` reaches the sign-in page with the organization's text; sign-in returns.
+3. Sign-in lands on the user's own organization (`main` for a `main`-only user); never a blank page or a loop.
+4. **Organizations**, for everyone, opens the chooser in its own tab; this tab follows the pick.
+5. Other tabs follow a switch once idle; one with unsaved work holds with **Go**.
+6. The organization's name opens settings for admins only.
+7. A `main` user gets read-only sample data; **Choose Free** creates their organization.
+8. A visitor on another organization's link gets the **Join** preview, not an error.
+9. A new admin sees the setup flow once; a member the onboarding form once.
+10. The credit badge shows to an admin in Admin mode and a `main`-only user, never a member.
+11. Out of credits: admin **Change Your Plan**, trial user **Choose Your Plan**, others **Contact Now**.
+12. In User mode no admin screen opens.
+13. On screen "platform", never `tenant`; every string in `en`, `es`, `fr`, `zh` unless the constitution says English only.
+14. The PR names the e2e run covering 1–13.
+
+A desktop or phone build locked to one organization (`IBL_TENANT`) changes 3–8, 11 and 14.
+
 ## The platform lifecycle in ten lines
 
 1. `ibl.ai/join` creates the account **and** the user's organization. Everyone is also in the shared `main` org — never build on it.

@@ -51,10 +51,10 @@ organization's allowed redirect origins; otherwise sign-in never returns.
 |---|---|---|---|
 | Left sidebar: New Chat, Agents, Search, Recents, Projects; at the bottom Notifications and Support. An admin in Admin mode also gets Workflows, Analytics and the admin group (Invites, Management, API, Secrets, Memory, Advanced) | every page | everyone; the admin items only to an admin in Admin mode | `/iblai-vibe-agent-chat-sidebar` |
 | Top bar: model and agent pickers, **User / Admin** switch, Assistant, notifications, the avatar | every page | the model picker and the switch only to an admin | `/iblai-vibe-navbar`, `/iblai-vibe-admin` |
-| Profile menu (the avatar): Profile, the organization's name, **Organizations**, Help, Log Out | top right | everyone; the organization's name to an admin and to anyone in another organization | `/iblai-vibe-profile` |
+| Profile menu (the avatar): Profile, the organization's name, **Organizations**, Help, Log Out | top right | everyone; the organization's name to an admin and to anyone in another organization besides `main` | `/iblai-vibe-profile` |
 | Organizations chooser | its own tab, on the sign-in app | everyone; the current organization is marked, admin roles tagged | `/iblai-vibe-auth` → "Going multi-org" |
 | Account dialog (Organization, Management, Invites, Onboarding, Apps, API, Secrets, Network, Billing, Memory, Advanced) | the organization's name in the profile menu | admins | `/iblai-vibe-account` |
-| Credit badge and the account dialog's **Billing** | top bar | admins, on an organization with a paywall (the one pictured has none, so neither shows) | `/iblai-vibe-credit`, `/iblai-vibe-billing` |
+| Credit badge and the account dialog's **Billing** | top bar | admins, on an organization with a paywall (the one pictured has none, so neither shows); the badge only in Admin mode, and to a `main`-only user too | `/iblai-vibe-credit`, `/iblai-vibe-billing` |
 | Out-of-credits popups | over the page | everyone, each their own | `/iblai-vibe-credit-exhaustion` |
 
 ## An admin signs in
