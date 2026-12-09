@@ -3,6 +3,12 @@
 All notable changes to the [vibe](https://github.com/iblai/base) toolkit.
 
 
+## [2.33.1] - 2026-12-09
+
+### Documentation
+
+- send the DM token on agent project and profile REST calls
+
 ## [2.33.0] - 2026-12-07
 
 ### Added
