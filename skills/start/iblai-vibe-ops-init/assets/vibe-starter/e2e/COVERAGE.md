@@ -17,6 +17,7 @@ project, a Pixel 7 viewport); `pnpm test:e2e:all` adds Firefox and WebKit.
 | — | sign-in | both accounts sign in through the login page and return by `/sso-login-complete` | `auth.setup.ts` |
 | A1 | auth | authenticated user lands on the home page | `journeys/auth.journey.spec.ts` |
 | A2 | auth | auth tokens are stored in localStorage | `journeys/auth.journey.spec.ts` |
+| A3 | auth | a session that dies mid-use and is refused 403 signs in again to the same page | `journeys/auth.journey.spec.ts` |
 | M1 | member | home shows a chat or the "No agent yet" state, never a crash | `journeys/member.journey.spec.ts` |
 | M2 | member | the agents page lists agents | `journeys/member.journey.spec.ts` |
 | M3 | member | the profile page carries the app preferences card | `journeys/member.journey.spec.ts` |
@@ -38,7 +39,10 @@ project, a Pixel 7 viewport); `pnpm test:e2e:all` adds Firefox and WebKit.
 | K7 | pages | /admin/analytics/reports opens inside the analytics tab strip | `journeys/pages.journey.spec.ts` |
 | K8 | pages | /admin/billing mounts the account panel | `journeys/pages.journey.spec.ts` |
 | K9 | pages | /admin/memory shows the memory panel | `journeys/pages.journey.spec.ts` |
-| K10 | pages | an out-of-credits event from an embedded agent opens the credits flow | `journeys/pages.journey.spec.ts` |
+| K10 | pages | out of credits, an admin gets the plan picker on the page they are on | `journeys/pages.journey.spec.ts` |
+| K11 | pages | an admin on a plan gets Change Your Plan; Add One-Time Credits opens Billing | `journeys/pages.journey.spec.ts` |
+| K12 | pages | from User mode, Add One-Time Credits turns Admin mode on and stays on Billing | `journeys/pages.journey.spec.ts` |
+| K13 | pages | an admin whose plan cannot be read goes to Billing instead of a picker | `journeys/pages.journey.spec.ts` |
 | R1 | api | the admin lists the agents through /api/admin/agents | `journeys/api.journey.spec.ts` |
 | R2 | api | creating an agent without a name is refused with 400 | `journeys/api.journey.spec.ts` |
 | R3 | api | the admin reads a member's metadata through /api/admin/user-metadata | `journeys/api.journey.spec.ts` |

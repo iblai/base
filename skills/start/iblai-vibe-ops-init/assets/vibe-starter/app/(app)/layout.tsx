@@ -114,7 +114,12 @@ export default function AppLayout({
         />
 
         {/* The plan picker / contact-admin notice the SDK opens when credits run out. */}
-        <CreditExhaustionHandler />
+        <CreditExhaustionHandler
+          onAddCredits={() => {
+            setAdminMode(true);
+            router.push('/admin/billing');
+          }}
+        />
 
         <main className="flex min-h-0 flex-1 flex-col overflow-y-auto bg-[var(--sidebar-bg,#fafbfc)]">
           {pathname.startsWith('/admin') && !liveAdmin ? null : children}

@@ -17,6 +17,7 @@ import { AuthProvider, TenantProvider } from "@iblai/iblai-js/web-utils";
 import { config } from "@/lib/config";
 import { redirectToAuthSpa, tokenRefreshUrl } from "@/lib/utils";
 import { resolveAppTenant, checkTenantMismatch } from "@/lib/iblai/tenant";
+import { signInIfSessionEnded } from "@/lib/iblai/session-check";
 
 // ---------------------------------------------------------------------------
 // LocalStorageService for initializeDataLayer
@@ -82,6 +83,12 @@ export function Providers({ children }: { children: ReactNode }) {
         storageService,
         {
           401: () => redirectToAuthSpa(undefined, undefined, true),
+          // A dead session gets 403 on most reads, not 401 (iblai-platform#3111):
+          // check once and, if it is dead, refresh as below.
+          403: () =>
+            void signInIfSessionEnded(config.dmUrl(), () => {
+              window.location.href = tokenRefreshUrl();
+            }),
         },
         undefined,
         // An expired session goes back through the Auth SPA, as in iblai/os,

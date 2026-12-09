@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "summary": { "totalCheckpoints": 32, "totalJourneys": 7 },
+  "summary": { "totalCheckpoints": 36, "totalJourneys": 7 },
   "journeys": [
     {
       "id": "sign-in",
@@ -11,10 +11,11 @@
     {
       "id": "auth",
       "spec": "journeys/auth.journey.spec.ts",
-      "sourceFiles": ["app/(app)/page.tsx"],
+      "sourceFiles": ["app/(app)/page.tsx", "app/(app)/agents/page.tsx"],
       "checkpoints": [
         { "id": "A1", "name": "authenticated user lands on the home page" },
-        { "id": "A2", "name": "auth tokens are stored in localStorage" }
+        { "id": "A2", "name": "auth tokens are stored in localStorage" },
+        { "id": "A3", "name": "a session that dies mid-use and is refused 403 signs in again to the same page" }
       ]
     },
     {
@@ -67,7 +68,10 @@
         { "id": "K7", "name": "/admin/analytics/reports opens inside the analytics tab strip" },
         { "id": "K8", "name": "/admin/billing mounts the account panel" },
         { "id": "K9", "name": "/admin/memory shows the memory panel" },
-        { "id": "K10", "name": "an out-of-credits event from an embedded agent opens the credits flow" }
+        { "id": "K10", "name": "out of credits, an admin gets the plan picker on the page they are on" },
+        { "id": "K11", "name": "an admin on a plan gets Change Your Plan; Add One-Time Credits opens Billing" },
+        { "id": "K12", "name": "from User mode, Add One-Time Credits turns Admin mode on and stays on Billing" },
+        { "id": "K13", "name": "an admin whose plan cannot be read goes to Billing instead of a picker" }
       ]
     },
     {

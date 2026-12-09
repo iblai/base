@@ -12,6 +12,7 @@ import {
   useCachedSessionId,
 } from "@iblai/iblai-js/web-utils";
 import { Bot } from "lucide-react";
+import { reportCreditsExhausted } from "@/components/credit-exhaustion-handler";
 import { EmptyState } from "@/components/empty-state";
 import { redirectToAuthSpa } from "@/lib/iblai/auth-utils";
 import config from "@/lib/iblai/config";
@@ -93,7 +94,10 @@ function AgentChat() {
     supportEmail: () => config.supportEmail(),
     authUrl: () => config.authUrl(),
     mainTenantKey: config.mainTenantKey(),
+    // The Open Billing button when a spend limit refuses a send.
     navigateToAdminBilling: () => router.push("/admin/billing"),
+    // Out of credits: the layout's CreditExhaustionHandler shows the next step.
+    on402Error: reportCreditsExhausted,
     navigateToExplore: () => router.push("/agents"),
     navigateToMentor: (id: string) => router.push(`/?agent=${encodeURIComponent(id)}`),
   };

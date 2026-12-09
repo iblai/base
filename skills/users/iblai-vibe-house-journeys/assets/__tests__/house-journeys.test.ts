@@ -8,7 +8,7 @@ import {
   onboardingFlow,
   ownOrg,
 } from "../lib/iblai/house-journeys";
-import { onSample, withSample } from "../lib/iblai/sample-seam";
+import { clearHouseUpgrade, isHouseUpgrade, onSample, withSample } from "../lib/iblai/sample-seam";
 
 // The seam's one SDK call: the upgrade dialog's action.
 vi.mock("@iblai/iblai-js/web-utils", () => ({
@@ -137,6 +137,10 @@ describe("withSample", () => {
       error: { status: "SAMPLE" },
     });
     expect(dispatch).toHaveBeenCalledWith({ type: "subscription/setOpenPricingModal", payload: true });
+    // Marked as the house gate, so the dialog offers the $0 checkout, not a refusal's plans.
+    expect(isHouseUpgrade()).toBe(true);
+    clearHouseUpgrade();
+    expect(isHouseUpgrade()).toBe(false);
     expect(live).not.toHaveBeenCalled();
   });
   it("is off where there is no page", () => {

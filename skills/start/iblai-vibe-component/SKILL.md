@@ -325,7 +325,7 @@ import { Profile, CompanyDialog, EducationDialog, EducationTab, ExperienceDialog
 
 | Export | Import | Description |
 |--------|--------|-------------|
-| `TenantSwitcher` | root | Switch between platforms/organizations with RBAC support |
+| `TenantSwitcher` | root | The current organization's name (the profile dropdown's organization row); opens its settings for an admin, given `enableRbac` and `rbacPermissions` (`/iblai-vibe-profile` Step 4). Switching happens in the sign-in app's chooser: `openTenantSwitcher` (`@iblai/iblai-js/web-utils`), the dropdown's **Organizations** item |
 
 ```typescript
 import { TenantSwitcher } from "@iblai/iblai-js/web-containers";

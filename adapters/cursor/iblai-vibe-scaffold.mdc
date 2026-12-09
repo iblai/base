@@ -65,7 +65,7 @@ runtime (`NEXT_PUBLIC_MAIN_TENANT_KEY`, `NEXT_PUBLIC_DEFAULT_AGENT_ID`, …).
 
 - **[`assets/base/`](assets/base/)** — the foundation: `app/(app)/{layout,page}.tsx`
   (a welcome home page), `providers/index.tsx`, `store/index.ts`,
-  `lib/iblai/{auth-utils,config}.ts`, `lib/config.ts`, `next.config.ts`,
+  `lib/iblai/{auth-utils,config,session-check}.ts`, `lib/config.ts`, `next.config.ts`,
   `components/ui/{button,sonner}.tsx`, `package.json`, `.env.example`.
 - **[`assets/shared/`](assets/shared/)** — in **every** app: root `app/layout.tsx`,
   the `(auth)/sso-login-complete` callback, `components/app-shell.tsx`,

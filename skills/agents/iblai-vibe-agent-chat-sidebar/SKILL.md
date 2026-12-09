@@ -99,6 +99,7 @@ import {
   isLoggedIn,
 } from "@iblai/iblai-js/web-utils";
 import { Home, Settings, LogOut } from "lucide-react";
+import { reportCreditsExhausted } from "@/components/credit-exhaustion-handler";
 import { redirectToAuthSpa } from "@/lib/iblai/auth-utils";
 import config from "@/lib/iblai/config";
 
@@ -139,8 +140,11 @@ function AgentChatProjectsPage() {
     supportEmail: () => `support@${config.platformBaseDomain()}`,
     authUrl: () => config.authUrl(),
     mainTenantKey: config.mainTenantKey(),
+    // The Open Billing button when a spend limit refuses a send.
     navigateToAdminBilling: () =>
       router.push(`/agents/${mentorId}/settings?tab=billing`),
+    // Out of credits: the handler's next step (/iblai-vibe-credit-exhaustion).
+    on402Error: reportCreditsExhausted,
     navigateToExplore: () => router.push("/agents"),
     navigateToMentor: (id) => router.push(`/agents/${id}`),
   };

@@ -22,6 +22,7 @@
     "../../agents/iblai-vibe-agent-chat/assets/chat-widget.tsx": "components/iblai/chat-widget.tsx",
     "../../agents/iblai-vibe-agent-chat/assets/iblai-web-mentor.d.ts": "types/iblai-web-mentor.d.ts",
     "assets/base/lib/iblai/config.ts": "lib/iblai/config.ts",
+    "assets/base/lib/iblai/session-check.ts": "lib/iblai/session-check.ts",
     "assets/base/next.config.ts": "next.config.ts",
     "assets/base/providers/index.tsx": "providers/index.tsx",
     "assets/base/store/index.ts": "store/index.ts",

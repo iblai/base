@@ -25,6 +25,7 @@ overrides:
   # minimatch reaches the starter through shadcn (@ts-morph/common asks ^10.0.1) and @iblai/web-containers (write-excel-file > archiver-node and readdir-glob ask ^10.2.2). Nothing in an app hands it user input — GHSA-g3hv-75wg-m249, GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4, GHSA-hqmv-qgp3-jx75
   minimatch@10: ^11.0.8
   cross-spawn@7: ^7.1.0 # cross-env 10 asks ^7.0.6, lock had 7.0.6 — GHSA-ghv9-86vm-4v8m
+  dompurify@3: ^3.5.0 # @iblai/web-containers 2.6.0 pins 3.4.17 — GHSA-hrxw-jjj6-2g2j, GHSA-qm7q-q8h9-jg8q
 # zod 3 (GHSA-mrhx-c7xc-m3w5) is fixed only in zod 4.6.6. @iblai/data-layer
 # 2.4.0, @iblai/web-containers 2.6.0 and @iblai/web-utils 3.2.0 pin zod 3, and
 # @shadcn/ui (through @iblai/web-containers), the AI SDK (through

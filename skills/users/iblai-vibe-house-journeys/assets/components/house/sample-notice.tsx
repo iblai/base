@@ -3,7 +3,7 @@
 import { useDispatch } from "react-redux";
 import { useTranslations } from "next-intl";
 import { CircleAlert } from "lucide-react";
-import { setOpenPricingModal } from "@iblai/iblai-js/web-utils";
+import { openHouseUpgrade } from "@/lib/iblai/sample-seam";
 
 /** On the community organization every page sits under this line: sample data, and the way to one's own. */
 export function SampleNotice() {
@@ -19,7 +19,7 @@ export function SampleNotice() {
       <button
         type="button"
         className="cursor-pointer font-medium text-amber-900 underline underline-offset-4 hover:text-amber-950"
-        onClick={() => dispatch(setOpenPricingModal(true))}
+        onClick={() => openHouseUpgrade(dispatch)}
       >
         {t("preview.create")}
       </button>

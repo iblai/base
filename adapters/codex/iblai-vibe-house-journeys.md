@@ -4,6 +4,10 @@
 
 # /iblai-vibe-house-journeys
 
+The full checklist for an official app (organization switcher, `main` users, credits, out of
+credits, languages, proof) is in `/iblai-vibe-start` → "An ibl.ai official app: the checklist";
+this skill builds its first-run lines.
+
 **Only for ibl.ai official apps.** Run this skill only when the user explicitly says the app
 is an ibl.ai official app ("make an ibl.ai official app", "this is an official ibl.ai app").
 Any other app — a customer's, a demo, an unspecified one — keeps vibe-starter's default first
@@ -30,7 +34,9 @@ user — plus the organization's own form for its members:
   `OnboardingWizard` setup flow — organization → sector → invite your team → done — once per
   session until it is completed. Then the Stripe path: the credit badge (plan, **Upgrade**,
   **Add Credits**, **Manage Usage**; the SDK runs every checkout) and the Billing tab of the
-  account dialog, where a 402 lands.
+  account dialog. Out of credits, they get the plan picker on the page in change mode
+  (**Add One-Time Credits** → Admin mode on → Billing); a member gets the contact-your-admin
+  notice (`/iblai-vibe-credit-exhaustion`).
 - **A member.** The form the admin authored in the account dialog's Onboarding tab, with its
   agent on the last step, at `/platform/<org>/onboarding` until they answer; nothing when none is set up.
 
@@ -51,7 +57,7 @@ house-shell app unchanged.
 | `lib/iblai/house-journeys.ts` | The pure rules: `decideEntry` (enter · community · preview), `ownOrg`, `isTrialUser` (the OS rule: on `main`, not its admin, nowhere else), `createOrganizationUrl` and `loginReturnUrl` (the $0 checkout told to come back here), `onboardingFlow` (the LMS's resolver), `firstRunTarget` |
 | `__tests__/house-journeys.test.ts` | Every branch of those rules |
 | `components/house/organization-preview.tsx` | The visitor's preview: logo and name from the public metadata, Join, Create your own organization, Back |
-| `components/house/upgrade-modal.tsx` | The SDK `UpgradePackageModal`, opened by `setOpenPricingModal(true)` — a trial-gated click, or a 402 with a pricing table; mounted once. **Upgrade for free** goes straight to the $0 checkout (`checkoutUrl`), which returns to `config.appUrl()` |
+| `components/house/upgrade-modal.tsx` | The page's one plan picker, the SDK `UpgradePackageModal` on `setOpenPricingModal(true)`; mounted once. Opened by the house gate (`openHouseUpgrade`), **Upgrade for free** goes straight to the $0 checkout (`checkoutUrl`), which returns to `config.appUrl()`; opened by a refusal or the SDK, the four plans; for an admin out of credits, change mode with **Add One-Time Credits** (`onAddCredits`) |
 | `lib/iblai/sample-seam.ts` | `withSample(baseQuery, respond)`: on the community organization a read answers from the app's sample and anything else opens the upgrade dialog — nothing reaches the platform |
 | `components/house/sample-notice.tsx` | The line above every page on the sample, with Create your own organization |
 | `components/house/credit-badge.tsx` | The SDK `CreditBalance` under its own `isPlatformNavbarCreditBalanceVisible` rule, for the top bar |
@@ -171,7 +177,7 @@ Eight edits, shown here for the SIS's file names; the CRM and the wallet differ 
       const onFooterAction = (id: PlatformSidebarFooterActionId) => {
         if (isMobile) setOpenMobile(false);
    +    if (trial) {
-   +      dispatch(setOpenPricingModal(true));
+   +      openHouseUpgrade(dispatch);
    +      return;
    +    }
    …
@@ -189,9 +195,11 @@ Eight edits, shown here for the SIS's file names; the CRM and the wallet differ 
 8. **The base query** — every RTK Query slice of the app goes through the sample's seam
    (Step 4): `baseQuery: withSample(rawBaseQuery, sampleResponse)`.
 
-A 402 from the SDK chat already lands admins in Billing through
-`navigateToAdminBilling` (`openTab("billing")` on the account dialog); an app without a chat
-adds `402` to `initializeDataLayer`'s handler map the same way.
+A 402 opens one picker: the layout mounts `<CreditExhaustionHandler planPicker={false} />`
+(`/iblai-vibe-credit-exhaustion`) beside `UpgradeModal`; it sends an admin's 402 to that
+picker (billing off: `openBillingTab`, which stays `openTab("billing")`) and shows the
+contact-admin notice. The chat passes `reportCreditsExhausted` as `on402Error`, and the data
+layer's 402 sends the same `creditsexhausted` event (references/app-edits.md, The 402).
 
 ## Step 4: The sample on the community organization
 

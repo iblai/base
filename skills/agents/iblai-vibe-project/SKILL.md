@@ -126,6 +126,7 @@ import {
   useVisitingTenant,
   useIsAdmin,
 } from "@iblai/iblai-js/web-utils";
+import { reportCreditsExhausted } from "@/components/credit-exhaustion-handler";
 import { redirectToAuthSpa } from "@/lib/iblai/auth-utils";
 import config from "@/lib/iblai/config";
 
@@ -170,8 +171,11 @@ function AgentProjectPage() {
       process.env.NEXT_PUBLIC_SUPPORT_EMAIL ?? "support@ibl.ai",
     authUrl: () => config.authUrl(),
     mainTenantKey: config.mainTenantKey(),
+    // The Open Billing button when a spend limit refuses a send.
     navigateToAdminBilling: () =>
       router.push(`/agents/${mentorId}/settings?tab=billing`),
+    // Out of credits: the handler's next step (/iblai-vibe-credit-exhaustion).
+    on402Error: reportCreditsExhausted,
     navigateToExplore: () => router.push("/agents"),
     navigateToMentor: (id) => router.push(`/agents/${id}`),
   };

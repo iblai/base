@@ -4,6 +4,7 @@
  * seam sits in the app's RTK Query base query, so every page reads the sample
  * without knowing it.
  */
+import type { UnknownAction } from "@reduxjs/toolkit";
 import type { BaseQueryFn, FetchArgs } from "@reduxjs/toolkit/query";
 import { setOpenPricingModal } from "@iblai/iblai-js/web-utils";
 // Relative import (not @/): vitest resolves no alias for lib files.
@@ -11,6 +12,23 @@ import { isTrialUser, mainOrg, readTenants } from "./house-journeys";
 
 /** The app's own sample: a read's response body, or `undefined` for anything that is not one. */
 export type SampleRespond = (method: string, url: string, body?: unknown) => unknown;
+
+let houseUpgrade = false;
+
+/**
+ * Opens the upgrade dialog as the house trial gate (the $0 "Upgrade for free"),
+ * not as a refusal: both share the SDK's `openPricingModal` flag.
+ */
+export function openHouseUpgrade(dispatch: (action: UnknownAction) => unknown): void {
+  houseUpgrade = true;
+  dispatch(setOpenPricingModal(true));
+}
+
+/** Whether the open dialog is the house gate's; `clear` when it closes. */
+export const isHouseUpgrade = (): boolean => houseUpgrade;
+export const clearHouseUpgrade = (): void => {
+  houseUpgrade = false;
+};
 
 /** The organization this page runs on: the route's `/platform/<org>`, else the session's. */
 export function currentOrg(): string {
@@ -36,7 +54,7 @@ export function withSample<E>(
     const request = typeof args === "string" ? { url: args } : args;
     const data = respond(request.method ?? "GET", request.url, request.body);
     if (data !== undefined) return { data };
-    api.dispatch(setOpenPricingModal(true));
+    openHouseUpgrade(api.dispatch);
     return { error: { status: "SAMPLE" } };
   };
 }

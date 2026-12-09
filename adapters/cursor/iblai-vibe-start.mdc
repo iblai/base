@@ -15,6 +15,61 @@ and wiring SSO into something that only needed a server token).
 > Sign-in mechanics and the three architectures in full: [docs/auth-model.md](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/docs/auth-model.md).
 > The entities every app is built on: [docs/domain-model.md](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/docs/domain-model.md).
 
+## An ibl.ai official app: the checklist
+
+Only when the user says the app is an **ibl.ai official app** (the OS, the CRM,
+the SIS, Recruit, Base — not a customer's app or a demo; when in doubt, ask).
+Its answers are fixed: `PROJECT=new`, `ARCHITECTURE=multi-org`,
+`ACCESS=members`. Show the user this list, build it in order, and call the app
+done only when every line passes its check. Each line in pictures:
+[`references/official-app.md`](references/official-app.md).
+
+![os.ibl.ai as an admin: the sidebar, the top bar, the profile menu](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/skills/start/iblai-vibe-start/iblai-vibe-start-4-admin-menu.png)
+
+| # | What it must do | Skill | Done when |
+|---|---|---|---|
+| 1 | **The organization is in the URL.** Every page under `/platform/<org>/…`, on the house shell (SDK sidebar, top bar, account dialog), looking like the OS | `/iblai-vibe-auth` → "Going multi-org", `/iblai-vibe-component` | `/platform/<your-org>` shows it; edges line up with the OS's |
+| 2 | **The sign-in page** (ibl.ai's) carries the organization's text (**Advanced → Authentication Interface**, shared with the OS); every app address is an allowed redirect origin | `/iblai-vibe-auth` Step 2 | Signed out, `/` reaches it and sign-in returns, locally and deployed |
+| 3 | **Sign-in lands on the user's own organization**; a user with only `main` lands on `main` | `/iblai-vibe-auth`, `/iblai-vibe-house-journeys` | Never a blank page or a sign-in loop |
+| 4 | **The organization switcher.** **Organizations** in the profile menu, for everyone, opens the sign-in app's chooser in its own tab; this tab follows the pick | `/iblai-vibe-auth` → move 3, `/iblai-vibe-profile` | Pick another organization: this tab is on its Home |
+| 5 | **Other tabs follow a switch** once idle; one with unsaved work holds with "You switched to … in another tab." and **Go** | `/iblai-vibe-auth` → move 3 | Two tabs: switch in one, the other follows or holds |
+| 6 | **The organization's name**, shown to admins and anyone in another organization besides `main`, opens settings for admins only (`enableRbac` + `rbacPermissions`) | `/iblai-vibe-auth` → move 3, `/iblai-vibe-profile` | A member's click on it opens nothing |
+| 7 | **A user on `main` (free trial).** Sample data, read-only; admin items open **Choose Your Plan**, whose **Choose Free** creates their organization | `/iblai-vibe-house-journeys` | Nothing reaches the platform; Choose Free → their own organization |
+| 8 | **A visitor on another organization's link** gets a preview: its logo and name, **Join**, **Create your own organization**, **Back to my organization** | `/iblai-vibe-house-journeys` | The preview, not an error |
+| 9 | **First run.** An admin's first visit opens the setup flow (name → sector → invite); a member gets the organization's onboarding form, if any | `/iblai-vibe-house-journeys` | A new admin sees setup once; a member the form once |
+| 10 | **Credits and plans.** The top bar's credit badge and the account dialog's **Billing**, on an organization with a paywall (`show_paywall`); the SDK runs checkout | `/iblai-vibe-credit`, `/iblai-vibe-billing`, `/iblai-vibe-house-journeys` | An admin in Admin mode and a `main`-only user see the badge; a member doesn't |
+| 11 | **Out of credits.** Admin: the plan picker on the page (**Change Your Plan**, **Add One-Time Credits**). Trial user: **Choose Your Plan**. Others: **Contact Now** | `/iblai-vibe-credit-exhaustion` | Each case, dispatched from the console (the skill's Verify), shows its screen |
+| 12 | **User and Admin mode.** Admin screens open only in Admin mode; an admin can view the app as a member | `/iblai-vibe-admin` | In User mode no admin screen opens |
+| 13 | **Words and languages.** "platform", never `tenant`, on screen; every string in `en`, `es`, `fr`, `zh` unless the constitution says English only | `/iblai-vibe-component` | No `tenant` on screen; all locales present |
+| 14 | **Proof.** Spec Kit for every feature; an e2e checkpoint per line; a touch test in a real browser | `/iblai-vibe-spec-kit`, `/iblai-vibe-ops-test` | The PR names the e2e run covering 1–13 |
+
+**Locked to one organization.** A desktop or phone build made with
+`IBL_TENANT=<org>` (`/iblai-vibe-ops-build`) changes these rows; the web build
+is never locked.
+
+| # | On a locked build |
+|---|---|
+| 3 | Sign-in and links to other organizations land on the locked one |
+| 4–6 | No **Organizations**, no organization name in the menu; admins open settings from the sidebar |
+| 7, 8 | No free trial; anyone outside the organization gets the preview with **Join** only |
+| 11 | No free-trial picker |
+| 14 | The e2e run stubs the lock (`get_locked_tenant`) |
+
+## A single-organization app: the checklist
+
+When `ARCHITECTURE=single-org` (most apps; vibe-starter as shipped), the app is
+done when every line passes its check.
+
+| # | What it must do | Skill | Done when |
+|---|---|---|---|
+| 1 | **One organization**, from `NEXT_PUBLIC_MAIN_TENANT_KEY`; never `main`, never the URL | `/iblai-vibe-ops-init` | Every page works on that organization |
+| 2 | **Sign-in** on ibl.ai's page, always into that organization; outsiders refused (or join, where allowed); another organization's session signed back in | `/iblai-vibe-auth` | Sign-in returns to the app, locally and deployed; an outsider never gets in |
+| 3 | **No switcher.** No **Organizations** in the profile menu; the organization's name shows to admins only and opens settings | `/iblai-vibe-profile` | A member's menu has neither |
+| 4 | **First run** (vibe-starter). Until an agent is chosen, an admin's Home offers **Set up** (`/setup`) to pick or create it | `/iblai-vibe-ops-init` | A new admin goes from Home through `/setup` to a chat |
+| 5 | **Admin mode.** `/admin/*` and the credit badge (on an organization with a paywall) only for an admin in Admin mode | `/iblai-vibe-admin`, `/iblai-vibe-credit` | In User mode `/admin/users` goes Home; a member sees no badge |
+| 6 | **Out of credits.** Admin: the plan picker on the page. Everyone else: **Contact Now**. No free-trial picker: `main`-only users never sign in | `/iblai-vibe-credit-exhaustion` | Both cases, dispatched from the console, show their screens |
+| 7 | **Proof.** Spec Kit for a new app's features; an e2e checkpoint per line; a touch test in a real browser | `/iblai-vibe-spec-kit`, `/iblai-vibe-ops-test` | The PR names the e2e run covering 1–6 |
+
 ## Step 0: Skip what is already answered
 
 Read `iblai.env` if it exists. These keys are the record of this conversation;
@@ -102,7 +157,7 @@ Map to `DOMAIN_FOCUS=…`. Most apps say "users and agents"; that is fine.
 | Answers | Steps before building |
 |---|---|
 | `new` + `single-org` | 1. `/iblai-vibe-ops-init` — vibe-starter already is this architecture (pinned org, `/setup`, admin area, user + org settings). 2. `/iblai-vibe-spec-kit` (required): the user describes the app, and Spec Kit builds it from that description |
-| `new` + `multi-org` | 1. `/iblai-vibe-ops-init`. 2. `/iblai-vibe-spec-kit` (required), whose first plan starts with `/iblai-vibe-auth` → "Going multi-org" (the OS pattern: org in the URL, `TenantSwitcher`, per-agent anonymous rule) |
+| `new` + `multi-org` | 1. `/iblai-vibe-ops-init`. 2. `/iblai-vibe-spec-kit` (required), whose first plan starts with `/iblai-vibe-auth` → "Going multi-org" (the OS pattern: org in the URL, the **Organizations** chooser with other tabs following, per-agent anonymous rule) |
 | `existing` Next.js + `single-org` / `multi-org` | 1. `/iblai-vibe-spec-kit` (recommended), whose first feature is adding ibl.ai through `/iblai-vibe-auth` (providers, store, SSO callback); without it, `/iblai-vibe-auth` directly |
 | `existing` non-Next.js, any `ACCESS` | 1. `/iblai-vibe-spec-kit` (recommended), whose first feature is adding ibl.ai through the `api` family: `/iblai-api-login`, then `/iblai-vibe-api`'s server-route pattern adapted to the framework (the SDK's React components need Next.js); without it, those directly |
 | `headless` | 1. `/iblai-api-login`. 2. `/iblai-vibe-spec-kit` (recommended) for what the scripts do; `tutorials/` for end-to-end recipes |
@@ -114,9 +169,18 @@ Then, for every project:
   `/speckit-clarify` → `/speckit-plan` → `/speckit-tasks` → `/speckit-implement`
   → `/speckit-converge`, and each plan picks the focus skills below. Without it,
   open the focus skills directly (headless: the `iblai-api-*` skill per family).
+- **Out of credits.** Every app spends the organization's credits, so it needs
+  an answer for when they run out: `/iblai-vibe-credit-exhaustion`.
+  vibe-starter ships it; an existing app adds it after `/iblai-vibe-auth`; a
+  headless project gets the 402 itself (`/iblai-api-billing`).
+- **Expired sessions.** The platform answers a dead session 403 on most reads,
+  not 401, so after a 403 the app checks once and, if the session is dead,
+  signs in again and returns to the same page. vibe-starter ships it; an
+  existing app adds it with `/iblai-vibe-auth`.
 - **Test.** `/iblai-vibe-ops-test` — build, tests and its touch test in a real
-  browser — before showing work or calling it done; a headless project runs
-  against the organization and its output is checked.
+  browser — before showing work or calling it done (an official or
+  single-organization app: when its checklist above passes); a headless project
+  runs against the organization and its output is checked.
 - **See it** (apps, any time after the first step). Offer the three ways and do
   the one the user picks:
   - on this computer: start the preview yourself, never ask the user to run
@@ -128,8 +192,8 @@ Then, for every project:
 
   Each place the app runs (localhost, the deployed URL, the native app) must be in
   the organization's allowed redirect origins, or sign-in never returns. In a
-  vibe-starter app the first admin to sign in lands on `/setup` to pick or create
-  the agent.
+  vibe-starter app the first admin picks or creates the agent from Home's
+  **Set up** (`/setup`).
 
 For `new` + `single-org`, the message reads:
 
