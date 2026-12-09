@@ -45,4 +45,34 @@ test.describe('auth journey', () => {
     const parsed = JSON.parse(userData!);
     expect(parsed).toHaveProperty('user_nicename');
   });
+
+  test('A3 · a session that dies mid-use and is refused 403 signs in again to the same page', async ({ page }) => {
+    const app = new URL(process.env.APP_HOST || 'http://localhost:3000').origin;
+    await expect(page.getByRole('link', { name: 'Agents' })).toBeVisible({ timeout: 30_000 });
+
+    // The platform refuses a dead session 403 (iblai-platform#3111); only the check answers 401.
+    let checks = 0;
+    await page.route(
+      (url) => url.origin !== app && url.pathname.includes('/api/'),
+      (route) => {
+        if (route.request().url().includes('/recently-accessed-mentors/')) {
+          checks += 1;
+          return route.fulfill({ status: 401, json: { detail: 'Invalid token.' } });
+        }
+        return route.fulfill({ status: 403, json: { detail: 'Invalid token.' } });
+      },
+    );
+    // The sign-in app's refresh, answered here rather than followed.
+    await page.route(
+      (url) => url.pathname.endsWith('/login/complete'),
+      (route) => route.fulfill({ contentType: 'text/html', body: '<p>refresh</p>' }),
+    );
+
+    await page.getByRole('link', { name: 'Agents' }).click();
+    await page.waitForURL((url) => url.pathname.endsWith('/login/complete'), { timeout: 30_000 });
+    const refresh = new URL(page.url());
+    expect(refresh.searchParams.get('redirect-to')).toBe(app);
+    expect(refresh.searchParams.get('redirect-path')).toBe('/agents');
+    expect(checks).toBeGreaterThan(0);
+  });
 });

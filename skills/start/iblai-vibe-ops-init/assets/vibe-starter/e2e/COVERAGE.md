@@ -17,6 +17,7 @@ project, a Pixel 7 viewport); `pnpm test:e2e:all` adds Firefox and WebKit.
 | — | sign-in | both accounts sign in through the login page and return by `/sso-login-complete` | `auth.setup.ts` |
 | A1 | auth | authenticated user lands on the home page | `journeys/auth.journey.spec.ts` |
 | A2 | auth | auth tokens are stored in localStorage | `journeys/auth.journey.spec.ts` |
+| A3 | auth | a session that dies mid-use and is refused 403 signs in again to the same page | `journeys/auth.journey.spec.ts` |
 | M1 | member | home shows a chat or the "No agent yet" state, never a crash | `journeys/member.journey.spec.ts` |
 | M2 | member | the agents page lists agents | `journeys/member.journey.spec.ts` |
 | M3 | member | the profile page carries the app preferences card | `journeys/member.journey.spec.ts` |

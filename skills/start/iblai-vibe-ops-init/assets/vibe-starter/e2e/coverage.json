@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "summary": { "totalCheckpoints": 35, "totalJourneys": 7 },
+  "summary": { "totalCheckpoints": 36, "totalJourneys": 7 },
   "journeys": [
     {
       "id": "sign-in",
@@ -11,10 +11,11 @@
     {
       "id": "auth",
       "spec": "journeys/auth.journey.spec.ts",
-      "sourceFiles": ["app/(app)/page.tsx"],
+      "sourceFiles": ["app/(app)/page.tsx", "app/(app)/agents/page.tsx"],
       "checkpoints": [
         { "id": "A1", "name": "authenticated user lands on the home page" },
-        { "id": "A2", "name": "auth tokens are stored in localStorage" }
+        { "id": "A2", "name": "auth tokens are stored in localStorage" },
+        { "id": "A3", "name": "a session that dies mid-use and is refused 403 signs in again to the same page" }
       ]
     },
     {
