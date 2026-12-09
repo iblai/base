@@ -117,6 +117,13 @@ line of its checklist passes. Each line's skill and full check:
 
 A desktop or phone build locked to one organization (`IBL_TENANT`) changes 3–8, 11 and 14.
 
+**Expired sessions**, in every app that signs in: the platform answers a dead
+session 403 on most reads, not 401 (iblai-platform#3111). After a 403 the app
+asks one read that answers a dead session 401 and, only on that 401, signs in
+again to the same page: the data layer's `403` handler,
+`lib/iblai/session-check.ts`. vibe-starter ships it; `/iblai-vibe-auth` and
+`/iblai-vibe-scaffold` add it.
+
 ## The platform lifecycle in ten lines
 
 1. `ibl.ai/join` creates the account **and** the user's organization. Everyone is also in the shared `main` org — never build on it.
