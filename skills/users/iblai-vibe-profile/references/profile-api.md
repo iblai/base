@@ -231,7 +231,7 @@ GET  {dmUrl}/api/ai/mentor/orgs/{org}/users/{username}/metadata?mentor={mentorId
 POST {dmUrl}/api/ai/mentor/orgs/{org}/metadata/        body: { mentor_id, metadata }
 ```
 
-- **Auth**: `Authorization: Token {axd_token}` (from localStorage)
+- **Auth**: `Authorization: Token {dm_token}` (from localStorage)
 - **Scope**: Per-user, per-agent; isolated.
 - **Schema**: Arbitrary JSON.
 - **Merge behavior**: POST merges new keys with existing metadata
@@ -259,7 +259,7 @@ DELETE {dmUrl}/api/ai-mentor/orgs/{org}/users/{user_id}/ai-user-profile-memory/{
 [{ tag: "favorite-animal", detail: "my favorite animal is cat" }]
 ```
 
-**Auth**: Uses `axd_token` from localStorage.
+**Auth**: Uses `dm_token` from localStorage.
 
 ---
 
