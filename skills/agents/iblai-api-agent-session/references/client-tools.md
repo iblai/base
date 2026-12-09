@@ -15,7 +15,8 @@ and returns the result; the agent continues. Auth is unchanged:
 
 1. **Turn the agent's flag on** (once, an admin):
    `PUT …/users/{user}/mentors/{mentor}/settings/` with `enable_client_tools=true`
-   (`/iblai-api-agent-setting`). It is off by default.
+   (`/iblai-api-agent-setting`). It is off by default. The organization's
+   `ENABLE_CLIENT_TOOLS` configuration must also be on (the default).
 2. **Send the tool definitions with the chat turn**, as `client_tools` on the
    same payload `/api/agent/chat/` and `/ws/chat/` already take.
 3. **Watch the stream for `client_tool_call`.** The agent is now waiting.
@@ -100,24 +101,46 @@ chat connection while a turn is running.
 - `output` is text, at most 256 KB (262,144 characters). Serialize structured
   output as JSON. When the tool failed, set `is_error` to `true` and describe
   the failure in `output`; the agent sees it and can try something else.
-- Post with **the same credential that started the turn**: only the user whose
-  turn made the call can answer it. The org and user come from the credential;
-  there is nothing to put in the path. `iblai-org` and `iblai-user` headers are
-  optional and may only name the caller. A service account cannot answer a call.
+- On a session that has a user, post with **the same credential that started
+  the turn**: only that user can answer it. The org and user come from the
+  credential; there is nothing to put in the path. `iblai-org` and `iblai-user`
+  headers are optional and may only name the caller. A service account cannot
+  answer a call.
+- On a session with no user (anonymous, shareable-link guest, or a privacy-mode
+  session), send the session's `session_token` in the `X-Session-Token` header,
+  the same token the session's other endpoints take. A credential is optional
+  here. While the organization does not require session tokens
+  (`REQUIRE_SESSION_TOKEN_FOR_UNOWNED_SESSIONS` off), a post without the header
+  is accepted too; send it anyway.
 - This is REST on the `api.iblai.app/dm` gateway, not the ASGI host.
 
 | Status | Meaning |
 |---|---|
 | `200` `{"detail": "Accepted"}` | Delivered; the agent continues. |
 | `400` | Missing field, or `output` over the limit. |
+| `401` | No credential, and the call was not made on a session with no user. |
 | `403` | `iblai-org` or `iblai-user` names someone other than the caller, the caller is a service account, or the caller lacks `Ibl.Mentor/ChatToolResults/action` (granted to every member by the platform's seeded Student policy). |
-| `404` | No call of yours is waiting under that id: it timed out, already finished, or is not yours. Treat all three the same. |
+| `404` | No call of yours is waiting under that id: it timed out, already finished, is not yours, or the session token is wrong or missing where one is required. Treat them all the same. |
 | `409` | The call was already answered. The first result stands. |
+
+## Workflow agents
+
+An agent that runs a workflow (its settings show `is_workflow: true`) takes
+`client_tools` like any other agent; its own `enable_client_tools` decides.
+Every agent step of the workflow is offered the turn's tools, and its calls
+arrive on the same stream with the turn's `generation_id`, answered the same
+way. A step's call `id` is prefixed with the step's own run id, so it matches no
+`tool_call` display frame; answer with the `id` exactly as the frame gives it.
+A step whose agent has `enable_client_tools` off, or whose agent cannot
+call tools, runs without them. A call waits at most for the rest of its step
+(120 seconds); a step that runs out of time while a call waits sends
+`client_tool_call.cancelled` with the call's `id`, and the workflow carries on
+as for any failed step.
 
 ## Timeouts and stop
 
 - A call not answered within `timeout_seconds` (300 at most; a deployment may
-  set less) fails on the agent's side. The agent is told the tool did not
+  set less, and a workflow step allows at most 120) fails on the agent's side. The agent is told the tool did not
   respond and carries on; a late post gets `404`.
 - Nothing is written to the stream while a call waits. Keep the connection open
   for the full `timeout_seconds`, and make sure any proxy in front of your
@@ -133,11 +156,12 @@ chat connection while a turn is running.
 A turn that sends `client_tools` is refused with an error frame
 (`status_code: 400`) and does not run when:
 
+- the organization turned client tools off (`ENABLE_CLIENT_TOOLS`), whatever
+  each agent's own setting;
 - the agent's `enable_client_tools` is off;
-- the caller is anonymous or on a shareable link (results are matched to a
-  signed-in user);
+- the session has a user but the caller is not signed in as them;
 - the agent's model cannot call tools, or the agent does not run on the
-  standard chat runtime (for example a workflow or Claw agent);
+  standard chat runtime (for example a Claw agent);
 - a tool name is one the agent already uses: one of its own tools, or the
   built-ins `write_todos`, `ls`, `read_file`, `write_file`, `edit_file`, `glob`,
   `grep`, `execute`, `task`;
