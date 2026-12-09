@@ -72,6 +72,20 @@ on every turn that may use them (nothing is stored on the session), and an unans
 fails after at most 300 seconds. Frame shapes, limits and status codes:
 [`references/client-tools.md`](references/client-tools.md).
 
+**`session_token` → access to a session with no user.** A session can be left with no
+user attached: an anonymous caller, a shareable-link guest, or a privacy mode that does
+not record the user (Incognito, Anonymized). The response that leaves it that way carries
+a `session_token`, once; it cannot be retrieved again. Send it back as `session_token` on
+every chat turn and as the `X-Session-Token` header on the session endpoints listed under
+Writes.
+
+- It stands in for the missing user on that one session, and nothing else: it identifies
+  no one, grants no permission, and is not valid for any other session.
+- A session that has a user never has one. Sending a token for such a session is refused.
+- A wrong token is refused: `403` `Invalid session` on a chat turn.
+- A missing token is accepted for now. A platform can require it, after which a turn
+  without one is refused the same way, so store and send it from the start.
+
 ## Reads
 
 - **GET** `…/dm/api/ai-mentor/orgs/{org}/users/{user}/sessions/` — list the user's
@@ -95,6 +109,7 @@ fails after at most 300 seconds. Frame shapes, limits and status codes:
   ```json
   {
     "session_id": "…",
+    "session_token": "only for a session with no user; see Concepts",
     "prompt": "Hello",
     "flow": { "name": "<agent unique_id>", "tenant": "<org key>" },
     "page_content": "optional text appended to the prompt, stripped before saving",
@@ -107,7 +122,8 @@ fails after at most 300 seconds. Frame shapes, limits and status codes:
   ```
   `session_id` (a UUID4) and `flow` are **required**; `flow.name` selects the agent (its
   `unique_id`, or a slug/name) and `flow.tenant` is the org key. `prompt` and
-  `page_content` default to empty, `metadata` and `document_filter` to null. `metadata` is
+  `page_content` default to empty, `metadata`, `document_filter` and `session_token` to
+  null. `metadata` is
   soft passthrough — stored on the session as `client_context` (see Concepts) and echoed in
   the reads above. `document_filter` is the hard retrieval scope — an inclusive per-key
   allow-list over documents' ingested `custom_metadata`, applied only to this turn and never
@@ -129,7 +145,17 @@ fails after at most 300 seconds. Frame shapes, limits and status codes:
   credential that started the turn.
 - **POST** `…/dm/api/ai-mentor/orgs/{org}/users/{user}/sessions/` — create/retrieve a
   session (`ChatSessionView`; the body's `mentor` field picks the agent). Or let the
-  first chat turn create one by passing a new `session_id`.
+  first chat turn create one by passing a new `session_id`. The response carries
+  `session_token`: a string when the session has no user, otherwise `null`.
+- **`X-Session-Token` header** — for a session with no user, send the token on:
+  - **GET** `…/orgs/{org}/users/{user}/sessions/{session_id}/guided-prompts/` (`403` on a
+    wrong token)
+  - **PUT** `…/orgs/{org}/users/{user}/sessions/{session_id}/shared/` (`403`; tenant
+    admins are not asked for one)
+  - **POST** `…/orgs/{org}/users/{user}/mentors/{mentor}/create-call-credentials/`
+    (`400` `Invalid Session ID`). This endpoint accepts only
+    `Authorization: Token <axd_token>`; an `Api-Token` or a `dm_token` gets `403`.
+  - **POST** `…/orgs/{org}/users/{user}/chat/files/upload-url/` (`403`)
 
 ## Example
 

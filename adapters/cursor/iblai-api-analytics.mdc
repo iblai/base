@@ -149,6 +149,9 @@ to scope to content consumed via one agent.
 - **GET** `{dm_url}/api/analytics/financial/details/?platform_key={platform}&group_by=provider&date_filter=30d&metrics=total_costs,sessions&page=1&limit=20&search=[&provider=][&llm_model=][&username=][&mentor_unique_id={mentor}]`
   — cost breakdown. `group_by` (**required**) ∈ `provider` | `llm_model` |
   `username` | `mentor` | `platform` | `action`. `metrics` is comma-separated.
+  `platform_key` (**required**) must be the token's organization, else `403`.
+  `platform_key` and `mentor_unique_id` filter every `group_by`, so
+  `group_by=platform` returns that organization only.
 - **GET** `{dm_url}/api/analytics/financial/invoice/?platform_key={platform}&start_date=&end_date=&include_breakdown=true[&username={username}][&usergroup_ids=]`
   — invoice-style billing summary with optional per-line breakdown.
 

@@ -60,7 +60,7 @@ admins, the email templates and SMTP config that back notifications.
 ### Notification builder
 
 - **GET** `…/orgs/{org}/notification-builder/context/` — context data for building: available templates, channels (with ids), and platforms.
-- **GET** `…/orgs/{org}/notification-builder/{build_id}/recipients/?search={q}&page={n}&page_size={n}` — paged recipient preview for a built notification (`search` matches username/email).
+- **GET** `…/orgs/{org}/notification-builder/{build_id}/recipients/?search={q}&page={n}&page_size={n}` — paged recipient preview for a built notification (`search` matches username/email). `404` `Build not found` for a build on another organization; `403` when the build holds a recipient the caller may not notify.
 
 ### Templates (org admin)
 
@@ -89,7 +89,7 @@ admins, the email templates and SMTP config that back notifications.
 
 - **POST** `…/orgs/{org}/notification-builder/validate_source/` — validate one recipient source before building. Body `{ "type": …, "data": … }` (multipart with a `data` file for `csv`) → `{ status, valid_count, invalid_entries[], sample_recipients[] }`.
 - **POST** `…/orgs/{org}/notification-builder/preview/` — builder step 1; resolves recipients and returns `{ status, build_id, count, warning, recipients[] }`. Body: see **Schema**. Custom `template_data` (in the body or in `context`) returns `403` unless the org is enabled for authoring.
-- **POST** `…/orgs/{org}/notification-builder/send/` — **Confirm with the user first.** Step 2, send/schedule the built notification: `{ "build_id": "string (required)" }` → `{ status, notifications_sent, build_id, message }`. `403` for a build with custom `template_data` when the org is not enabled for authoring.
+- **POST** `…/orgs/{org}/notification-builder/send/` — **Confirm with the user first.** Step 2, send/schedule the built notification: `{ "build_id": "string (required)" }` → `{ status, notifications_sent, build_id, message }`. `403` for a build with custom `template_data` when the org is not enabled for authoring, or one holding a recipient the caller may not notify. `404` `Build not found` for a build on another organization.
 
 ### Templates (org admin)
 
@@ -153,6 +153,8 @@ curl -s \
 - The builder is two steps: `preview/` returns a `build_id`, then `send/` takes
   that `build_id` to actually send or schedule. A `process_on` passed to
   `preview/` turns the send into a scheduled one.
+- Every `notification-builder/` endpoint returns `403` when `{org}` is not the
+  token's organization.
 - `mark-all-as-read` with an empty/omitted `notification_ids` marks **all** the
   caller's unread notifications read; pass ids to mark just those. `bulk-update`
   differs: it sets **every** notification for a target user to one `status` (and

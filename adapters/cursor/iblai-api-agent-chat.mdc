@@ -67,10 +67,13 @@ token and `unique_id` - do not commit secrets:
 ```
 
 After adding it, the assistant gains the server's
-`get_mentor_response(prompt, session_id?)` tool. Each call is one chat turn:
+`get_mentor_response(prompt, session_id?, session_token?)` tool. Each call is one chat turn:
 the agent replies as it does in the chat screen, with its own instructions,
 tools and trained documents. The tool returns the full reply text, ending with
-a `session_id: <id>` line (also in the result's structured content).
+a `session_id: <id>` line (also in the result's structured content). When the
+session has no user attached (the caller's privacy mode does not record one),
+a `session_token: <token>` line follows; structured content always has the
+key, `null` otherwise.
 
 ## Sign in instead of a key (claude.ai, ChatGPT, Claude Desktop)
 
@@ -137,7 +140,8 @@ on the claude.ai or ChatGPT side revokes the token too.
 - **Follow-up questions** - pass the `session_id` from the previous reply to
   continue the conversation; the agent sees the earlier turns. Omit it to start
   a new conversation. A session belongs to the token's owner and its agent; a
-  session id of another user, organization or agent is refused.
+  session id of another user, organization or agent is refused. If the previous
+  reply carried a `session_token`, pass it back with the `session_id`.
 - **Owner-mode tokens only** (when a key is used) - the turn is attributed to
   the token's owner and billed to the token's organization like a turn in the
   chat screen (credits, spend caps and moderation apply). A refused turn (out of credits, a
