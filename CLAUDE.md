@@ -82,7 +82,7 @@ apps are built on — users (profile, metadata, memories), agents (settings and
 tabs), organizations (metadata, people, billing) — hook by hook:
 [docs/domain-model.md](docs/domain-model.md).
 
-## When an app is done — the checklists
+## The checklists for every app
 
 A single-organization app or an ibl.ai official app is done only when every
 line of its checklist passes. Each line's skill and full check:
