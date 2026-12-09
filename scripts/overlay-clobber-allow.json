@@ -14,6 +14,10 @@
       "reason": "intended override: iblai-vibe-auth's real config replaces the scaffold base stub."
     },
     {
+      "dest": "lib/iblai/session-check.ts",
+      "reason": "intended override: iblai-vibe-auth's session check replaces the scaffold base copy; both are byte-identical to vibe-starter's lib/iblai/session-check.ts, so no content is lost."
+    },
+    {
       "dest": "components/iblai/chat-widget.tsx",
       "reason": "harmless: the scaffold agent template re-uses iblai-vibe-agent-chat's OWN asset (same source file), so no content is lost."
     },
