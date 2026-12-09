@@ -47,7 +47,7 @@ integration cost lives over there. Run `/iblai-vibe-agent-chat` first.
   - Create one in the admin UI, or
   - List the user's projects:
     `GET https://api.$DOMAIN/dm/api/ai-mentor/orgs/<tenant>/users/<username>/projects/?limit=5`
-    (use `Authorization: Token <axd_token>`; `$DOMAIN` is `DOMAIN` from
+    (use `Authorization: Token <dm_token>`; `$DOMAIN` is `DOMAIN` from
     `iblai.env`, default `iblai.app`).
 - **SDK versions.** The `projectId` prop on `<Chat>` and the
   `ProjectLandingPage` slot are in `@iblai/web-containers` 1.74.0's typings
