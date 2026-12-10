@@ -3,6 +3,12 @@
 All notable changes to the [vibe](https://github.com/iblai/base) toolkit.
 
 
+## [2.34.0] - 2026-12-10
+
+### Added
+
+- chat approvals (Ask Me / Automatic, Allow / Deny cards, the agent's Approvals tab); starter to @iblai/iblai-js 4.3.0
+
 ## [2.33.1] - 2026-12-09
 
 ### Documentation
