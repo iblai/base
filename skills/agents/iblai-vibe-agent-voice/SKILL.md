@@ -61,7 +61,7 @@ off. A field the agent's settings leave out reads as on.
 
 - Auth set up (`/iblai-vibe-auth`, or vibe-starter).
 - `AgentSettingsProvider` wraps the route (`/iblai-vibe-agent` §1).
-- `@iblai/iblai-js@^3.6.0` (resolves `@iblai/web-containers` 2.6.0, which
+- `@iblai/iblai-js@^4.3.0` (resolves `@iblai/web-containers` 3.3.0, which
   has the per-surface switches, the ibl.ai source, and the Calls and
   Dictation sub-tabs). The four switches work on any platform version.
 - A real agent UUID. Ask the user; never invent one.

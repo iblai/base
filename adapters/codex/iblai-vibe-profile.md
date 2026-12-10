@@ -369,7 +369,7 @@ The generated dropdown component. Import from `@iblai/iblai-js/web-containers/ne
 | `onModalOpenChange` | `(open: boolean) => void` | Callback when modal open state changes |
 | `defaultActiveTab` | `string?` | Default tab when profile modal opens — any id from the **Profile tabs** table, e.g. `llmUsage` |
 | `onAccountDeleted` | `() => void` | Callback after account deletion |
-| `certificateUrl` | `(certificateId: string) => string` | The shareable page of an issued certificate; Education → Credentials opens it in a new tab and shares it. Newer SDK than vibe-starter pins — `/iblai-vibe-certificate` |
+| `certificateUrl` | `(certificateId: string) => string` | The shareable page of an issued certificate; Education → Credentials opens it in a new tab and shares it (`@iblai/web-containers` 2.7.0 and later) — `/iblai-vibe-certificate` |
 
 ## `<Profile>` Props (Full-Page Profile)
 

@@ -75,6 +75,16 @@
       "goal": "let users open the pdf and Excel files the agent shares, right next to the chat",
       "expectAny": ["iblai-vibe-agent-canvas"],
       "forbid": ["iblai-api-canvas-course-builder"]
+    },
+    {
+      "goal": "make the agent ask users before it runs a command or uses GitHub, with Allow and Deny in the chat",
+      "expectAny": ["iblai-vibe-agent-approvals"],
+      "forbid": ["iblai-vibe-os-agent-code-mode"]
+    },
+    {
+      "goal": "let admins choose which actions the agent may take without asking",
+      "expectAny": ["iblai-vibe-agent-approvals"],
+      "forbid": ["iblai-vibe-agent-access"]
     }
   ]
 }

@@ -65,7 +65,7 @@ feature:
 - Auth must be set up first (`/iblai-vibe-auth`)
 - MCP server + skills configured (`@iblai/mcp` in `.mcp.json`)
 - `@iblai/iblai-js` 3.6.0 or later for the builder that stays quiet while
-  you build (see Saving, validating, publishing); vibe-starter ships `^3.6.0`.
+  you build (see Saving, validating, publishing); vibe-starter ships `^4.3.0`.
 - An agent to open the list from (`mentorId`): every new workflow is
   **Start → Agent → End** with the Agent step bound to it, and backend
   6.1.0 and later report nothing to fix in it. The list is organization-wide.

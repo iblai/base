@@ -41,11 +41,7 @@ issue or revoke a copy. It is how the ibl.ai LMS does it
 ## Prerequisites
 
 - Auth in place (`/iblai-vibe-auth`, or vibe-starter).
-- An `@iblai/iblai-js` newer than the one vibe-starter pins: `PublicCertificate`, `useTenantLogo` and the profile's `certificateUrl` arrived after it. Check:
-  ```bash
-  grep -rl "PublicCertificate" node_modules/@iblai/iblai-js/dist/web-containers | head -1
-  ```
-  Nothing printed → upgrade (`/iblai-vibe-ops-upgrade`).
+- `@iblai/iblai-js@^4.3.0` (resolves `@iblai/web-containers` 3.3.0), which vibe-starter ships: `PublicCertificate`, `useTenantLogo` and the profile's `certificateUrl` arrived in `@iblai/web-containers` 2.7.0. An older app upgrades with `/iblai-vibe-ops-upgrade`.
 - A certificate attached to a course and issued at least once, so there is a page to open. The LMS's **Certificates** page creates and issues them; so does `/iblai-api-credential`.
 
 ## Two kinds of id

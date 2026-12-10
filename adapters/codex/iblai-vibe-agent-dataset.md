@@ -81,7 +81,7 @@ offers **Delete Dataset**. Switching an untrained row on asks whether to
 
 - Auth set up (`/iblai-vibe-auth`, or vibe-starter).
 - `AgentSettingsProvider` wraps the route (`/iblai-vibe-agent` §1).
-- `@iblai/iblai-js@^3.6.0` (resolves `@iblai/web-containers` 2.6.0). Check with
+- `@iblai/iblai-js@^4.3.0` (resolves `@iblai/web-containers` 3.3.0). Check with
   `pnpm why @iblai/web-containers`. The Google Drive behaviour below (Allow
   cookies, Try Again) needs `@iblai/iblai-js` 2.62.2 or later.
 - A real agent UUID. Ask the user; never invent one.
@@ -255,8 +255,9 @@ Import from `@iblai/iblai-js/web-containers/next`.
 | `onPageChange` | `(page: number) => void` | No | Fired with the requested page when `page` is controlled |
 | `search` | `string` | No | Controlled search text. Omit for internal search |
 | `onSearchChange` | `(search: string) => void` | No | Fired with the debounced search; reset the page to 1 here |
-| `AddResourceModal` | `ComponentType<{ isOpen, onClose, keepParentOpen? }>` | No | **Deprecated.** Replaces the built-in Add Resources dialog |
-| `PaginationComponent` | `ComponentType<{ currentPage, totalPages, onPageChange, disabled }>` | No | **Deprecated.** Replaces the built-in pagination |
+
+`AddResourceModal` and `PaginationComponent` were removed in `@iblai/web-containers`
+3.0.0; passing either no longer compiles.
 
 ## Related Exports
 

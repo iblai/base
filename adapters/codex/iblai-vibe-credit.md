@@ -1,6 +1,6 @@
 # iblai-vibe-credit
 
-> Add the ibl.ai credit balance widget to your Next.js app's navbar — a credit-card button whose dropdown shows the plan badge (Trial, Free, Pro, Max, Ultra), the remaining credits and the next step, where a free-trial user picks a plan (Upgrade), an organization on a plan changes it (Change Plan), and an admin manages auto-recharge (Manage Usage) or buys credits (Add Credits), all through Stripe on the ibl.ai backend. Use when the user mentions the credit balance, credits in the navbar, upgrade, plan badge, add credits, or auto recharge. For what the app shows when credits run out see /iblai-vibe-credit-exhaustion; for the Billing page see /iblai-vibe-billing; for the REST contract see /iblai-api-billing.
+> Add the ibl.ai credit balance widget to your Next.js app's navbar — a credit-card button whose dropdown shows the plan badge (Trial, Starter, Pro, Max, Ultra), the remaining credits and the next step, where a free-trial user picks a plan (Upgrade), an organization on a plan changes it (Change Plan), and an admin manages auto-recharge (Manage Usage) or buys credits (Add Credits), all through Stripe on the ibl.ai backend. Use when the user mentions the credit balance, credits in the navbar, upgrade, plan badge, add credits, or auto recharge. For what the app shows when credits run out see /iblai-vibe-credit-exhaustion; for the Billing page see /iblai-vibe-billing; for the REST contract see /iblai-api-billing.
 
 # /iblai-vibe-credit
 
@@ -15,8 +15,8 @@ version.
 
 | Who | Badge (in the dropdown) | Buttons in the dropdown |
 |---|---|---|
-| A free-trial user (signed in on the main organization only, not its admin) | **Trial** | **Upgrade** — opens the plan picker (Free, Pro, Max, Ultra); choosing Free creates their own workspace, a paid plan goes through Stripe checkout first |
-| An admin of an organization on a plan | the plan's name (**Free**, **Pro**, **Max**, **Ultra**, as the backend names it) | **Change Plan** (the picker in change mode, when the backend sends `plan_key`), **Manage Usage** (auto recharge), **Add Credits** |
+| A free-trial user (signed in on the main organization only, not its admin) | **Trial** | **Upgrade** — opens the plan picker (Starter, Pro, Max, Ultra); choosing Starter creates their own workspace, a paid plan goes through Stripe checkout first |
+| An admin of an organization on a plan | the plan's name (**Starter**, **Pro**, **Max**, **Ultra**; any other plan as the backend names it) | **Change Plan** (the picker in change mode, when the backend sends `plan_key`), **Manage Usage** (auto recharge), **Add Credits** |
 
 **Add Credits** is one flow: pick $20, $50 or $100 (or "Other amount"), and
 with no card on file Stripe's customer portal takes one, returns to the page,
@@ -62,7 +62,7 @@ The widget MUST follow the canonical integration:
 
 - Auth must be set up first (`/iblai-vibe-auth`)
 - Navbar must be in place (`/iblai-vibe-navbar`)
-- `@iblai/iblai-js@^3.6.0` — the plan picker, Change Plan and the one-trip
+- `@iblai/iblai-js@^4.3.0` — the plan picker, Change Plan and the one-trip
   Add Credits flow are not in releases before 2.73.0
 - The store carries the `subscription`, `topBanner` and `appleRestriction`
   slices and the app mounts `SubscriptionConfigProvider`

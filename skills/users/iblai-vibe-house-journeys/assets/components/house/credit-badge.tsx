@@ -6,7 +6,7 @@ import { isTrialUser, mainOrg, readTenants, readUserEmail, readUsername } from "
 /**
  * The OS's credit badge under the SDK's own visibility rule: a live admin of
  * an organization with the paywall (plan, Upgrade, Add Credits, Manage
- * Billing), or a trial user on the community organization ("Free",
+ * Billing), or a trial user on the community organization ("Trial" or "Starter",
  * Upgrade Plan). The SDK handles every checkout. Place it in the top bar.
  */
 export function CreditBadge({

@@ -21,7 +21,7 @@ user — plus the organization's own form for its members:
   cluster trial-gated: any click opens the SDK's upgrade dialog ("Subscribe to unlock full
   features" · **Upgrade for free**), a $0 Stripe checkout that gives them an organization of
   their own and returns them into this app as its admin. The top bar carries the credit
-  badge ("Free" · Upgrade Plan).
+  badge ("Trial", or "Starter" once the platform no longer flags a trial · Upgrade Plan).
 - **A visitor on an organization they do not belong to** (a link into `/platform/<org>`). A
   preview instead of the SDK's silent join attempt: the organization's logo and name,
   **Join** (the auth page's join: it joins them and returns, or says the organization does
