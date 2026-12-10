@@ -143,7 +143,9 @@ card titled **Code needs your permission**, saying what it wants (change a
 file, run a command, use the screen…) with **Allow** and **Deny**.
 **Switch to Automatic** allows this step and stops the cards in every chat.
 A card left alone for three minutes counts as Deny. With **Automatic** on,
-no cards appear on any agent.
+no Code cards appear on any agent. Online chats have approvals of their own,
+set per agent (`/iblai-vibe-agent-approvals`); while Code takes the prompt,
+its Approvals button stands in for the chat's.
 
 ![A Code reply with the Code needs your permission card: Allow, Deny and Switch to Automatic with its warning](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/skills/agents/iblai-vibe-os-agent-code-mode/assets/iblai-vibe-os-agent-code-mode-13-permission-card.png)
 
@@ -200,7 +202,7 @@ Cowork on too, it also gets the screen tools.
    — `src-tauri/` with the template `lib.rs`, plus the Rust toolchain.
 2. **Sign-in** via [`/iblai-vibe-auth`](../../start/iblai-vibe-auth/SKILL.md)
    — Code reads the org key and session token from the SDK's auth storage.
-3. **`@iblai/iblai-js@^3.6.0`** (resolves `@iblai/web-containers` 2.6.0):
+3. **`@iblai/iblai-js@^4.3.0`** (resolves `@iblai/web-containers` 3.3.0):
    the SDK `<Chat>` renders the permission cards, the thinking and the tool
    activity itself, and takes the Code pill and the Approvals button
    through its `slots`.
@@ -363,6 +365,9 @@ From `@iblai/iblai-js/web-containers/next`:
 
 - `ApprovalsModeButton` (+ `ApprovalsModeButtonProps`,
   `ApprovalsModeButtonLabels`) — the composer's Approvals button and menu.
+  The online chat's own Approvals control is the same button
+  (`testIdPrefix` defaults to `code-approvals`; `lockedModes` greys a mode
+  out).
 - `createApprovalModeStore` (+ `ApprovalModeStore`) — one mode shared by
   every Code control on screen: `useApprovalMode`, `setApprovalMode`,
   `applyApprovalMode`, `loadApprovalMode`, `seedApprovalMode`,

@@ -91,7 +91,7 @@ in-chat toggle.
 - Auth set up (`/iblai-vibe-auth`, or vibe-starter).
 - `AgentSettingsProvider` wraps the route (`/iblai-vibe-agent` §1), **or** pass
   `tenantKey` / `mentorId` / `username` as props.
-- `@iblai/iblai-js@^3.6.0` (resolves `@iblai/web-containers` 2.6.0). Check with
+- `@iblai/iblai-js@^4.3.0` (resolves `@iblai/web-containers` 3.3.0). Check with
   `pnpm why @iblai/web-containers`.
 - A real agent UUID. Ask the user; never invent one.
 - The **Incognito** sub-tab appears only when the organization allows

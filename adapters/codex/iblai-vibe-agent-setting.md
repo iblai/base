@@ -61,7 +61,9 @@ Admins Only back to All Members turns the catalog off.
   Allow Copies, Enable Cowork (`enable_client_tools`, off by default) and Show
   Additional Agents. Enable Cowork lets a chat turn carry tools that run on
   the user's own device (`/iblai-vibe-os-agent-cowork`). While it is off the
-  platform refuses such a turn, so Cowork cannot be turned on for that agent.
+  platform refuses such a turn, so Cowork cannot be turned on for that agent:
+  in the browser panel always, and in the desktop app when the app passes it
+  to the chat as `clientToolsEnabled` (the ibl.ai app does).
   **Context Limits** sets Chat History Messages (`chat_history_max_messages`),
   Chat History Tokens (`chat_history_max_tokens`) and Document Chunks
   (`rag_retrieval_k`).

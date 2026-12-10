@@ -166,7 +166,7 @@ open read-only (`SessionCanvasCards`).
 
 - Auth and the chat in place: `/iblai-vibe-auth` and `/iblai-vibe-agent-chat`
   (or vibe-starter).
-- `@iblai/iblai-js@^3.6.0` (resolves `@iblai/web-containers` 2.6.0).
+- `@iblai/iblai-js@^4.3.0` (resolves `@iblai/web-containers` 3.3.0).
 - Documents and code files work with the chat alone. In an app with a CSP
   middleware (vibe-starter has one), pdf, Word and Excel previews need
   Step 3's storage hosts, and HTML pages need Steps 1–3; without one, Steps
