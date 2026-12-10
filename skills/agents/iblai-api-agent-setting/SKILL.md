@@ -8,7 +8,7 @@ metadata:
 
 # iblai-api-agent-setting
 
-> ★ **Core family.** **With a screen:** `/iblai-vibe-agent-setting` mounts the agent Settings tab — this skill is the headless twin (same data, exact endpoints).
+> ★ **Core family.** **With a screen:** `/iblai-ui-agent-setting` mounts the agent Settings tab — this skill is the headless twin (same data, exact endpoints).
 
 Read and write an agent's core settings: identity (name, description, category,
 profile image), discovery/visibility, feature flags (anonymous, featured, LTI,
@@ -91,7 +91,7 @@ other tools are left alone.
   the next turn of every open chat. Turning one on reaches new chats only.
 - **Grading.** Turning `capability_grading` on creates the agent's grader
   setup. While it is on with an empty rubric, chat turns with the agent fail,
-  so add a rubric criterion first (`/iblai-vibe-agent-grader`).
+  so add a rubric criterion first (`/iblai-ui-agent-grader`).
 - **Permissions.** Each flag is its own settings field: a caller who may not
   write it gets `403`.
 
@@ -153,7 +153,7 @@ other tools are left alone.
   `show_explore_mentors` shows the additional-agents section on the agent's
   welcome screen ("Show additional agents"). `disable_chathistory` makes every
   conversation with this agent incognito; the Privacy tab’s Incognito policy
-  sets it (see `/iblai-vibe-incognito`). `show_reasoning` shows the agent’s
+  sets it (see `/iblai-ui-incognito`). `show_reasoning` shows the agent’s
   reasoning steps while it responds; `enable_prompt_caching` caches repeated
   prompt context to cut latency and cost on Anthropic models, and also turns
   off document retrieval, memory and the current date/time in the system
@@ -167,7 +167,7 @@ other tools are left alone.
   `/iblai-api-agent-session` (`references/client-tools.md`).
   The three `virtual_machine_*` keys configure the agent's Linux VM sandbox;
   the networks and environment variables they reference are managed per
-  organization — see `/iblai-vibe-agent-sandbox` ("Virtual machine networks &
+  organization — see `/iblai-ui-agent-sandbox` ("Virtual machine networks &
   environment variables").
 - **POST** `…/users/{username}/mentors/{mentor}/fork/` — copy / duplicate agent:
   ```json
