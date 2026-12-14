@@ -20,7 +20,7 @@ your app ◄── <origin>/sso-login-complete?data=<json>&redirect-path=<path>
 
 | Parameter | Sent by | Meaning |
 |---|---|---|
-| `app` | the app | Which front end is asking — the Auth SPA picks the branding and the redirect rules for it. The OS sends `mentor`; vibe-starter sends `custom`; the branding for your app is set by `/iblai-vibe-auth` Step 2 (`auth_web_*` in the org's metadata). |
+| `app` | the app | Which front end is asking — the Auth SPA picks the branding and the redirect rules for it. The OS sends `mentor`; vibe-starter sends `custom`; the branding for your app is set by `/iblai-vibe-auth` Step 2 (`auth_web_*` in the org's metadata): [what the page draws from it](../skills/start/iblai-vibe-auth/references/auth-interface.md#what-the-sign-in-page-draws). |
 | `redirect-to` | the app | The **origin** to return to (`http://localhost:3000`, `https://my-app.vercel.app`). Must be in the org's **allowed redirect origins**, or the SPA never returns. The in-app path to land on is kept by the app itself in `localStorage["redirect-to"]` (`saveRedirect`). |
 | `scheme` | the app (Tauri) | The shell's URL scheme, sent when the app runs in Tauri (`isNativeApp`). The SPA returns a Google/Apple sign-in to `<scheme>:///sso-login-complete?…`. |
 | `tenant` | the app | The org to sign in to. Omitted → the user's default org. Present → the SPA authenticates *into that org* (joining it when self-join is open; otherwise "not a member"). |
