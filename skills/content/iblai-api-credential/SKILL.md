@@ -34,7 +34,9 @@ certificates.
   username). Below, that prefix is written as **`…/`** for brevity. The course
   import/export (`exim`) endpoints, the public assertion lookup, and the public
   provider list are platform-agnostic and live directly under
-  `/api/credentials/…` with **no** org/user segment. The `{user}` segment is a
+  `/api/credentials/…` with **no** org/user segment. The held-issue routes live
+  under `/v1/credentials/…` and take the organization from the token (a service
+  account names it in an `iblai-org` header). The `{user}` segment is a
   row filter, never a source of privilege: rights come from the caller (a
   platform admin reaches any member, a department admin their department's
   members, a member only themselves), so a member naming another user, admin
@@ -44,7 +46,8 @@ certificates.
   account (client-credentials token). A department admin acts under the
   member's path, so to revoke a member's certificate PUT
   `.../users/{member}/assertions/{id}` with the holder's username, not the
-  admin's. A learner's write anywhere is 403. A platform API key in
+  admin's. A learner's write anywhere is 403, except the recipient's own answer
+  to an assertion (`PATCH …/assertions/{id}`, below). A platform API key in
   token-policies mode is refused by these endpoints.
 - **Ids:** id-taking detail endpoints (credentials, assertions, assignments)
   look up **by `entity_id`** (the UUID string) only — numeric database ids are
@@ -128,12 +131,29 @@ An assertion is an issued credential (a credential granted to a user).
 - **GET** `/api/credentials/public/assertions/{id}/` — **public**, unauthenticated
   lookup of a single assertion by `entity_id` (no org/user segment, no auth
   header needed). Returns only what a certificate page renders: `entityId`,
-  `issuedOn`, `recipient` (`name` only), `course` (`course_id`, `name`) and
-  `credentialDetails` (`name_override`, `signatories[]` and
-  `issuerDetails.signatories[]`, each entry `name`/`title`/`signature`). Use
-  the authenticated `…/assertions/{id}` for the full record (username,
-  `metadata`, `acceptance`, revocation, expiry, template internals). Returns an
-  empty 404 for unknown and revoked ids alike.
+  `issuedOn`, `expires` (`null` when it never expires), `recipient` (`name`
+  only), `course` (`course_id`, `name`), `program` (`program_id`, `name`) and
+  `credentialDetails`: `name`, `name_override`, `iconImage` and
+  `thumbnailImage` (as the credential read gives them; see the lasting-picture
+  note under Writes), `signatories[]`, and `issuerDetails` (the issuing
+  organization's `name` and `platform_key`, and `signatories[]`), each
+  signatory `name`/`title`/`signature`. An expired assertion still answers 200
+  with `expires` in the past: compare it with today to show "Expired". Use the
+  authenticated `…/assertions/{id}` for the full record (username, `metadata`,
+  `acceptance`, revocation, template internals). Returns an empty 404 for
+  unknown and revoked ids alike.
+- **GET** `/v1/credentials/{id}/pending-assertions` — the issues of credential
+  `{id}` waiting for their email to join the caller's organization (issuing by
+  email, under Writes), newest first. Paged as `{count, next, previous,
+  results}` (`page`, `page_size`); `date_filter` (`today`, `7d`, `30d`, `90d`,
+  `all_time`, `custom`) or `start_date` + `end_date` keep those held in that
+  window. Each result has `entityId`, `email`, `credential`, `course`,
+  `program`, `issuedOn`, `expires`, `metadata`, `requestedBy`, `createdAt` and
+  `assertion` (`null` while waiting). The organization is the token's: an
+  `iblai-org` header may only confirm it (403 otherwise), and a service account
+  must send it. Needs `Ibl.Credentials/PendingAssertions/list`, which
+  organization admins hold and no role is seeded with (with RBAC off, a platform admin or
+  the organization's platform API key); anyone else gets 403.
 
 ### Course import/export (exim) — `/api/credentials/exim/…`
 
@@ -225,6 +245,17 @@ range is given).
   unexpired) assertions — revoke/delete those first.
 - **POST** `…/images/` — upload an image as multipart form
   data (`image` file, optional `name`); returns the created `{id, name, image}`.
+  That `image` link is signed and works for an hour, so a credential that
+  stores it as `iconImage` shows a broken picture after that.
+- **Lasting picture:** upload it as an organization public image asset and
+  store the asset's file link.
+  **POST** `https://api.iblai.app/dm/api/core/platforms/{org}/public-image-assets/`
+  (multipart `image` and `category`, any label such as `credential_icon`) as an
+  organization admin, with their session token or the Platform API Token. It
+  answers `{id, category, url, …}`; that `url` is signed too. Store
+  `https://api.iblai.app/dm/api/core/platforms/{org}/public-image-assets/{id}/file/`
+  as `iconImage` or `thumbnailImage`: anyone can load it, it doesn't expire,
+  and the public lookup returns it as stored.
 
 ### Issuers & signatories — `…/issuers/`
 
@@ -268,6 +299,15 @@ range is given).
   admin for a member, platform API key), staff or a client-credentials service
   account may revoke: the recipient gets 403 on their own assertion, and any
   assertion the caller cannot read gets the same empty 404 as the GET.
+- **PATCH** `…/assertions/{id}` — the recipient accepts or rejects their own
+  assertion, under their own path. Body: exactly `{ "acceptance": "Accepted" }`
+  or `{ "acceptance": "Rejected" }`. A new assertion starts `Unaccepted`; the
+  recipient may change their answer but can't set `Unaccepted` again. Any other
+  field or value is 400, and so is a revoked assertion. Only the recipient,
+  signed in as themselves, may send it: admins, platform API keys (even the
+  recipient's own) and service accounts get 403, and another member's
+  assertion is the same empty 404 as the GET. Returns the assertion as the GET
+  does; admins read `acceptance` in the lists and the record.
 - **POST** `…/{id}/assertions/` — issue (create) an assertion for credential
   `{id}` (= credential `entity_id`). This issues a credential — confirm with the
   user first. Body requires a `recipient` object and an item the credential is
@@ -281,10 +321,25 @@ range is given).
   ```
   Instead of `course` you may pass `catalog_item` (item id), `program` /
   `program_id`, or `pathway` / `pathway_id` to identify the item.
+  **By email:** `"recipient": { "type": "email", "identity": "jane@example.com" }`.
+  The organization's member who uses that address is issued it at once (201,
+  the assertion). When no member does, the issue is held (202: `entityId`,
+  `email`, `assertion: null`, …) and issued once, automatically, when that
+  email joins the organization (an active membership; the address is matched
+  ignoring case). `issuedOn`, `expires` and `metadata` carry over. 400 for a
+  malformed address, an address two members share, or a credential, item and
+  address already waiting. Issuing by email takes only the organization's own
+  credentials; another organization's looks missing.
 - **POST** `…/{id}/assertions/bulk/` — issue the credential to many users at once.
-  Confirm with the user first. Body: `users` is a list of usernames, plus the
-  same item field (`course` / `catalog_item` / `program` / `pathway`) and
-  optional `metadata`. Returns `{ "skipped": [...], "issued": [...] }`.
+  Confirm with the user first. Body: `users` (usernames), `emails` (addresses,
+  handled as above; every address is checked before anything is issued), or
+  both, plus the same item field (`course` / `catalog_item` / `program` /
+  `pathway`) and optional `metadata`. Returns `{ "skipped": [...], "issued":
+  [...], "pending": [...] }`; `pending` lists the addresses held until they join.
+- **DELETE** `/v1/credentials/{id}/pending-assertions/{pending_id}` — cancel a
+  held issue that is still waiting (`{pending_id}` = its `entityId`). Confirm
+  with the user first. 204; an issued or unknown one is 404. Auth as for the
+  GET, with `Ibl.Credentials/PendingAssertions/delete`.
 
 ### Course import/export (exim) — `/api/credentials/exim/…`
 
