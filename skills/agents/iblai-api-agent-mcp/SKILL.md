@@ -156,7 +156,8 @@ existed for the same (user, provider, org, service), it is updated in place.
   — the user's connected services (token grants).
 - **GET** `https://api.iblai.app/dm/api/ai-account/connected-services/orgs/{org}/users/{username}/{provider}/{service}/`
   — start an OAuth flow; returns `{ "auth_url": "..." }`. The state entry it
-  primes expires after 1 hour.
+  primes expires after 1 hour. `{org}` must be the token's organization and
+  `{username}` the caller, else `403`: nobody starts a flow for another user.
 - **GET** `https://api.iblai.app/dm/api/ai-account/connected-services/callback/?code=...&state=...`
   — the OAuth callback. Hit by the user's browser after provider consent —
   relay the vendor's query params unmodified (never decode or alter `state`);
@@ -166,7 +167,8 @@ existed for the same (user, provider, org, service), it is updated in place.
   `scopes` (full scope strings), `token_type`, `service_info`
   (`{id, name, display_name, logo}`), `username`, `user_email`,
   `user_full_name`) — the same `ConnectedServiceSerializer` the
-  connected-services list read returns.
+  connected-services list read returns. `403` when the user who started the
+  flow is not an active member of the organization.
 
 ## Writes
 

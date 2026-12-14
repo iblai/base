@@ -129,6 +129,6 @@ Two independent state machines per notification:
 - Prefer `bulk-update/` over marking one-by-one.
 - Test a template (`templates/{type}/test/`) before enabling it org-wide; disable
   types the org doesn't use.
-- Errors: `401` bad/missing token · `403` insufficient role or RBAC grant, or authoring not enabled for the org (template content edits, custom builder messages) · `404`
-  check `org` / `username` / `notification_id` / `type` in the path · `400`
+- Errors: `401` bad/missing token · `403` insufficient role or RBAC grant, or authoring not enabled for the org (template content edits, custom builder messages), or a builder `org` that is not the token's organization · `404`
+  check `org` / `username` / `notification_id` / `type` in the path, or a `build_id` from another organization · `400`
   malformed body.

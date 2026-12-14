@@ -54,7 +54,6 @@ when editing what an agent says and suggests.
     "category": "string",
     "is_system": false,
     "mentor": "uuid",
-    "platform": "string",
     "prompt_visibility": "enum"
   }
   ```
@@ -87,5 +86,8 @@ curl -X PUT \
   changed key, never the whole object.
 - Suggested prompts are their own resource under `ai-prompt/…/prompt/`; create
   with **POST**, edit by `{id}` with **PUT**, remove by `{id}` with **DELETE**.
+  `{org}` must be the token's organization, else `403`. The server sets
+  `platform` and `created_by`. A `mentor` that is not an agent of the
+  organization returns `400`.
 - The suggested-prompt list endpoint is paginated — page with `limit` and
   `offset`.

@@ -219,12 +219,20 @@ All under `${dmUrl}` where `dmUrl` is `NEXT_PUBLIC_API_BASE_URL`. Auth:
 | Agent | PUT | `/api/ai-mentor/orgs/{org}/users/{username}/mentors/{mentor_unique_id}/settings/` | `{ "disable_chathistory": boolean, "disable_privacy_mode": boolean }` — see `/iblai-vibe-agent-privacy` |
 | User | GET / POST | `/api/ai-account/orgs/{org}/users/{username}/chat-privacy-settings/` | `{ "chat_privacy_mode": "normal" \| "anonymized" \| "disabled" }` |
 | Resolved | GET | `/api/ai-account/orgs/{org}/users/{username}/chat-privacy-effective/?mentor={uuid}&session={id}` | `{ mode, source, is_locked }` |
-| Session | POST | `/api/ai-mentor/orgs/{org}/users/{username}/sessions/{session_id}/disable-chathistory/` | `{ "disable_chathistory": boolean }`. `false` is refused for a session with no owner (400 admin / 404 own user) |
+| Session | POST | `/api/ai-mentor/orgs/{org}/users/{username}/sessions/{session_id}/disable-chathistory/` | `{ "disable_chathistory": boolean }`. `false` is refused for a session with no owner (400 admin / 404 own user). The response carries `session_token`: a string when the call left the session with no owner, otherwise `null` |
 
 A new session starts incognito with `POST …/sessions/` and
 `{ "mentor": uuid, "disable_chathistory": true }`; the backend creates
 that session without an owner, which is why it can never leave
 Incognito once it has messages.
+
+Both responses carry a `session_token` when they leave the session with
+no owner (`null` otherwise). It is returned once and stands in for the
+missing owner on that one session: send it as `session_token` on every
+chat turn and as the `X-Session-Token` header on that session's
+guided-prompts, share, call-credentials and file upload-url requests.
+It identifies no one and is good for nothing else. See
+`/iblai-api-agent-session`.
 
 ## Related Exports
 
