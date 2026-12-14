@@ -3,6 +3,12 @@
 All notable changes to the [vibe](https://github.com/iblai/base) toolkit.
 
 
+## [2.34.1] - 2026-12-14
+
+### Documentation
+
+- my-chat-history detail returns empty sessions
+
 ## [2.34.0] - 2026-12-10
 
 ### Added
