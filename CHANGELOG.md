@@ -3,6 +3,13 @@
 All notable changes to the [vibe](https://github.com/iblai/base) toolkit.
 
 
+## [2.34.2] - 2026-12-14
+
+### Documentation
+
+- workflow step call ids are prefixed
+- client tools for workflow agents and anonymous sessions
+
 ## [2.34.1] - 2026-12-14
 
 ### Documentation
