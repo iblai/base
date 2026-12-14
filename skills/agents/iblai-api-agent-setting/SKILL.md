@@ -165,6 +165,9 @@ other tools are left alone.
   `enable_client_tools` lets a chat client send its own tools with a turn and
   run them on the user's machine; off by default — see
   `/iblai-api-agent-session` (`references/client-tools.md`).
+  Settings and public-settings also return a read-only `is_workflow`: `true`
+  when chatting with the agent runs a workflow (it is a workflow's run agent).
+  It cannot be written.
   The three `virtual_machine_*` keys configure the agent's Linux VM sandbox;
   the networks and environment variables they reference are managed per
   organization — see `/iblai-vibe-agent-sandbox` ("Virtual machine networks &
