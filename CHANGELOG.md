@@ -3,6 +3,12 @@
 All notable changes to the [vibe](https://github.com/iblai/base) toolkit.
 
 
+## [2.34.3] - 2026-12-14
+
+### Documentation
+
+- gateway order among one level's keys (#278)
+
 ## [2.34.2] - 2026-12-14
 
 ### Documentation
