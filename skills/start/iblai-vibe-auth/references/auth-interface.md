@@ -26,7 +26,10 @@ If the user says yes to the navbar, run `/iblai-vibe-navbar` after Step 8
 
 If the user skips or doesn't want to answer, use the platform name as
 `AUTH_DISPLAY_TITLE` and leave `AUTH_DISPLAY_DESCRIPTION` empty. If the
-user provides a description, generate a headline and tagline from it.
+user provides a description, generate a headline and tagline from it. Keep
+both short: the page wraps the headline at about 25 characters a line and
+cuts the tagline to one line, so keep it to about 40 characters (see
+[What the sign-in page draws](#what-the-sign-in-page-draws)).
 
 Use `https://ibl.ai/images/iblai-logo.png` as the default logo (favicon,
 display logo, and side panel logo).
@@ -145,3 +148,25 @@ headline and description from the user's app description. Set
 
 After a successful PUT (200), tell the user: "Your login page has been
 customized! Changes will appear on your next login at https://login.{domain}".
+
+### What the sign-in page draws
+
+The 11 fields above are everything the page reads. It has no setting for a
+size, a font, the layout or CSS, and the organization's Advanced CSS in the OS
+does not reach it. Write the values to fit what the page does with them:
+
+| Field | On the page |
+|-------|-------------|
+| `display_logo` | Always 126 px wide; the height follows the image's own proportions. A square mark draws 126 × 126 and a 4:1 wordmark about 126 × 32, so upload the most compact version of the logo. |
+| `display_title_info` | The headline: 36 px (24 px on a phone) in a column of at most 496 px. It wraps, at about 25 characters a line. |
+| `display_description_info` | One line under the headline, cut with "…". About 55 characters fit on a desktop, 50 on a 375 px phone and 42 at 320 px: keep it to about 40. |
+| `display_slide_panel_logo`, `display_images` | Only on the right-hand panel, which the page shows from 1280 px wide and only for the ibl.ai apps (`app=mentor`, `skills`, `analytics`). An app built from vibe-starter signs in with `app=custom` and has no panel. |
+
+`app=custom` reads `auth_web_mentorai`, the key the organization's own
+os.ibl.ai sign-in page reads, so what you set here shows there too, panel
+included.
+
+The page takes this branding only when its URL names the organization:
+`tenant=<org key>`, which `redirectToAuthSpa` sends, or a `redirect-to` on one
+of the organization's custom domains. A hand-built link to `/login` or
+`/signup` without either shows ibl.ai's page.
