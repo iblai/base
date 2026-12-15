@@ -10,7 +10,7 @@ six data families almost every app reads or writes (the section right below).
 | Folder | What it covers | Skills |
 |---|---|---|
 | [`start/`](#start) | Get an app running: the first conversation, credentials, sign-in, the starter, Spec Kit, the REST bridge, keeping skills current. | 12 |
-| [`agents/`](#agents) | Chat with agents, browse and create them, and configure every setting tab — with a screen (`iblai-vibe-*`) or headless (`iblai-api-*`). | 65 |
+| [`agents/`](#agents) | Chat with agents, browse and create them, and configure every setting tab — with a screen (`iblai-vibe-*`) or headless (`iblai-api-*`). | 66 |
 | [`users/`](#users) | Profiles, custom per-user data, memories, roles and admins, invitations, notifications, onboarding. | 19 |
 | [`organizations/`](#organizations) | Org settings and custom metadata, branding, integrations and tokens, CRM. | 10 |
 | [`billing/`](#billing) | How you are charged, credits, spend caps, and which rail to charge your users on. | 6 |
@@ -79,6 +79,7 @@ word ("memory", "settings", "metadata") exists at four scopes.
 | ★ [`/iblai-vibe-agent-setting`](../skills/agents/iblai-vibe-agent-setting/SKILL.md) | 🖥️ ui | Add the agent Settings tab (Basic, Discovery, Capabilities, Welcome Screen sub-tabs; copy, delete) to your Next.js app |
 | [`/iblai-api-agent-access`](../skills/agents/iblai-api-agent-access/SKILL.md) | 🔌 api | Manage role-based access to an ibl.ai agent via the platform API |
 | [`/iblai-api-agent-audit`](../skills/agents/iblai-api-agent-audit/SKILL.md) | 🔌 api | Read an ibl.ai agent's audit log via the platform API |
+| [`/iblai-api-agent-channel`](../skills/agents/iblai-api-agent-channel/SKILL.md) | 🔌 api | Put an ibl.ai agent on Microsoft Teams, Slack, WhatsApp, Telegram or Twilio SMS via the platform API |
 | [`/iblai-api-agent-chat`](../skills/agents/iblai-api-agent-chat/SKILL.md) | 🔌 api | Set up live chat with a deployed ibl.ai agent by wiring the hosted iblai-api-agent-chat MCP server into the project (.mcp.json / claude m… |
 | [`/iblai-api-agent-dataset`](../skills/agents/iblai-api-agent-dataset/SKILL.md) | 🔌 api | Manage an ibl.ai agent's training datasets (RAG) via the platform API |
 | [`/iblai-api-agent-disclaimer`](../skills/agents/iblai-api-agent-disclaimer/SKILL.md) | 🔌 api | Manage an ibl.ai agent's disclaimers via the platform API |
@@ -285,4 +286,4 @@ word ("memory", "settings", "metadata") exists at four scopes.
 | [`/iblai-vibe-security-prompt-injection`](../skills/security/iblai-vibe-security-prompt-injection/SKILL.md) | 🛡️ security | Audit applications for AI prompt injection, agent security, and LLM permission boundary vulnerabilities |
 | [`/iblai-vibe-security-recon`](../skills/security/iblai-vibe-security-recon/SKILL.md) | 🛡️ security | Perform structured reconnaissance and attack surface enumeration for authorized penetration tests, CTF challenges, and bug bounty programs |
 
-Total: 169 skills.
+Total: 170 skills.

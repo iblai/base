@@ -140,9 +140,15 @@ other tools are left alone.
     "capability_grading": "boolean | null",
     "capability_lesson_completion": "boolean | null",
     "capability_human_support": "boolean | null",
-    "capability_screen_share": "boolean | null"
+    "capability_screen_share": "boolean | null",
+    "disable_channels": "boolean (true = the agent stops answering on Teams, Slack, WhatsApp, Telegram and SMS)"
   }
   ```
+  `disable_channels` is the agent's switch for its chat channels: `true` turns
+  them all off, `false` or unset leaves them on. Its channels, allowlists and
+  linked accounts are kept; messages sent while off get no reply and are not
+  replayed. The organization has its own switch, and each channel reports
+  which one stopped it (`inactive_reason`): see `/iblai-api-agent-channel`.
   The `capability_*` rules are under [Capability flags](#capability-flags).
   `mentor_visibility` is one of `viewable_by_tenant_admins` (only org admins,
   the creator and people given access find and chat with it),
