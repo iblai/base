@@ -143,6 +143,7 @@
       "iblai-api-agent-access",
       "iblai-api-agent-embed",
       "iblai-api-agent-mcp",
+      "iblai-api-agent-channel",
       "iblai-api-agent-safety",
       "iblai-api-agent-privacy",
       "iblai-api-agent-disclaimer",
