@@ -250,6 +250,12 @@ curl -X POST \
   | `active` in the response | `true` only when the account is active **and** the membership of the URL's platform is active. Reactivating the membership of an account that is disabled at the account level therefore still reports `false`; re-enable the account with OAuth2 client credentials | The account's `active` |
   | `password`, `provider`, `tpaUid` | Not applied to an account that is also on other organizations | Applied |
 
+  Sign-out: when a Platform API Token write removes the user's last active
+  platform (other than `main`), or an OAuth2 write deactivates the account, the
+  user's API tokens and MCP connections are revoked, so they are signed out
+  everywhere. Reactivation, or deactivation on one of several platforms, keeps
+  them signed in.
+
   With a Platform API Token, a user write reaches only accounts the token's
   platform may claim: accounts already on that platform (matched
   case-insensitively), or with no platform at all only if they were once on it.
