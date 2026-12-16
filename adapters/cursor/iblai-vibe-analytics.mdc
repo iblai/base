@@ -291,6 +291,11 @@ silently ignored. `""` means org-wide; never pass `undefined` for `mentorId`.
 
 ![Analytics — Data Reports (one card per report, download button)](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/skills/analytics/iblai-vibe-analytics/iblai-vibe-analytics-12-data-reports.png)
 
+The server decides which report cards a person gets: an agent owner without
+analytics grants of their own sees only that agent's chat-history report, and a
+generated file downloads only for the person who generated it. Rules in
+`/iblai-api-analytics` (Data Reports).
+
 ## Inside a transcript
 
 The Transcripts panel replays a conversation the way the chat rendered it,

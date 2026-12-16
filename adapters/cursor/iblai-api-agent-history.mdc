@@ -74,3 +74,6 @@ curl -s \
   `chat-history-filter/` endpoint before filtering the list.
 - Export does not return a file directly — POST returns a report handle, then
   the GET poll returns the download URL once generation finishes.
+- The agent's owner may export `ai-mentor-chat-history` for that agent without
+  analytics grants of their own; other callers need analytics report access. A
+  report is downloadable only by the user who requested it (others get `404`).

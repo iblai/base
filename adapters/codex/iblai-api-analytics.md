@@ -249,7 +249,15 @@ download. Agent/course scoping is optional — it only applies to agent reports
   — status/details of one report type; poll until complete. `mentor_unique_id`
   optional (agent reports only).
 - **GET** `{dm_url}/api/reports/platforms/{platform}/{task_id}/download?format=csv[&columns=][&bom=][&charset=]`
-  — download a completed report as CSV or JSON.
+  — download a completed report as CSV or JSON. Only the user who requested the
+  report may download it (DM service accounts excepted); anyone else gets `404`,
+  the same answer as an unknown `task_id`.
+
+**Who may run a report.** Reports need the caller's analytics grants on the
+org (or on the agent, for agent reports). Owning an agent is enough only for
+`ai-mentor-chat-history` limited to that agent: an owner without analytics
+grants of their own sees only that report in the list, and needs grants for
+every other report, including on their own agent.
 
 ## Writes
 
@@ -271,6 +279,13 @@ download. Agent/course scoping is optional — it only applies to agent reports
     "query": "string — advanced SQL-like query, report permitting"
   }
   ```
+  - Looking up a report's status here (re-POST with its `task_id`) works only
+    for the caller's own report; another user's `task_id` returns `404`.
+  - `report_name: "my-chat-history"` exports one user's chat history, named by
+    `filters.user_id` (omitted = the caller). Naming another user requires
+    org-level report access that covers that user (an agent-level grant is not
+    enough); otherwise `403`. With `mentor`, the export is limited to that
+    agent.
 
 ### Record time spent
 
@@ -313,6 +328,10 @@ curl -s "$dm_url/api/analytics/content/?platform_key=$IBLAI_ORG&metric=courses&d
   before shipping requests; this skill can lag the deployment.
 - **Same endpoints, two scopes.** `mentor_unique_id` present ⇒ agent scope;
   absent ⇒ org-wide. `platform_key={platform}` is your workspace key throughout.
+- **The org comes from the request target only.** The org is the one named by
+  the path or `platform_key` that the caller was authorized for; a `platform`,
+  `platform_key` or `platform_org` in the body (or a null one) cannot replace or
+  clear it on the user lists and Data Reports.
 - **`date_filter=custom`** requires both `start_date` and `end_date` (`yyyy-MM-dd`).
 - **Windowed `period_*` response fields.** `topics` (`metric=overview`), `users`
   (`metric=currently_active`, plus the `active_users*` metrics), and `content`
