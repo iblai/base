@@ -28,9 +28,9 @@ here** for the `/iblai-api-infrastructure` pointer).
 - **Host / prefix / auth (normalized for this repo):** every call in this guide goes to
   `https://api.iblai.app/dm/api/ai-mentor/orgs/{org}/…` with header
   `Authorization: Api-Token $IBLAI_API_KEY`. `{org}` is your **org key** (`$IBLAI_ORG`).
-- The upstream guide writes these as `https://platform.ibl.ai/api/ai-agent/orgs/<org>/…`
-  with `Authorization: Token …`. The `/api/ai-agent/…` base is an **accept-only alias**
-  for the `/dm` **mentor** app — the same routes. Use the `/dm/api/ai-mentor` form.
+- The upstream guide writes these paths as `/api/ai-agent/orgs/<org>/…` with
+  `Authorization: Token …`. `/api/ai-agent/…` is an **accept-only alias** for the
+  `/dm` **mentor** app — the same routes. Use the `/dm/api/ai-mentor` form above.
 - Responses are JSON. List endpoints are org-scoped under `/orgs/{org}/` and paginate
   with `limit` + `offset`.
 - **Two similarly-named resources** in the upstream guide map to this skill's clearer names:

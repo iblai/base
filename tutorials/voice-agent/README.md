@@ -376,12 +376,7 @@ Authorization: Token <key>          ✗  401, even with a valid key
 
 ### `{"error": "Invalid API path. Use /dm/, /asgi/, /lms/, or /studio/"}`
 
-Base-URL mismatch. Two hosted forms work and return identical responses, but the prefix is **not** interchangeable:
-
-| Base URL | Full path |
-|---|---|
-| `https://api.iblai.app/dm` | `/dm/api/ai-mentor/orgs/<org>/…` |
-| `https://platform.iblai.app` | `/api/ai-mentor/orgs/<org>/…` |
+Base-URL mismatch: the call left out the `/dm` prefix. With `IBLAI_HOST=https://api.iblai.app/dm` (as in [Prerequisites](#prerequisites)), every call goes to `https://api.iblai.app/dm/api/ai-mentor/orgs/<org>/…`.
 
 ### An HTML 404 instead of a JSON one
 
