@@ -91,7 +91,6 @@ cd /tmp/vibe-pr-<n>
 bash scripts/validate-skills.sh
 node scripts/check-sdk-pins.mjs
 node scripts/check-links.mjs                 # network; compare a red with main
-node scripts/check-endpoint-schema.mjs       # downloads the live schema: minutes
 node scripts/check-skill-tables.mjs
 node scripts/check-skill-kinds.mjs
 node scripts/test-skills-compose.mjs
