@@ -183,8 +183,8 @@ users, checking who can take what, or curating the skills/roles graph.
   ```json
   { "id": "number (update only)", "name": "string", "slug": "string", "platform_key": "string|null", "data": "object" }
   ```
-- **POST** `/api/catalog/skills/public/` — submit a skill, open to any user with a platform-scoped token (config-gated; `name`/`slug` lowercased and trimmed, max 255 chars): `{ "name": "string", "slug": "string|null", "data": "object|null" }`. Other body fields (`platform_key`, `id`, …) are ignored.
-  - Saved on the **token's platform** (staff accounts: global). Returns `201` created; `200` updated (only when public updates are enabled, and only that platform's own skill); `400` if the name is already a global skill or exists on your platform; `403` if the token has no platform; `404` if public create is disabled.
+- **POST** `/api/catalog/skills/public/` — submit a skill, open to any user with a platform-scoped token (config-gated; `name`/`slug` lowercased and trimmed, max 255 chars): `{ "name": "string", "slug": "string|null", "data": "object|null" }`. Other body fields (`id`, …) are ignored; a `platform_key` naming another platform is refused (`403`).
+  - Saved on the **token's platform** (service accounts: global). Returns `201` created; `200` updated (only when public updates are enabled, and only that platform's own skill); `400` if the name is already a global skill or exists on your platform; `403` if the token has no platform or `platform_key` names another one; `404` if public create is disabled.
   - Refer to the new skill by the returned `id` in desired/reported saves: a plain name only matches global skills.
 - **POST** `/api/catalog/skills/desired/` — set a user's desired skills (refer to skills by `id`):
   ```json
@@ -198,8 +198,8 @@ users, checking who can take what, or curating the skills/roles graph.
   ```json
   { "id": "number (update only)", "name": "string", "slug": "string", "platform_key": "string", "data": "object" }
   ```
-- **POST** `/api/catalog/roles/public/` — submit a role, open to any user with a platform-scoped token (config-gated; `name`/`slug` lowercased and trimmed, max 255 chars): `{ "name": "string", "slug": "string|null", "data": "object|null" }`. Other body fields (`platform_key`, `id`, …) are ignored.
-  - Saved on the **token's platform** (staff accounts: global). Returns `201` created; `200` updated (only when public updates are enabled, and only that platform's own role); `400` if the name is already a global role or exists on your platform; `403` if the token has no platform; `404` if public create is disabled.
+- **POST** `/api/catalog/roles/public/` — submit a role, open to any user with a platform-scoped token (config-gated; `name`/`slug` lowercased and trimmed, max 255 chars): `{ "name": "string", "slug": "string|null", "data": "object|null" }`. Other body fields (`id`, …) are ignored; a `platform_key` naming another platform is refused (`403`).
+  - Saved on the **token's platform** (service accounts: global). Returns `201` created; `200` updated (only when public updates are enabled, and only that platform's own role); `400` if the name is already a global role or exists on your platform; `403` if the token has no platform or `platform_key` names another one; `404` if public create is disabled.
   - Refer to the new role by the returned `id` in desired/reported saves: a plain name only matches global roles.
 - **POST** `/api/catalog/roles/desired/` — set a user's desired roles: `{ "user_id": "number", "roles": ["string"|{ "id": "number" }], "data": "object" }`.
 - **POST** `/api/catalog/roles/reported/` — set a user's reported roles (same shape as desired).
