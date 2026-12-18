@@ -97,7 +97,8 @@ agent chats. The UI twin is
   (`{"ticket": ["Invalid pk \"…\" - object does not exist."]}`), the same as an
   id that doesn't exist. That covers another org's ticket and, unless the caller
   is an org admin, another user's ticket. A caller who isn't an active member of
-  the org gets `403` on every route, whatever the body.
+  the org gets `403` on every route, whatever the body. `{org}` must be the
+  platform's key (what `$IBLAI_ORG` holds); any other org identifier also gets `403`.
 - **PUT** `{u}/support-ticket-messages/{id}/` — replace a message's `message`. The
   `ticket` can't be changed after create: a `ticket` in the body is ignored.
 - **PATCH** `{u}/support-ticket-messages/{id}/` — edit a subset (e.g. `{ "message": "string" }`).
