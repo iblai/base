@@ -90,9 +90,11 @@ agent chats. The UI twin is
   }
   ```
   The server always saves the caller as `sender`; a `sender` in the body is ignored.
-  A `ticket` that doesn't exist or belongs to another org returns `400`
-  (`{"ticket": ["Invalid pk \"…\" - object does not exist."]}`); another user's
-  ticket in the org returns `403` unless the caller is an org admin.
+  A `ticket` the caller can't post on returns `400`
+  (`{"ticket": ["Invalid pk \"…\" - object does not exist."]}`), the same as an
+  id that doesn't exist. That covers another org's ticket and, unless the caller
+  is an org admin, another user's ticket. A caller who isn't an active member of
+  the org gets `403` on every route, whatever the body.
 - **PUT** `{u}/support-ticket-messages/{id}/` — replace a message's `message`. The
   `ticket` can't be changed after create: a `ticket` in the body is ignored.
 - **PATCH** `{u}/support-ticket-messages/{id}/` — edit a subset (e.g. `{ "message": "string" }`).
