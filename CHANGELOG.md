@@ -3,6 +3,13 @@
 All notable changes to the [vibe](https://github.com/iblai/base) toolkit.
 
 
+## [2.35.0] - 2026-12-18
+
+### Added
+
+- Embed tab's Website URL check; fix the Embed fence's preview and visibility values
+- LTI tool popup's website check (is the LMS approved?)
+
 ## [2.34.4] - 2026-12-17
 
 ### Documentation
