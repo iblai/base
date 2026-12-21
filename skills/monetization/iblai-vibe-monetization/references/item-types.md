@@ -65,8 +65,9 @@ on every `save()` of `ItemPaywallConfig`, `ItemSubscription`, and any
 other model carrying an `item_type` column. Built-in slugs pass through
 untouched; everything else returns `f"custom:{slug}"`.
 
-The Item Details wizard step in
-`packages/web-containers/src/components/profile/monetization/paywall-detail.tsx:130-170`
+The custom-item form (the "+" beside Account › Monetization's item search,
+`handleCreateCustomItem` in
+`packages/web-containers/src/components/profile/monetization/paywall-detail.tsx`)
 drives the create flow:
 
 1. Calls `slugify()` from `paywall-utils.ts` (lines 5-13) on both the user-typed
@@ -78,13 +79,13 @@ drives the create flow:
    - `is_enabled: false`
    - `allow_free_tier: false`
    - `trial_period_days: 0`
-   - `grandfathering_strategy: 'free_forever'`
-3. Sets `on_successful_payment` to the operator-supplied "Product URL"
+   - `grandfathering_strategy: 'require_subscription'`
+3. Sets `on_successful_payment` to the seller's "Product URL (optional)"
    via `buildOnSuccessfulPaymentUrl({ ..., isCustom: true,
    customProductUrl })`.
 
-The backend then prepends `custom:` on save and the wizard advances to
-the Pricing step against the now-existing config.
+The backend then prepends `custom:` on save, and the form shows the
+Pricing section and the Sell Access switch for the now-existing config.
 
 ## `item_id` constraints by type
 
@@ -94,7 +95,7 @@ the Pricing step against the now-existing config.
 | `course` | course key, e.g. `course-v1:Org+Course+Run` |
 | `program` | UUID (resolved via `pathway`-style key parsing in `ProgramCheckoutStrategy`) |
 | `pathway` | UUID (`Pathway.pathway_uuid`) |
-| `custom:*` | operator-defined; slugified from the wizard's "Item Name" field |
+| `custom:*` | operator-defined; slugified from the custom-item form's "Item Name" field |
 
 Hard cap: 255 chars (`billing/models.py:99-103`).
 
@@ -182,6 +183,6 @@ experience.
 ## Related skills
 
 - /iblai-vibe-monetization — overview and index
-- /iblai-vibe-monetization-configure — wizard, paywall, and pricing CRUD
+- /iblai-vibe-monetization-configure — selling an item: `ItemMonetization`, `MonetizationTab`, prices
 - /iblai-vibe-monetization-checkout — access-check and checkout flows
 - /iblai-vibe-monetization-subscription — subscription list and cancel

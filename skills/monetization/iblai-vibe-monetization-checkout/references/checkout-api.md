@@ -45,7 +45,7 @@ Shared by all three endpoints:
 | Field | Type | Notes |
 |---|---|---|
 | `price_id` | UUID | `ItemPrice.unique_id` to charge. Required unless the URL already pins the price (the by-price endpoint). |
-| `success_url` | URL (nullable) | Where Stripe sends the browser after successful payment. May be overridden server-side by `paywall_config.on_successful_payment` if set. |
+| `success_url` | URL (nullable) | Where Stripe sends the browser after successful payment. Used only when the item's `paywall_config.on_successful_payment` is empty; the SDK selling form sets that on every save for agents, courses and programs. |
 | `cancel_url` | URL (nullable) | Where Stripe sends the browser if the buyer cancels. Falls back to the request's absolute root if omitted. |
 | `email` | email (nullable) | Required for guest checkout only. Pre-fills Stripe Checkout's email field and is the dedup key for existing-subscription rejection. |
 

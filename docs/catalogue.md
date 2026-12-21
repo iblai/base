@@ -199,13 +199,13 @@ word ("memory", "settings", "metadata") exists at four scopes.
 
 | Skill | Kind | What it does |
 |---|---|---|
-| [`/iblai-vibe-monetization`](../skills/monetization/iblai-vibe-monetization/SKILL.md) | 📖 guide | Reference and family index for ibl.ai's item-level monetization system |
-| [`/iblai-vibe-monetization-analytics`](../skills/monetization/iblai-vibe-monetization-analytics/SKILL.md) | 🖥️ ui | Add revenue analytics for ibl.ai's item monetization |
+| [`/iblai-vibe-monetization`](../skills/monetization/iblai-vibe-monetization/SKILL.md) | 📖 guide | The family index for selling an agent, a course, a program or a custom item with ibl.ai's item monetization (Stripe Connect Express, a co… |
+| [`/iblai-vibe-monetization-analytics`](../skills/monetization/iblai-vibe-monetization-analytics/SKILL.md) | 🖥️ ui | Sales reporting for ibl.ai's item monetization (journey step 8 of /iblai-vibe-monetization) |
 | [`/iblai-vibe-monetization-app-paywall`](../skills/monetization/iblai-vibe-monetization-app-paywall/SKILL.md) | 🖥️ ui | Put a Stripe "pay to enter" gate on a whole app on the organization's OWN Stripe account |
-| [`/iblai-vibe-monetization-checkout`](../skills/monetization/iblai-vibe-monetization-checkout/SKILL.md) | 🖥️ ui | Build the buyer-facing PaywallModal, access-check gate, Stripe checkout flow, and public/guest buy surface for ibl.ai's item-level moneti… |
-| [`/iblai-vibe-monetization-configure`](../skills/monetization/iblai-vibe-monetization-configure/SKILL.md) | 🖥️ ui | Build the admin MonetizationTab inside the Account page |
-| [`/iblai-vibe-monetization-onboard`](../skills/monetization/iblai-vibe-monetization-onboard/SKILL.md) | 🖥️ ui | Build the Stripe Connect Express onboarding surface for Platform sellers |
-| [`/iblai-vibe-monetization-subscription`](../skills/monetization/iblai-vibe-monetization-subscription/SKILL.md) | 🖥️ ui | Build the user-facing PurchasesTab inside the Profile page |
+| [`/iblai-vibe-monetization-checkout`](../skills/monetization/iblai-vibe-monetization-checkout/SKILL.md) | 🖥️ ui | The buyer's side of item monetization |
+| [`/iblai-vibe-monetization-configure`](../skills/monetization/iblai-vibe-monetization-configure/SKILL.md) | 🖥️ ui | Let sellers put an item on sale |
+| [`/iblai-vibe-monetization-onboard`](../skills/monetization/iblai-vibe-monetization-onboard/SKILL.md) | 🖥️ ui | Connect the organization's Stripe account so its items can be sold (Stripe Connect Express) |
+| [`/iblai-vibe-monetization-subscription`](../skills/monetization/iblai-vibe-monetization-subscription/SKILL.md) | 🖥️ ui | The buyer's Purchases tab in Profile (journey step 7 of /iblai-vibe-monetization) |
 
 ## Analytics
 

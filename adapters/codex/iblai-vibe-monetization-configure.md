@@ -1,445 +1,332 @@
 # iblai-vibe-monetization-configure
 
-> Build the admin MonetizationTab inside the Account page — the Platform seller wizard that turns an agent/course/program/pathway/custom item into a paid product, with paywall settings (grandfathering, free tier, trial days) and per-item pricing tiers. Use when the user mentions monetization tab, paywall configuration, item pricing, pricing tiers, wizard, custom items, grandfathering, item search, or "configure a paywall". See /iblai-vibe-monetization for the family index, /iblai-vibe-monetization-onboard for the Stripe Connect prerequisite, /iblai-vibe-monetization-checkout for what buyers see, /iblai-vibe-monetization-subscription for the user purchases pane, /iblai-vibe-monetization-analytics for revenue, /iblai-vibe-account for the host page, /iblai-vibe-rbac for the can_sell_items gate, /iblai-vibe-auth for token wiring.
+> Let sellers put an item on sale. ItemMonetization puts the selling form on an agent's, course's or program's own page; MonetizationTab is Account › Monetization, with the Sales Overview, an item search and custom items. The form sets prices (the first price turns Sell Access on, deleting the last turns it off), shows the Checkout Link, and holds Advanced Settings (Allow Free Tier, Trial Period, Existing Users). Use when the user mentions selling an item, monetization tab, Sell Access, item pricing, a checkout link, custom items, grandfathering / Existing Users, the Sales Overview, or where buyers land after paying. Journey steps 2, 3 and 8 of /iblai-vibe-monetization. See /iblai-vibe-monetization-onboard for the Stripe prerequisite, /iblai-vibe-monetization-checkout for what buyers see, /iblai-vibe-account for the host page, /iblai-vibe-rbac for can_sell_items.
 
 # /iblai-vibe-monetization-configure
 
-Build the admin **MonetizationTab** — the Platform seller surface that
-lives inside the **Account** page. A Platform admin uses it to pick an
-existing item (an agent, a course, a program, a pathway) or create a
-custom item, then walks a wizard that enables the paywall and adds
-pricing tiers. The actual UI ships as a default-exported SDK component;
-your job is to host it correctly and pass the right props.
+Let the people who sell put an item on sale. The SDK ships the whole
+selling form. Your app decides where it appears:
+
+- **On the item's own page** with `ItemMonetization`. This is how the OS
+  sells an agent (Edit Agent › Policies › Billing › Monetization) and the
+  LMS sells a course or a program. Until Stripe is connected, the same
+  component gives the owner the Stripe setup in place.
+- **In Account › Monetization** with `MonetizationTab`, rendered by the
+  SDK's `Account`. It has the Stripe card, the Sales Overview for admins,
+  an item search that opens the same form for anything in the
+  organization, the "+" for a custom item, and the list of configured
+  items.
+
+Steps 2, 3 and 8 of the journey in `/iblai-vibe-monetization`.
 
 > **Common setup (brand, conventions, env files, verification):** see [docs/skill-setup.md](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/docs/skill-setup.md).
 
 > **Verify the API before you call it.** Fetch the live OpenAPI schema at `{dm_url}/api/docs/schema/` (browsable at `{dm_url}/api/docs/`; `{dm_url}` = `https://api.$DOMAIN/dm`, `DOMAIN` from `iblai.env`, default `iblai.app`) and confirm the URL path, method, request body, and response shape for every endpoint you reach for. The schema is the source of truth; the URLs in this skill exist for orientation and may drift between releases. See [/iblai-vibe-monetization → references/schema-validation.md](../../monetization/iblai-vibe-monetization/references/schema-validation.md) for the exact fetch routine.
 
-![Admin Monetization tab inside the Account page](./admin-monetization-tab.png)
+![The price form on a course's Monetization view: Price (USD) 49.99, Billing One-time, Name One-time purchase, More Options, "Adding this price turns Sell Access on.", Add Price](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/skills/monetization/iblai-vibe-monetization-configure/iblai-vibe-monetization-configure-1-price-form.png)
 
 ## Prerequisites
 
-- Auth must be set up first (`/iblai-vibe-auth`) — reuse the same token wiring.
-- `.mcp.json` configured with `@iblai/mcp` (and skills installed via
-  `npx skills add iblai/vibe --all`).
-- `iblai.env` populated with `PLATFORM`, `DOMAIN`, `TOKEN`. If missing:
-  `curl -o iblai.env https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/iblai.env`
-- The **Account** page is already wired up (`/iblai-vibe-account`). The
-  `MonetizationTab` is mounted by the SDK's `Account` component once the
-  flag below is on — do NOT build a parallel host.
-- The caller's Platform record has `enable_monetization === true`. This
-  is set by an ibl.ai operator on the `tenants` array surfaced via
-  `localStorage`; there is no in-app toggle. Without it, the
-  `Monetization` tab is hidden in the Account sidebar.
-- The caller has the `can_sell_items` RBAC permission on the Platform
-  (`/platforms/{platformKey}/#can_sell_items`). The Account component
-  resolves this via `checkRbacPermission` — see `/iblai-vibe-rbac`.
-- **Stripe Connect Express onboarding is complete** for the Platform.
-  The Connect status response must report `is_ready_for_payments: true`.
-  If it is not, the paywall pane shows a dashed "Connect Stripe first"
-  card and every price-create call returns 400. Do
-  `/iblai-vibe-monetization-onboard` first and come back.
+- Auth is wired (`/iblai-vibe-auth`), and the Account surface exists
+  (`/iblai-vibe-account`; vibe-starter's `components/admin/account-panel.tsx`).
+- **iblai-js 4.7.0 or later** (`pnpm up @iblai/iblai-js`; vibe-starter pins
+  `^4.3.0`). Older releases have no Sales Overview, no Stripe setup in
+  place and no `isStripeConnectReturn`.
+- The organization has `enable_monetization`. An ibl.ai operator sets it;
+  there is no switch in the app.
+- The seller is an admin of the organization or holds
+  `/platforms/<org>/#can_sell_items` (`/iblai-vibe-rbac`). vibe-starter is
+  single-organization with RBAC off, so there it means admins.
+- Stripe is connected (`is_ready_for_payments`). If not, `ItemMonetization`
+  shows the owner the Stripe card, and `MonetizationTab` shows "Connect
+  Stripe first to configure paywalls." See `/iblai-vibe-monetization-onboard`.
 
-![Monetization pane before Stripe Connect onboarding — dashed "Connect Stripe first" card](./admin-monetization-sample-no-onboarding.png)
+## What you get
 
-## What you'll build
+| Section | What the seller sees |
+|---|---|
+| Heading | "Sell Access to this {Type}" and one sentence: set a price, then send customers the checkout link |
+| Pricing | The prices, each with edit and delete. **Add Price** opens Price (USD), Billing (One-time, Monthly, Yearly), Name, and under More Options a description and features. The first price's form says "Adding this price turns Sell Access on." |
+| Sell Access | The switch. Locked, with a lock icon and "Add a price to start selling.", while there is no price |
+| Checkout Link | `<auth>/buy/<paywall id>` and **Copy Checkout Link**. "Send this link to your customers…" while selling, "Turn Sell Access on before sharing it." while not |
+| Advanced Settings | Closed unless changed: Allow Free Tier, Trial Period (Days), Existing Users (Require Subscription or Free Forever), Save |
+| Account › Monetization only | The Stripe card (owner), the Sales Overview (admins), **Configure item for sale** (search agents, courses and programs; "+" for a custom item), Configured Items (All / Active / Disabled) |
 
-You are not building a UI from scratch — the SDK's `MonetizationTab`
-already renders everything below. You are wiring it into the Account
-page and exposing a URL the Connect onboard return can land on.
-
-| Section | What renders | Screenshot |
-|---|---|---|
-| Stripe Connect status card | Status badge, business info, connect / dashboard button | (covered by `/iblai-vibe-monetization-onboard`) |
-| Paywall config (disabled state) | Dashed-border card: "Connect Stripe first to configure paywalls" | [admin-monetization-sample-no-onboarding.png](./admin-monetization-sample-no-onboarding.png) |
-| Item search dropdown | Debounced 300 ms search across agents, courses, programs + a `+` button for custom items | [admin-monetization-sample-pricing-list.png](./admin-monetization-sample-pricing-list.png) |
-| Configured-items list | Paginated cards (8 per page), filter `All / Active / Disabled`, badge per item type | [admin-monetization-sample-pricing-list.png](./admin-monetization-sample-pricing-list.png) |
-| Item detail wizard | 2-step (existing) or 3-step (custom: Item Details → Paywall → Pricing) step indicator | [admin-monetization-sample-paywall-config.png](./admin-monetization-sample-paywall-config.png) |
-| Paywall settings | `is_enabled`, `allow_free_tier`, `trial_period_days`, `grandfathering_strategy`, `on_successful_payment` | [admin-monetization-sample-paywall-config.png](./admin-monetization-sample-paywall-config.png) |
-| Pricing tiers | CRUD list with create-form, edit-in-place, delete | [admin-monetization-sample-pricing-config.png](./admin-monetization-sample-pricing-config.png) |
+![Advanced Settings open on a course on sale: Allow Free Tier off, Trial Period 0, Existing Users Free Forever, Save](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/skills/monetization/iblai-vibe-monetization-configure/iblai-vibe-monetization-configure-2-advanced.png)
 
 ## Step 1: Validate the API schema
 
-Before writing a single fetcher, run the schema-fetch routine from the
-overview skill and confirm the three endpoints this skill exercises.
-The SDK's mutations wrap them, but you should know the shape:
-
-All endpoints below live under the **DM base** (`{dm_url}`, e.g.
-`https://api.iblai.app/dm`) and require `Authorization: Token <DM token>`
-— the **DM token**, not the AXD token (the AXD token returns `401`).
+Every endpoint lives under `{dm_url}` and takes `Authorization: Token <DM
+token>` (the DM token, not the AXD token, which gets `401`). The SDK's
+hooks wrap them; know the shapes:
 
 | Capability | Canonical (recommended) | Composite (legacy) |
 |---|---|---|
-| Paywall config CRUD | `GET / PUT / DELETE {dm_url}/api/billing/items/{item_unique_id}/paywall/` | `GET / POST / PUT / DELETE {dm_url}/api/billing/platforms/{platform_key}/items/{item_type}/{item_id}/paywall/` |
+| Paywall config | `GET / PUT / DELETE {dm_url}/api/billing/items/{item_unique_id}/paywall/` | `GET / POST / PUT / DELETE {dm_url}/api/billing/platforms/{platform_key}/items/{item_type}/{item_id}/paywall/` |
 | Prices list / create | `GET / POST {dm_url}/api/billing/items/{item_unique_id}/paywall/prices/` | `GET / POST {dm_url}/api/billing/platforms/{platform_key}/items/{item_type}/{item_id}/paywall/prices/` |
 | Price detail | `GET / PUT / DELETE {dm_url}/api/billing/items/prices/{price_unique_id}/` | `GET / PUT / DELETE {dm_url}/api/billing/platforms/{platform_key}/items/{item_type}/{item_id}/paywall/prices/{price_id}/` |
 
-**Create-first lifecycle.** The canonical URL needs `item_unique_id`,
-which only exists *after* the paywall config has been created. For the
-**initial `POST` / `PUT`** that creates the paywall, use the composite
-URL — once the response comes back with `unique_id`, switch to canonical
-for all subsequent reads / updates / deletes. New price rows have the
-same lifecycle: create via composite or canonical list endpoint, then
-operate on the returned `unique_id` via `items/prices/{price_unique_id}/`.
+- **Create first with the composite URL.** `item_unique_id` exists only
+  after the config does. `PUT` on a never-configured item creates it.
+- **An unconfigured item still answers `200`,** with empty fields and no
+  `unique_id`. Keep the form's defaults.
+- **Prices need an enabled paywall.** `POST …/prices/` answers `400`
+  "Paywall must be enabled before creating prices" while `is_enabled` is
+  false, which is why the first price turns selling on.
+- **The canonical price route finds only active prices on enabled
+  paywalls.** Use the composite form to read an inactive one.
 
-**Canonical price-detail 404 conditions.** The canonical price-detail
-route resolves only **active, non-deleted prices on enabled paywalls** —
-inactive (`is_active=false`), soft-deleted (`is_deleted=true`), or
-disabled-paywall prices return `404 NotFound`. The composite form has
-no such gate and reaches the parent view. Use canonical for buyer
-flows; use composite when you need to read or update a row that is
-intentionally inactive.
+All of them require `IsPlatformAdmin` (or `#can_sell_items`). Bodies and
+enums: [`references/paywall-config-api.md`](./references/paywall-config-api.md),
+[`references/prices-api.md`](./references/prices-api.md); the form's
+behaviour: [`references/selling-form.md`](./references/selling-form.md).
 
-All endpoints require `IsPlatformAdmin`. The schemas for the request body,
-response, and the enum values for `grandfathering_strategy` and
-`interval` are pinned in:
+## Step 2: Add Account › Monetization
 
-- [`references/paywall-config-api.md`](./references/paywall-config-api.md)
-- [`references/prices-api.md`](./references/prices-api.md)
-- [`references/wizard-state-machine.md`](./references/wizard-state-machine.md)
-
-If those files are not present in this directory, the canonical schema
-is the single source of truth — `grep "/paywall/" /tmp/iblai_schema.yaml`
-will surface every path, method, and `$ref` body shape.
-
-## Step 2: Confirm Account page integration
-
-The Account page (`/iblai-vibe-account`) is the host. It owns the sidebar
-that gates the `Monetization` tab on `currentTenant?.enable_monetization
-&& checkRbacPermission(rbacPermissions, '/platforms/{platformKey}/#can_sell_items')`,
-and it mounts `MonetizationTab` directly — passing `platformKey` and
-`authURL`. `authURL` is load-bearing: the SDK uses it to build the
-Stripe Connect onboarding return URL **and** to derive the domain
-extension when generating the default `on_successful_payment` redirect
-for an item. Do not pass an empty string and do not strip the trailing
-domain.
-
-A typical Next.js host that supplies all the required props:
+In vibe-starter, the admin pages are thin wrappers over `AccountPanel`. Add
+one for Monetization:
 
 ```tsx
-// app/account/page.tsx
-'use client';
+// app/(app)/admin/monetization/page.tsx
+"use client";
 
-import { Account } from '@iblai/iblai-js/web-containers/next';
-import { useSubscriptionConfig } from '@iblai/iblai-js/web-utils';
-import { useAuth } from '@/lib/iblai/auth';
-import config from '@/lib/iblai/config';
+import { AccountPanel } from "@/components/admin/account-panel";
 
-export default function AccountPage() {
-  const { user, tenants, rbacPermissions } = useAuth();
-  // The platform's main organization (`main`), which the Billing tab keys
-  // the free trial and plans on — never this app's organization.
-  const { mainTenantKey: platformMainOrg } = useSubscriptionConfig();
-  if (!user) return null;
+/** Stripe, the Sales Overview, and every item for sale (see /iblai-vibe-monetization-configure). */
+export default function AdminMonetizationPage() {
+  return <AccountPanel tab="monetization" />;
+}
+```
+
+Then link it from Admin mode, only while the organization can sell. In
+`app/(app)/layout.tsx`, add `{ key: 'monetization', href:
+'/admin/monetization', segment: 'admin' }` to `ADMIN_LINKS` and drop it
+when the flag is off:
+
+```text
+const adminLinks = ADMIN_LINKS.filter(
+  (l) => l.key !== 'monetization' || currentTenant?.enable_monetization,
+);
+const source = liveAdmin ? [...MEMBER_LINKS, ...adminLinks] : MEMBER_LINKS;
+```
+
+Add `"monetization"` to the `Nav` messages: "Monetization", "Monetización",
+"Monétisation", "变现" (the SDK's own words for the tab).
+
+`Account` passes `isAdmin` to `MonetizationTab`, which shows admins the
+**Sales Overview**: Total Revenue, Total Sales, Active Paywalls and Total
+Subscribers, all time, from the same queries Analytics › Monetization
+makes. A figure that can't load shows "—", never a made-up zero. A host
+that renders `MonetizationTab` on its own passes `platformKey`, `authURL`
+and `isAdmin` itself.
+
+`authURL` must be the real auth host (`config.authUrl()`). The form builds
+the Checkout Link from it and derives the default post-payment page from
+its domain (Step 6).
+
+## Step 3: Sell from the item's own page
+
+Put `ItemMonetization` where the item is edited. It needs no wrapper:
+loading, the Stripe card for the owner, "ask the owner" for others, and
+the selling form are all inside.
+
+```tsx
+// components/item-monetization-section.tsx
+"use client";
+
+import { ItemMonetization } from "@iblai/iblai-js/web-containers";
+import config from "@/lib/iblai/config";
+import { readTenants, resolveAppTenant } from "@/lib/iblai/tenant";
+
+/** The selling form for one item. Render it only for people who may sell. */
+export function ItemMonetizationSection({
+  itemType,
+  itemId,
+  itemName,
+}: {
+  itemType: "agent" | "course" | "program";
+  itemId: string;
+  itemName?: string;
+}) {
+  const tenantKey = resolveAppTenant();
+  const org = readTenants().find((t) => t.key === tenantKey);
+  if (!org?.enable_monetization || !org.is_admin) return null;
 
   return (
-    <Account
-      tenant={tenantKey}
-      tenants={tenants}
-      username={user.username}
-      email={user.email}
-      mainPlatformKey={platformMainOrg}
+    <ItemMonetization
+      platformKey={tenantKey}
       authURL={config.authUrl()}
-      enableRbac={true}
-      rbacPermissions={rbacPermissions}
-      isAdmin={user.is_admin}
-      onInviteClick={() => {}}
-      onClose={() => {}}
+      itemType={itemType}
+      itemId={itemId}
+      itemName={itemName}
     />
   );
 }
 ```
 
-`config.authUrl()` resolves to the same auth host (e.g.
-`https://auth.{ext}`) that `/iblai-vibe-auth` already configured. Do not
-introduce a parallel value. If your Platform's `authURL` is
-`https://auth.example.com`, the SDK's `getAuthURLExtension` strips
-`auth` and yields `example.com`, which is then used to build defaults
-like `https://mentorai.example.com/platform/{platformKey}/{itemId}` for the
-post-payment redirect.
+`itemType` takes `agent` (sent to the API as `mentor`), `course`,
+`program`, or any other string as a custom type. The component remounts
+per item, so switching items never carries one item's form into the next.
 
-## Step 3: Reach the Monetization pane from a URL
+**For an agent,** don't render it yourself: pass `monetization` to the
+agent settings and the SDK adds the section.
 
-The Account component reads a query-string hint to pre-select a tab.
-The convention is `?profileTab=monetization` — the same query param
-that the Stripe Connect onboarding flow uses as its **return URL** so
-that after a Connect redirect the user lands back on this exact pane.
+| Component | Prop | Where it shows |
+|---|---|---|
+| `AgentSpendCapsTab` | `monetization={{ authURL, itemName }}` | Billing › Monetization, after Costs and Limits (the OS) |
+| `AgentSettingsTab` | `monetization={{ authURL }}` | Settings › Monetization |
 
-Two things follow from this:
+Pass the prop only to people who may sell. Both tabs open on Monetization
+by themselves when the seller comes back from Stripe.
 
-1. **Your router must preserve the query string.** A blanket
-   `router.replace(pathname)` in a layout or middleware will strip
-   `profileTab` and the user will land on the default `organization`
-   tab after Connect onboarding completes.
-2. **You should plumb the hint into `targetTab`** so direct loads of
-   `/account?profileTab=monetization` open the pane immediately:
+**If your page keeps the form behind its own tab,** open that tab on the
+way back from Stripe (`/iblai-vibe-monetization-onboard` Step 4):
 
 ```tsx
-import { useSearchParams } from 'next/navigation';
+// in the page that owns the tabs
+import { useEffect } from "react";
+import { isStripeConnectReturn } from "@iblai/iblai-js/web-containers";
 
-const params = useSearchParams();
-const targetTab = params.get('profileTab') ?? 'basic';
-
-return <Account targetTab={targetTab} /* ...other props */ />;
+useEffect(() => {
+  if (canSell && isStripeConnectReturn()) setActiveTab("monetization");
+}, [canSell]);
 ```
 
-The Account component also fires `onTabChange('monetization')` when the
-user clicks the tab — you can mirror that to the URL with
-`router.replace` so refreshes stay sticky.
+`ItemMonetization` removes the `stripe_return` marker once it has shown
+the result, so a reload neither repeats the toast nor reopens the tab.
 
-## Step 4: Configure a paywall for an existing item
+## Step 4: How the form behaves
 
-![Configured-items list with the item search dropdown and filter tabs](./admin-monetization-sample-pricing-list.png)
+You build none of this, but tell sellers what to expect, and don't fight
+it in custom code:
 
-For an agent, course, or program that already exists in the catalog,
-the wizard has **two steps**: `Paywall → Pricing`. The flow is:
+1. **The first price starts selling.** The billing API accepts prices
+   only on an enabled paywall, so adding a price while Sell Access is off
+   turns it on first ("Selling is on").
+2. **The switch saves itself.** No Save button for Sell Access.
+3. **Deleting the last price stops selling**, in the same step, with
+   "Sell Access was turned off because there's no price left. Add a price
+   to sell again." Buyers never meet an empty plans window.
+4. **Editing a price's amount or interval makes a new Stripe price.**
+   Existing subscriptions keep the old one.
+5. **Delete is soft.** The price stays in analytics and is deactivated in
+   Stripe.
+6. **Currency is US dollars** in the form. Prices made over the API in
+   another currency show in their own currency everywhere ("€1,200.00/mes").
 
-1. The admin types into the **item search dropdown**. The SDK debounces
-   for 300 ms, then fans out to two queries in parallel:
-   - `useGetAiSearchMentorsQuery` — agents.
-   - `useGetPersonnalizedSearchQuery` — courses and programs.
-2. The admin picks a result. The SDK resolves it to
-   `{ item_type, item_id, item_name }` (e.g. `mentor` + the agent's
-   `unique_id`).
-3. The wizard calls `useGetPaywallConfigQuery` — if no row exists, the
-   backend returns the default `is_enabled: false` skeleton.
-4. The admin sets `is_enabled`, `allow_free_tier`, `trial_period_days`,
-   `grandfathering_strategy`, and `on_successful_payment`, then submits.
-5. The SDK calls `useEnablePaywallMutation` on first save (creates the
-   `ItemPaywallConfig`, provisions a Stripe product on the connected
-   account, stamps `paywall_enabled_at`), or
-   `useUpdatePaywallMutation` on every subsequent save.
+## Step 5: Existing Users and the other Advanced Settings
 
-![Paywall configuration step](./admin-monetization-sample-paywall-config.png)
-
-### Grandfathering — pick the right strategy
-
-`grandfathering_strategy` decides what happens to users who already
-have access to the item the moment the paywall flips on:
-
-| Value | Effect on existing users |
+| Setting | What it does |
 |---|---|
-| `free_forever` | Existing users keep unlimited free access. Only new users hit the paywall. |
-| `require_subscription` | Everyone must subscribe (no grandfathering). |
+| Existing Users: **Require Subscription** (default) | Everyone, including people who already had access, must buy |
+| Existing Users: **Free Forever** | People who had access when selling first turned on keep it free. They show as Legacy in Purchases and analytics |
+| Allow Free Tier | Lets users in without paying, to the item's basic features |
+| Trial Period (Days) | Days free before the first charge. Applies only with Allow Free Tier on, and only to monthly and yearly prices |
 
-The backend stamps `paywall_enabled_at` on the first enable — that is
-the cutoff used to decide who counts as "existing." Switching strategies
-later does NOT re-stamp the cutoff. Surface this to the admin: once you
-ship a paywall as `free_forever`, the population of grandfathered users
-is frozen at that instant.
+Existing Users takes effect once, when selling first turns on
+(`paywall_enabled_at`). Changing it later moves nobody. That is why
+Advanced Settings stay open while selling is off: save Free Forever
+before adding the first price. Turning Sell Access off later cancels no
+existing subscription.
 
-## Step 5: Configure a paywall for a custom item
+## Step 6: Where buyers land after paying
 
-A custom item is anything that is not a managed agent / course /
-program / pathway — for example, an external SaaS subscription you
-want to sell through Stripe. The wizard has **three steps**:
-`Item Details → Paywall → Pricing`.
+The billing API sends a paying buyer to the item's
+`on_successful_payment`, and to the checkout's `success_url` only when
+that is empty. The form sets `on_successful_payment` on every save,
+from `authURL`'s domain (`https://auth.iblai.app` → `iblai.app`):
 
-The admin clicks the `+` button next to the search dropdown to enter
-custom mode. They fill:
+| Item type | `on_successful_payment` |
+|---|---|
+| agent (`mentor`) | `https://mentorai.{ext}/platform/{org}/{agentId}` |
+| `course` | `https://skillsai.{ext}/courses/{courseId}` |
+| `program` | `https://skillsai.{ext}/programs/{programId}` |
+| `pathway` | none |
+| custom | the "Product URL (optional)" the seller typed |
 
-- **Item type** (free text, e.g. "Workshop", "API key")
-- **Item name** (e.g. "Advanced Prompt Engineering 2026")
-- **Description** (optional, becomes the Stripe checkout description)
-- **Product URL** (optional, used to build `on_successful_payment`)
+So a buyer of an agent sold from your app lands in the hosted OS. To land
+them in your app, sell a custom item with your page as its Product URL,
+or set the URL over REST after the seller's last save (the form writes the
+default back on its next save). Send the stored settings back with it:
 
-On `Create`, the SDK slugifies both fields with `slugify()` from
-`paywall-utils.ts` (lowercased, alphanumerics + `-`, no leading or
-trailing dashes) and posts to the paywall create endpoint with:
-
-```ts
-{
-  item_type: slugify(customItemType),  // e.g. "workshop"
-  item_id:   slugify(customItemName),  // e.g. "advanced-prompt-engineering-2026"
-  is_enabled: false,
-  allow_free_tier: false,
-  trial_period_days: 0,
-  grandfathering_strategy: 'free_forever',
-  item_name: customItemName,
-  description: customDescription,
-  on_successful_payment: buildOnSuccessfulPaymentUrl({ /* ... */ }),
-}
+```bash
+PAYWALL="$DM/api/billing/platforms/$PLATFORM/items/mentor/$AGENT_ID/paywall/"
+curl -s -H "Authorization: Token $DM_TOKEN" "$PAYWALL" \
+  | jq '{is_enabled, allow_free_tier, trial_period_days, grandfathering_strategy, item_name,
+         on_successful_payment: "https://app.example.com/agents/'"$AGENT_ID"'"}' \
+  | curl -s -X PUT -H "Authorization: Token $DM_TOKEN" -H "Content-Type: application/json" \
+      --data @- "$PAYWALL"
 ```
 
-The deliberate `is_enabled: false` is so the item exists but stays
-dormant until the admin completes the Paywall step. After the create
-returns, the wizard advances to `paywall`, then `pricing`. The same
-`useEnablePaywallMutation` is reused for the dormant create and the
-final enable — the backend uses `is_enabled` change tracking to decide
-whether to provision the Stripe product.
-
-`buildOnSuccessfulPaymentUrl` from `paywall-utils.ts` defaults the
-post-payment redirect by extracting the domain extension from `authURL`
-(e.g. `https://auth.iblai.app` → `iblai.app`) and building a per-type
-URL:
-
-| `item_type` | Default `on_successful_payment` |
-|---|---|
-| `mentor` / `agent` | `https://mentorai.{ext}/platform/{platformKey}/{itemId}` |
-| `course` | `https://skillsai.{ext}/courses/{itemId}` |
-| `program` | `https://skillsai.{ext}/programs/{itemId}` |
-| `pathway` | `undefined` — no default branch in `buildOnSuccessfulPaymentUrl`. Admins must set `on_successful_payment` manually on the paywall config or new pathway purchases will land with no redirect. |
-| custom (anything else) | The admin-supplied `customProductUrl`, or `undefined` |
-
-This is why passing the correct `authURL` to `Account` matters — pass a
-bogus value and every default redirect ends up on the wrong subdomain.
-
-## Step 6: Manage pricing tiers
-
-Once the paywall is enabled, the wizard advances to the **Pricing** step.
-The SDK's `PriceManagement` component owns the tier list and form.
-
-![Pricing configuration step](./admin-monetization-sample-pricing-config.png)
-
-Hooks the SDK uses (all under `IsPlatformAdmin`):
-
-- `useListPricesQuery` → `GET /paywall/prices/`
-- `useCreatePriceMutation` → `POST /paywall/prices/`
-- `useUpdatePriceMutation` → `PUT /paywall/prices/{price_id}/`
-- `useDeletePriceMutation` → `DELETE /paywall/prices/{price_id}/` (soft delete)
-
-The price form collects:
-
-| Field | Type | Notes |
-|---|---|---|
-| `name` | string (max 255) | Display label — e.g. "Basic", "Premium". |
-| `amount` | decimal string | USD, pattern `^-?\d{0,8}(?:\.\d{0,2})?$`. `0` means free. |
-| `currency` | enum | Locked to `usd` in the SDK's `EMPTY_FORM`. Do NOT change this. |
-| `interval` | enum | `month` / `year` / `one_time`. |
-| `description` | nullable string | Tier description. |
-| `features` | array of strings | Chip input — `Enter` adds, `X` removes. JSON-serialized in storage. |
-| `remark` | string (max 100) | Optional badge like "Most Popular". |
-| `is_active` | bool | Inactive prices stay listed but cannot be purchased. |
-| `sort_order` | int | Display order; defaults to `0`. |
-
-Two behaviors worth surfacing:
-
-1. **Pricing-field edits create a new Stripe price.** The backend's
-   `PUT /paywall/prices/{price_id}/` description states: "If pricing
-   fields change and a Stripe price exists, a new Stripe price is
-   created and the old one deactivated." Existing subscriptions keep
-   their original Stripe price — only new checkouts hit the new one.
-2. **Delete is a soft delete.** The DELETE handler sets `is_deleted=true`
-   and deactivates the matching Stripe price; historical analytics
-   keep the row. Do not show the price as "gone" — show it as "archived".
-
-A `POST /paywall/prices/` is rejected (400) if the parent paywall is
-disabled or the Connect account is not ready. Surface that as a toast
-that says "Enable the paywall first" rather than a raw error.
-
-## Step 7: Copy the public buy URL
-
-Click the copy icon next to the item title to copy
-`${authURL}/buy/{paywallUniqueId}` to the clipboard — the SDK toasts
-"URL copied to clipboard" after writing it. This URL resolves
-**out-of-the-box** because the auth app ships a `/buy/[id]` route at
-`apps/auth/app/(auth)/buy/[id]/page.tsx` in the `iblai/ibl-web-frontend`
-monorepo. Since `authURL` already points at the auth app, the URL
-renders the public buy page with zero additional wiring on your end.
-
-If you are NOT deploying the auth app (e.g. you're hosting only the
-admin shell on a standalone domain), you'll need to build your own buy
-page using `useGetPublicPricingQuery({ config_unique_id })` and
-`useCreateGuestCheckoutMutation` — see the public/guest buy section in
-`/iblai-vibe-monetization-checkout` for the complete recipe.
+The buyer arrives with `email`, `platform_key` and `subscription_id` on
+the URL; `/iblai-vibe-monetization-checkout` Step 5 handles them.
 
 ## Verify
 
 Run `/iblai-vibe-ops-test` before telling the user the work is ready, and give
 every page, control and state this skill added its own checkpoint — one Playwright
 test titled `<ID> · …` in `e2e/journeys/`, listed in `e2e/coverage.json`;
-`pnpm e2e:coverage` must pass:
+`pnpm e2e:coverage` must pass. Mock `GET …/stripe/connect/status/` and the
+paywall routes; never create a real Stripe account or price from a test.
 
-1. `pnpm build` — must pass with zero errors.
-2. Touch test `/account?profileTab=monetization` in the browser as
-   `/iblai-vibe-ops-test` says.
-3. Confirm in the browser:
-   - The `Monetization` tab is present in the sidebar (gating works).
-   - Without Connect onboarding, the paywall pane shows the dashed
-     "Connect Stripe first" card (Stripe Connect status guards correctly).
-   - With Connect onboarding done, the item search dropdown is enabled
-     and typing fires the debounced 300 ms search.
-4. Configure a real item end-to-end: enable paywall, save, add a `$9.99`
-   monthly tier, click `Save`. Then refresh the page and confirm the
-   tier persists.
-5. Click the `+` button, fill `customItemType="workshop"`,
-   `customItemName="Test Workshop"`, click `Create` — the wizard should
-   advance to step 2 with the slugified id `test-workshop`.
+1. `pnpm build` passes.
+2. With `enable_monetization` off, Admin mode has no Monetization link and
+   the item page shows no selling form.
+3. On an item page, with Stripe ready: the heading, Pricing and a locked
+   Sell Access switch. Adding a price turns Sell Access on and shows the
+   Checkout Link; deleting it turns Sell Access off with the toast.
+4. `/admin/monetization` as an admin: the Sales Overview's four figures (or
+   "—"), Configure item for sale, Configured Items.
+5. "+" → Item Type "workshop", Item Name "Test Workshop" → Create Item: the
+   form opens with the slug previews `workshop` / `test-workshop`.
 
 ## Common mistakes
 
-- **Not passing `authURL`.** The SDK uses it to derive the post-payment
-  redirect default; passing `""` or a non-domain string produces broken
-  defaults like `https://mentorai./platform/{platformKey}/{itemId}` and the
-  copy-URL feature silently breaks.
-- **Hand-rolling a custom `MonetizationTab`.** It is now a top-level
-  named export from `@iblai/iblai-js` (`packages/web-containers` ships
-  `MonetizationTab`), but you should still NOT mount it standalone —
-  the Account page owns the sidebar, the tab gating, and the
-  `onTabChange` plumbing.
-- **Trusting older docs that said "MonetizationTab is not exported".**
-  It is exported. Use the version surfaced via `Account`.
-- **Confusing `enable_monetization` with `show_paywall`.**
-  `enable_monetization` is the Account/Monetization-pane gate.
-  `show_paywall` is the credit-system gate covered by `/iblai-vibe-credit`.
-  They are not synonyms — see `/iblai-vibe-monetization` for the matrix.
-- **Locking currency to anything other than `usd`.** The SDK's
-  `EMPTY_FORM` hard-codes `currency: 'usd'`, and the connected Stripe
-  account is provisioned for USD. Editing the form to pass `eur` will
-  be accepted by the schema but rejected at checkout.
-- **Skipping the `is_ready_for_payments` gate.** Calling
-  `useCreatePriceMutation` before Connect onboarding completes returns
-  400 with "Stripe Connect account not ready" — surface that as a
-  blocking toast, do not retry.
-- **Stripping `?profileTab=monetization` in a middleware/layout.** The
-  Stripe Connect onboard return URL relies on this param to land the
-  admin back on the Monetization pane.
+- **Rebuilding the form.** `ItemMonetization` and `MonetizationTab` are the
+  whole surface; a hand-made version misses the price-first rule, the
+  last-price rule and the Stripe return.
+- **Rendering `ItemMonetization` for everyone.** Gate it on
+  `enable_monetization` and the seller's rights, as the OS and LMS do;
+  members would see "ask the owner".
+- **An empty or wrong `authURL`.** The Checkout Link and the post-payment
+  page are built from it.
+- **Expecting buyers back in your app.** They go to `on_successful_payment`
+  (Step 6).
+- **Saving Free Forever after the first price.** It no longer applies.
+- **Confusing `enable_monetization` with `show_paywall`.** The second is
+  credits (`/iblai-vibe-credit`).
+- **Stripping `stripe_return` or `?profileTab=monetization` in a layout.**
+  The way back from Stripe relies on them.
 
 ## MCP tools for further detail
 
-When you need exact prop signatures or hook shapes, query the MCP
-instead of guessing:
-
-- `get_component_info("Account")` — host props, sidebar gating logic.
-- `get_component_info("MonetizationTab")` — `platformKey`, `authURL`.
-- `get_hook_info("useGetPaywallConfigQuery")` — request/response shape.
-- `get_hook_info("useEnablePaywallMutation")` — body shape, error model.
-- `get_hook_info("useUpdatePaywallMutation")` — body shape, idempotency.
-- `get_hook_info("useListPricesQuery")` — response array shape.
-- `get_hook_info("useCreatePriceMutation")` — `ItemPriceCreate` body.
-- `get_hook_info("useUpdatePriceMutation")` — Stripe re-issue behavior.
-- `get_hook_info("useDeletePriceMutation")` — soft-delete semantics.
-- `get_hook_info("useListPaywallsQuery")` — pagination envelope.
-- `get_hook_info("useGetAiSearchMentorsQuery")` — agent search shape.
-- `get_hook_info("useGetPersonnalizedSearchQuery")` — course/program shape.
+- `get_component_info("ItemMonetization")`, `get_component_info("MonetizationTab")`, `get_component_info("PlatformAccountSheet")`, `get_component_info("AgentSpendCapsTab")`
+- `get_hook_info("useGetPaywallConfigQuery")`, `get_hook_info("useEnablePaywallMutation")`, `get_hook_info("useUpdatePaywallMutation")`
+- `get_hook_info("useListPricesQuery")`, `get_hook_info("useCreatePriceMutation")`, `get_hook_info("useUpdatePriceMutation")`, `get_hook_info("useDeletePriceMutation")`
+- `get_hook_info("useListPaywallsQuery")`, `get_hook_info("useGetRevenueQuery")`, `get_hook_info("useListSubscribersQuery")`
 
 ## Files in this skill's scope
 
-Frontend (SDK, read-only — do not fork these into your host):
+Frontend SDK (`packages/web-containers/src/components/profile/monetization/`, read-only):
 
-- `packages/web-containers/src/components/profile/monetization/index.tsx`
-- `packages/web-containers/src/components/profile/monetization/paywall-config.tsx`
-- `packages/web-containers/src/components/profile/monetization/paywalled-items-list.tsx`
-- `packages/web-containers/src/components/profile/monetization/item-search-dropdown.tsx`
-- `packages/web-containers/src/components/profile/monetization/paywall-detail.tsx`
-- `packages/web-containers/src/components/profile/monetization/price-management.tsx`
-- `packages/web-containers/src/components/profile/monetization/wizard-step-indicator.tsx`
-- `packages/web-containers/src/components/profile/monetization/paywall-utils.ts`
+- `item-monetization.tsx` — `ItemMonetization` (Stripe setup in place, then the form)
+- `index.tsx` — `MonetizationTab` (Stripe card, Sales Overview, items)
+- `sales-overview.tsx`, `paywall-config.tsx`, `paywalled-items-list.tsx`, `item-search-dropdown.tsx`
+- `paywall-detail.tsx` — the selling form: heading, Sell Access, Checkout Link, Advanced Settings, custom items
+- `price-management.tsx` — Pricing
+- `paywall-utils.ts` — `slugify`, `buildOnSuccessfulPaymentUrl`, `isStripeConnectReturn`, price formatting
 
-Backend (for reference — RBAC, validation, Stripe-product sync):
-
-- `ItemPaywallConfigView` at `web/ibl-dm-core-apps/ibl-dm-billing-app/billing/views.py:998`
-- `ItemPriceListView` at `web/ibl-dm-core-apps/ibl-dm-billing-app/billing/views.py:1183`
-- `ItemPriceDetailView` at `web/ibl-dm-core-apps/ibl-dm-billing-app/billing/views.py:1300`
+Backend (`ibl-dm-billing-app/billing/views.py`): `ItemPaywallConfigView`,
+`ItemPriceListView`, `ItemPriceDetailView`, and `_resolve_success_url`
+(the `on_successful_payment` rule).
 
 ## Related skills
 
-- `/iblai-vibe-monetization` — Family index, schema validation, RTK Query overview, RBAC matrix.
-- `/iblai-vibe-monetization-onboard` — **Prerequisite.** Stripe Connect Express onboarding, `is_ready_for_payments` gate, return URL using `?profileTab=monetization`.
-- `/iblai-vibe-monetization-checkout` — What buyers see: `PaywallModal`, `useCheckAccessQuery`, checkout, guest checkout, public pricing (`useGetPublicItemPricingQuery`).
-- `/iblai-vibe-monetization-subscription` — End-user `PurchasesTab` + cancel flow.
-- `/iblai-vibe-monetization-analytics` — Revenue, subscribers, paywalls list, admin cancel tool.
-- `/iblai-vibe-account` — Hosts the `MonetizationTab`; owns the sidebar and gating.
-- `/iblai-vibe-auth` — Token wiring; every paywall and price call uses `Authorization: Token <token>`.
-- `/iblai-vibe-rbac` — `can_sell_items` permission on `/platforms/{platformKey}/`.
+- `/iblai-vibe-monetization` — the journey, the family map, platform reference
+- `/iblai-vibe-monetization-onboard` — the Stripe prerequisite and the way back from Stripe
+- `/iblai-vibe-monetization-checkout` — what buyers see, and the return trip
+- `/iblai-vibe-monetization-analytics` — the same figures in Analytics › Monetization
+- `/iblai-vibe-account` — the Account surface that hosts the tab
+- `/iblai-vibe-agent-billing` — the agent's Billing tab, which hosts the agent's Monetization section
+- `/iblai-vibe-rbac` — `#can_sell_items`
 - **Brand guidelines**: [BRAND.md](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/BRAND.md)

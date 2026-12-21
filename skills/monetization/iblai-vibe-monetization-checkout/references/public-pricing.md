@@ -30,7 +30,7 @@ GET {dm_url}/api/billing/items/{item_unique_id}/public-pricing/
 
 The original `unique_id` route — kept for anonymous landing pages that
 already hold a shareable link of the form
-`${authURL}/buy/{paywallUniqueId}` (the Configure wizard's "Copy" button
+`${authURL}/buy/{paywallUniqueId}` (the selling form's Copy Checkout Link button
 generates these). Same response shape as `/pricing/`.
 
 **Composite (legacy) — by item triple:**

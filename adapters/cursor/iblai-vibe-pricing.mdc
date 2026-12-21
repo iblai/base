@@ -49,7 +49,7 @@ set anything).
 | Commission | — | None | ibl.ai commission per sale |
 | Webhooks | — | None (verified polling by the platform) | Webhook-reconciled subscriptions |
 | Buyer sees | `CreditBalance` widget + the plan picker (`UpgradePackageModal`) + Stripe checkout | Your `/paywall` page → Stripe's form in a modal → into the app | `PaywallModal` per item, guest/public buy, `PurchasesTab` in Profile |
-| Admin sees | Billing tab | `/paywall/setup`: free / one-time / monthly, then Connect with Stripe | `MonetizationTab` in Account: paywall config, prices, subscribers, revenue |
+| Admin sees | Billing tab | `/paywall/setup`: free / one-time / monthly, then Connect with Stripe | The selling form on each item's own page (`ItemMonetization`), and Account › Monetization: Stripe, every item for sale, the Sales Overview |
 | Needs an operator flag | `show_paywall` | none | `enable_monetization` |
 | Choose when | Your org resells ibl.ai usage to its own admins/trial users | "One app, one price, my customers" (the [`iblai/vibe-agent`](https://github.com/iblai/vibe-agent) model) | A marketplace of agents/courses with per-item prices, trials, subscriptions, and revenue reporting |
 | Skill | `/iblai-vibe-credit`, `/iblai-vibe-billing`, `/iblai-vibe-credit-exhaustion` | `/iblai-vibe-monetization-app-paywall` | `/iblai-vibe-monetization` (family index) |

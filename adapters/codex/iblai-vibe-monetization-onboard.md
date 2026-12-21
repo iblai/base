@@ -1,13 +1,24 @@
 # iblai-vibe-monetization-onboard
 
-> Build the Stripe Connect Express onboarding surface for Platform sellers — the status card with Configured / Incomplete / Not Configured badge, the Configure Stripe / Complete Setup / Stripe Dashboard action button, the onboard-refresh round-trip when an onboarding link expires, and the is_ready_for_payments gate every later paywall depends on. Use when the user mentions Stripe Connect, Connect Express, onboarding, status card, is_ready_for_payments, dashboard link, disconnect Stripe, or "the Platform can't accept payments yet". See /iblai-vibe-monetization for the family overview, /iblai-vibe-monetization-configure for what comes next once Connect is ready, /iblai-vibe-monetization-checkout for the buyer flow, /iblai-vibe-account for the page that hosts the MonetizationTab, /iblai-vibe-auth for token wiring, /iblai-vibe-rbac for IsPlatformAdmin.
+> Connect the organization's Stripe account so its items can be sold (Stripe Connect Express). Covers the Stripe card (Configured / Incomplete / Not Configured; Configure Stripe, Complete Setup, Stripe Dashboard), which the owner gets both on an item's own Monetization view and in Account › Monetization; the way back from Stripe (the stripe_return marker, isStripeConnectReturn, the "Stripe is connected" toast); the refresh round trip when an onboarding link expires; and the is_ready_for_payments gate everything else depends on. Use when the user mentions Stripe Connect, onboarding, connect Stripe, the Stripe card, is_ready_for_payments, the Stripe dashboard, disconnecting Stripe, or "the organization can't accept payments yet". Journey step 1 of /iblai-vibe-monetization. See /iblai-vibe-monetization-configure for what comes next, /iblai-vibe-account for the host page.
 
 # /iblai-vibe-monetization-onboard
 
-Build the Stripe Connect Express onboarding surface — the first thing a
-Platform owner sees on the Monetization tab. Until this surface flips
-`is_ready_for_payments` to true, every paywall, price tier, and
-checkout you wire up later will refuse to charge.
+Connect the organization's Stripe account (Stripe Connect Express). Until
+`is_ready_for_payments` is true, no item can take a price and no checkout
+can start. Only the organization's **owner** can connect it, and the SDK
+offers the card in two places:
+
+- **On an item's own Monetization view** (`ItemMonetization`, iblai-js
+  4.7.0+): the owner sees "Sell Access to this {Type}", one sentence saying
+  payments go to the organization's Stripe account, and the card. Stripe
+  brings them back to that same page.
+- **In Account › Monetization** (`MonetizationTab`): the card sits at the
+  top, and Stripe brings the owner back with `?profileTab=monetization`.
+
+Step 1 of the journey in `/iblai-vibe-monetization`.
+
+![Sell Access to this Course before Stripe is connected: the Stripe card, Not Configured, Configure Stripe](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/skills/monetization/iblai-vibe-monetization/iblai-vibe-monetization-1-connect-stripe.png)
 
 > **Common setup (brand, conventions, env files, verification):** see [docs/skill-setup.md](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/docs/skill-setup.md).
 
@@ -23,10 +34,14 @@ checkout you wire up later will refuse to charge.
 - The Account page already exists (`/iblai-vibe-account`) — the
   Stripe Connect status card lives inside the `Monetization` profile
   tab on that page, not on a standalone route
-- The caller holds the `IsPlatformAdmin` role on the Platform. Connect
-  endpoints are owner-only — non-owners get `403` and the status query
-  comes back with `is_owner: false`, which causes the SDK to hide the
-  card entirely
+- **iblai-js 4.7.0 or later** for the setup on an item's page and
+  `isStripeConnectReturn` (`pnpm up @iblai/iblai-js`; vibe-starter pins
+  `^4.3.0`).
+- The caller is the organization's owner. The status query answers any
+  admin, with `is_owner: false` for everyone but the owner; the onboarding
+  and dashboard endpoints refuse non-owners with `403`. The SDK shows
+  others no card: on an item's page they read "Stripe isn't connected for
+  this organization yet. Ask your organization's owner to connect it."
 - The Platform has `enable_monetization === true` on its
   `currentTenant` record. This flag is what surfaces the
   `Monetization` tab inside `Account` in the first place; if it is
@@ -35,8 +50,8 @@ checkout you wire up later will refuse to charge.
 
 ## What you'll build
 
-A single Stripe Connect status card (the SDK component
-`StripeConnect` from `@iblai/iblai-js`) with three states:
+One card, titled **Stripe** (the SDK's internal `StripeConnect`, not
+exported on its own), with three states:
 
 | State | Badge | Description | Action button |
 |---|---|---|---|
@@ -49,9 +64,9 @@ re-skin them. The badge maps to the `is_ready_for_payments` /
 `has_account` booleans on the status response, not to
 `onboarding_complete` directly.
 
-This card is **auto-rendered** inside `MonetizationTab` whenever the
-status response carries `is_owner: true`. You do not mount it by
-hand. The reason this skill exists is so that (a) you understand the
+The card is **rendered for you** by `ItemMonetization` (while Stripe is
+not ready) and by `MonetizationTab` (always, for the owner) whenever the
+status response carries `is_owner: true`. You do not mount it by hand. The reason this skill exists is so that (a) you understand the
 contract before you put the tab on a page, and (b) you can build a
 custom Connect surface (for example, a setup wizard, an admin tool,
 or a standalone `/billing/setup` route) that talks to the same five
@@ -169,22 +184,44 @@ A few things to know:
   status query already mounted in your tree will refetch automatically
   once the user returns.
 
-## Step 4: Handle return + refresh
+## Step 4: Come back from Stripe
 
-After the owner completes (or abandons) onboarding, Stripe redirects
-the browser back to the URL you supplied:
+Stripe sends the browser back to the URL the card supplied, as
+`return_url` when the owner finishes and as `refresh_url` when the link
+expired or they left. The card uses the same URL for both:
 
-- **`return_url`** — fires on completion. Your page should re-mount,
-  the status query should refetch, `is_ready_for_payments` should now
-  be true.
-- **`refresh_url`** — fires when the onboarding link expires (Stripe
-  Connect links are short-lived) or when the owner exits the flow.
-  Your page should detect this and re-issue an onboarding URL by
-  calling the refresh endpoint:
+| Started from | Return URL | What happens on return |
+|---|---|---|
+| An item's Monetization view (`ItemMonetization`) | the current page plus `stripe_return=1` | The status refetches. If Stripe is now ready, a toast says "Stripe is connected. Set a price to start selling." and the selling form appears. The marker is removed with `history.replaceState`, so a reload repeats nothing |
+| Account › Monetization | the current page with `profileTab=monetization` | The Account surface reopens on Monetization (the OS reads `?profileTab=monetization`) |
+
+![Back from Stripe on the course's Monetization view: the price form and the toast "Stripe is connected. Set a price to start selling."](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/skills/monetization/iblai-vibe-monetization-onboard/iblai-vibe-monetization-onboard-1-stripe-connected.png)
+
+If your page keeps `ItemMonetization` behind a tab, open that tab when the
+page loads with the marker, or the owner lands on the wrong tab and never
+sees the toast. The agent settings tabs (`AgentSpendCapsTab`,
+`AgentSettingsTab`) already do this; the LMS program page does it by hand:
+
+```tsx
+// the page that owns the tabs
+import { useEffect } from "react";
+import { isStripeConnectReturn } from "@iblai/iblai-js/web-containers";
+
+useEffect(() => {
+  // canSell: the same check that decides whether the Monetization tab exists
+  if (canSell && isStripeConnectReturn()) setActiveTab("monetization");
+}, [canSell]);
+```
+
+Never strip `stripe_return` or `profileTab` in a layout or middleware
+(`router.replace(pathname)` does). Let `ItemMonetization` remove the marker.
+
+**An expired link** (`refresh_url`) needs a new onboarding URL. Clicking
+**Complete Setup** issues one; a custom surface can call the refresh
+endpoint:
 
 ```ts
 // All Connect endpoints are mounted on the DM service, not the AXD edge.
-// Compose the base from your env or from SERVICES.DM if the SDK is loaded.
 const dmBase = `${apiBase}/dm`; // e.g. https://api.iblai.app/dm
 
 const res = await fetch(
@@ -192,8 +229,7 @@ const res = await fetch(
   {
     method: 'POST',
     headers: {
-      // DM token — not the AXD token. The SDK injects this automatically
-      // when you go through RTK Query; the direct fetch needs it spelled.
+      // DM token, not the AXD token. RTK Query adds it for you.
       Authorization: `Token ${dmToken}`,
       'Content-Type': 'application/json',
     },
@@ -207,12 +243,6 @@ const res = await fetch(
 const { onboarding_url } = await res.json();
 window.location.href = onboarding_url;
 ```
-
-In Next.js, your App Router page **must not strip the query params
-Stripe appends** (`?profileTab=monetization` is what tells your tab
-which subview to show). If you read `searchParams` server-side, pass
-them through; never use `router.replace('/account')` without
-preserving the query string on the return landing.
 
 ## Step 5: Show the dashboard link
 
@@ -292,6 +322,15 @@ test titled `<ID> · …` in `e2e/journeys/`, listed in `e2e/coverage.json`;
       onboarding link without prompting for any data twice
 - [ ] Non-owner Platform admins (`is_owner: false`) see the tab but
       not the Connect card
+- [ ] On an item's Monetization view, before Stripe is ready: the owner
+      sees the heading, the sentence and the card; another seller sees
+      "Ask your organization's owner to connect it."
+- [ ] Back from Stripe on that view (mock the status as ready and load
+      the page with `?stripe_return=1`): the toast "Stripe is connected.
+      Set a price to start selling." shows once, the selling form
+      appears, and the URL no longer has `stripe_return`
+- [ ] A host that keeps the view behind a tab opens that tab on such a
+      load
 
 ## Common mistakes
 
@@ -302,10 +341,12 @@ test titled `<ID> · …` in `e2e/journeys/`, listed in `e2e/coverage.json`;
   the most common reason paywalls publish but checkout fails with a
   Stripe error.
 - **Skipping the `is_ready_for_payments` check entirely** and assuming
-  any user on the Monetization tab can configure paywalls. The
-  Monetization tab's wizard is gated against this flag — surfacing
-  pricing UI on top of an unready Connect account just produces a
-  broken checkout downstream.
+  any user on the Monetization tab can configure paywalls. The SDK's
+  selling form is gated on this flag; pricing UI on top of an unready
+  Connect account just produces a broken checkout downstream.
+- **Opening the default tab on the way back.** A page that keeps
+  `ItemMonetization` behind a tab must open it when
+  `isStripeConnectReturn()` is true, or the owner never sees the result.
 - **Stripping query params on the return URL.** Next.js router methods
   like `router.replace('/account')` drop `?profileTab=monetization`,
   which leaves the owner on the wrong sub-tab when they return. Either
@@ -330,6 +371,7 @@ test titled `<ID> · …` in `e2e/journeys/`, listed in `e2e/coverage.json`;
 - `get_hook_info("useGetStripeConnectDashboardQuery")`
 - `get_hook_info("useLazyGetStripeConnectDashboardQuery")`
 - `get_component_info("MonetizationTab")`
+- `get_component_info("ItemMonetization")`
 - `get_component_info("StripeConnect")` (the auto-mounted child card)
 
 ## Files in this skill's scope
@@ -338,6 +380,8 @@ Frontend SDK (`iblai/ibl-web-frontend` on `main`):
 
 - `packages/web-containers/src/components/profile/monetization/stripe-connect.tsx` — the auto-rendered status card
 - `packages/web-containers/src/components/profile/monetization/index.tsx` — `MonetizationTab` that mounts the card behind `is_owner`
+- `packages/web-containers/src/components/profile/monetization/item-monetization.tsx` — the card in place on an item's page, the return toast
+- `packages/web-containers/src/components/profile/monetization/paywall-utils.ts` — `withStripeReturn`, `isStripeConnectReturn`, `clearStripeConnectReturn`
 - `packages/data-layer/src/features/monetization/custom-api-slice.ts` — the four Connect hooks live in `// Flow 1: Stripe Connect`
 - `packages/data-layer/src/features/monetization/types.ts` — `StripeConnectStatusResponse`, `StripeConnectOnboardArgs`, `StripeConnectOnboardResponse`, `StripeConnectDashboardResponse`
 
@@ -349,8 +393,8 @@ Backend (`ibl-dm-pro` repo, `dl_iblai_services_app`):
 
 ## Related skills
 
-- `/iblai-vibe-monetization` — family overview + the schema-validation routine
-- `/iblai-vibe-monetization-configure` — what to build right after this: the `MonetizationTab` wizard for paywall + price CRUD (depends on `is_ready_for_payments === true`)
+- `/iblai-vibe-monetization` — the journey, the family map, the platform reference
+- `/iblai-vibe-monetization-configure` — what comes next: the selling form on an item's page and in Account › Monetization (depends on `is_ready_for_payments === true`)
 - `/iblai-vibe-monetization-checkout` — the buyer-side `PaywallModal` and Stripe checkout that this onboarding enables
 - `/iblai-vibe-account` — hosts the `MonetizationTab` and supplies the `authURL` prop
 - `/iblai-vibe-auth` — the token wiring every Connect call inherits

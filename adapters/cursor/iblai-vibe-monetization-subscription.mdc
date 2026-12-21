@@ -1,19 +1,20 @@
 ---
-description: "Build the user-facing PurchasesTab inside the Profile page — list, detail, and cancel for the current user's subscriptions on a Platform. Use when the user mentions purchases, my subscriptions, subscription list, cancel subscription, stripe portal, grandfathered, legacy subscription, subscription detail, or cancel-at-period-end. See /iblai-vibe-monetization for the family index + auth + RBAC, /iblai-vibe-monetization-checkout for how the user got here (paywall, checkout, callback), /iblai-vibe-monetization-analytics for the admin subscriber view, /iblai-vibe-profile for the Profile shell that hosts this tab, and /iblai-vibe-auth for the token wiring."
+description: "The buyer's Purchases tab in Profile (journey step 7 of /iblai-vibe-monetization) — a two-column grid of what the signed-in user bought on this organization, a detail view per purchase, and cancelling a subscription (at once, or through the Stripe Customer Portal). Covers what each card and detail row says (Purchased On / Subscribed Since / Since, Renews On / Access Until, the Legacy status and badge, \"You had access before this was sold.\"), statuses and item types in the reader's language, the type-cancel confirmation, why one-time purchases have no Cancel, the four cache tags a cancel must invalidate, and a custom list over useGetMySubscriptionsQuery. Use when the user mentions purchases, my purchases, my subscriptions, cancel subscription, Stripe portal, grandfathered, legacy access, subscription detail, or cancel-at-period-end. See /iblai-vibe-monetization-checkout for how the purchase happened and /iblai-vibe-profile for the Profile shell."
 globs:
 alwaysApply: false
 ---
 
 # /iblai-vibe-monetization-subscription
 
-Wire the post-purchase surface inside the Profile page: a paginated, searchable
-list of the current user's subscriptions, a detail view per subscription, and
-a cancel flow that branches between an immediate cancel and a Stripe Customer
-Portal redirect. The SDK ships `PurchasesTab` — Profile renders it
-automatically when the Platform has monetization enabled — so most of the work
-is wiring, not UI.
+The buyer's own record of what they bought: Profile › Purchases lists the
+signed-in user's purchases on this organization, opens a detail view for
+each, and lets them cancel a subscription. The SDK `Profile` renders the
+tab by itself when the organization has monetization on, so the work is
+wiring, not UI.
 
-![Profile › Purchases — search, status and type filters, empty state](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/skills/monetization/iblai-vibe-monetization-subscription/iblai-vibe-monetization-subscription-1-purchases.png)
+Journey step 7 of `/iblai-vibe-monetization`.
+
+![Profile › Purchases: search, All Statuses and All Types filters, 1 purchase; the card AI for Education, Course, One-time purchase — $49.99, Since, Active](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/skills/monetization/iblai-vibe-monetization-subscription/iblai-vibe-monetization-subscription-1-purchases.png)
 
 > **Common setup (brand, conventions, env files, verification):** see [docs/skill-setup.md](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/docs/skill-setup.md).
 
@@ -46,12 +47,19 @@ mirrors the same shape.
 
 | Surface | Content |
 |---|---|
-| Search bar | Debounced 300ms input; passes `search` to the list query (backend filters by `item_id__icontains`). |
-| Filters | Status select (All / Active / Trialing / Canceled / Past Due) + item-type select (All / Agent / Course / Program / Pathway) + total count chip. |
-| Subscription card | Item name, type badge, plan name + amount/interval, "Renews"/"Expires" date, "Since" date, cancel-at-period-end warning row, status badge, "Legacy" badge when grandfathered. |
-| Detail view | Status, plan, type, renewal/expiry date, since date, grandfathered badge, "Type `cancel` to confirm" input + destructive cancel button. |
-| Cancel result | Either a "Subscription Canceled" success card OR an "Open Stripe Portal" card — depends on the response branch. |
-| Pagination | 8 items per page; Previous / Page N / Next controls; disabled when there's no next/previous page. |
+| Search | "Search purchases...", debounced 300 ms. See the note in Step 3: it does not filter today. |
+| Filters | All Statuses (Active, Trialing, Canceled, Past Due) and All Types (Agent, Course, Program, Pathway), plus "{n} purchases". |
+| Cards | A two-column grid (`md:grid-cols-2`). Item name, type, plan "— $49.99" (or "/month", "/year"), "Renews" or "Expires", "Since", "Cancels at period end", the status, and a Legacy badge (below). |
+| Detail view | Status, Plan (absent for access kept from before the sale), Type, Renews On or Access Until, and a date labelled Purchased On (one-time), Subscribed Since (recurring) or Since (no price). |
+| Cancel | Only on an active or trialing subscription that renews: "Cancel Subscription", type `cancel` to confirm, Cancel. One-time purchases and kept access have no Cancel. |
+| Cancel result | "Subscription Canceled" or "Stripe Customer Portal" with "Open Stripe Portal", depending on the response. |
+| Pagination | 8 per page; Previous, "Page N", Next. |
+
+Statuses (Active, Trialing, Canceled, Past Due, Free, Incomplete, Legacy)
+and item types are shown in the reader's language (iblai-js 4.7.0+), never
+as raw API values.
+
+![The purchase's detail: Status Active, Plan One-time purchase $49.99, Type Course, Purchased On](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/skills/monetization/iblai-vibe-monetization-subscription/iblai-vibe-monetization-subscription-2-detail.png)
 
 ## Step 1: Validate the API schema
 
@@ -149,9 +157,12 @@ const { data, isLoading, isFetching } = useGetMySubscriptionsQuery(
 ```
 
 Note: the SDK's `MySubscriptionsParams` type lists `item_name?` but the
-backend only honors `search` (filters by `item_id__icontains`). Use
-`search` for text matching — `item_name` is dropped silently by the
-`SubscriptionListQPSerializer`.
+backend only honours `search`, and that matches the item's **id**
+(`item_id__icontains`), not its name. `item_name` is dropped silently by
+`SubscriptionListQPSerializer`. The SDK `PurchasesTab` itself sends
+`item_name`, so its search box does not filter the list today (an SDK
+gap). In a custom list send `search`, and say in the placeholder that it
+matches ids.
 
 The response envelope is the standard Platform pagination shape:
 
@@ -240,23 +251,26 @@ See [references/cancel-flow.md](references/cancel-flow.md) for the full
 response shapes, the server-side branching logic, and the optional
 `return_url` body field.
 
-## Step 5: Grandfathered subscriptions
+## Step 5: Legacy access (kept from before the sale)
 
-Some users are granted legacy access — historical purchases, comped seats,
-admin-issued lifetime passes. The backend flags these with
-`is_grandfathered: true` on `SubscriptionObject`. PurchasesTab renders a
-small amber "Legacy" / "Grandfathered" badge on both the card and the
-detail view.
+When a seller turns selling on with Existing Users set to Free Forever,
+everyone who could already use the item keeps it: the backend gives them a
+subscription with `status: 'grandfathered'` and `is_grandfathered: true`,
+and no price. The tab shows it as:
 
-Grandfathered subscriptions have NO Stripe customer. When the user cancels,
-the backend takes the immediate-cancel branch and returns the FULL
-`ItemSubscriptionSerializer` record (21 fields) with the new
-`status='canceled'` and `canceled_at` populated — there is no portal URL
-because there is nothing for Stripe to manage. Render the
-"Subscription Canceled" success card and refresh the list.
+- the status **Legacy** (never "Grandfathered");
+- no Plan row, and its date labelled **Since** (nothing was bought);
+- no Cancel, since there is nothing to stop paying for.
 
-In any custom UI, treat `is_grandfathered` as decorative — do not change
-the cancel button copy. The cancel mutation handles the routing for you.
+If that person later buys the item, the new subscription keeps
+`is_grandfathered: true` with its own status (Active, Canceled, …). Only
+then does the card add an amber **Legacy** badge and the detail view the
+line "You had access before this was sold." Never show both the Legacy
+status and the badge on one card.
+
+Through the API, cancelling kept access takes the immediate-cancel branch
+(there is no Stripe customer) and returns the full record with
+`status='canceled'`.
 
 ## Step 6: Cache invalidation
 
@@ -288,15 +302,16 @@ After wiring:
 
 1. Open the Profile page on a Platform with `enable_monetization === true`
    and confirm the Purchases tab is in the tab strip.
-2. Log in as a user with at least one subscription and verify the list
-   renders 8 cards per page with the correct status / type / Legacy badges.
-3. Type into the search box; confirm the debounce kicks in after 300ms
-   and the list filters by the `search` param (matches against `item_id`).
-4. Open a recurring subscription detail, type `cancel` into the
-   confirmation input, click the destructive button, and confirm a
-   Stripe Customer Portal card renders with an "Open Stripe Portal" CTA.
-5. Open a one-time or grandfathered subscription, repeat the cancel flow,
-   and confirm the "Subscription Canceled" card renders instead.
+2. Sign in as a user with at least one purchase: cards sit two per row
+   on a wide screen, 8 per page, with statuses and types as words
+   (Active, Course), never raw values or "$NaN".
+3. Open a one-time purchase: Purchased On, no Cancel section.
+4. Open a recurring subscription, type `cancel`, press Cancel, and see
+   either "Subscription Canceled" or "Open Stripe Portal" (stub the
+   response; don't cancel a real subscription in tests).
+5. Kept access shows the Legacy status, a Since date and no Plan row; a
+   purchase made after it shows the Legacy badge and "You had access
+   before this was sold."
 6. After a cancel, navigate to a paywalled item the user previously had
    access to and confirm it is now locked (the `accessCheck` invalidation
    worked).
@@ -305,6 +320,11 @@ After wiring:
 
 ## Common mistakes
 
+- **Offering Cancel on a one-time purchase or kept access.** There is no
+  subscription to stop; `PurchasesTab` shows Cancel only on an active or
+  trialing subscription that renews.
+- **Showing "Grandfathered" or a raw status.** Say Legacy, and translate
+  statuses and item types.
 - **Assuming the cancel mutation always returns `portal_url`.** It does
   not. One-time purchases, grandfathered subscriptions, and any
   subscription without a Stripe customer return `{ status: 'canceled' }`
@@ -358,10 +378,11 @@ Frontend (`iblai/ibl-web-frontend`):
 Backend (`iblai/ibl-dm-pro`):
 
 - `web/ibl-dm-core-apps/ibl-dm-billing-app/billing/views.py`
-  - `ItemSubscriptionView` at line 1853 — GET detail.
-  - `ItemSubscriptionCancelView` at line 1885 — POST cancel, server-side
-    branching between immediate cancel and Stripe Customer Portal.
-  - `UserAllSubscriptionsView` at line 2196 — GET paginated list.
+  - `ItemSubscriptionView`: GET detail.
+  - `ItemSubscriptionCancelView`: POST cancel, server-side branching
+    between immediate cancel and Stripe Customer Portal.
+  - `UserAllSubscriptionsView`: GET paginated list (`search` matches
+    `item_id`).
 - `web/ibl-dm-core-apps/ibl-dm-billing-app/billing/serializers.py`
   - `ItemSubscriptionListSerializer`, `ItemSubscriptionSerializer`,
     `SubscriptionCancelSerializer`, `PortalUrlResponseSerializer`.
@@ -377,8 +398,8 @@ Backend (`iblai/ibl-dm-pro`):
   the Platform admin's view of the same data: revenue, subscribers list,
   paywalls list, admin cancel tool.
 - [/iblai-vibe-monetization-configure](../../monetization/iblai-vibe-monetization-configure/SKILL.md) —
-  the Platform admin's MonetizationTab inside Account: paywall config,
-  pricing CRUD, Item Details → Paywall → Pricing wizard.
+  the seller's side: prices, Sell Access, Existing Users (where Legacy
+  access comes from).
 - [/iblai-vibe-monetization-onboard](../../monetization/iblai-vibe-monetization-onboard/SKILL.md) —
   Stripe Connect Express onboarding for the Platform seller.
 - [/iblai-vibe-profile](../../users/iblai-vibe-profile/SKILL.md) — the Profile shell that

@@ -1,7 +1,7 @@
 # Paywall config API
 
 Source of truth for the paywall-configuration endpoint that the
-admin wizard drives. Verified against the live OpenAPI schema at
+selling form (`ItemMonetization`, `MonetizationTab`) drives. Verified against the live OpenAPI schema at
 `https://api.iblai.app/dm/api/docs/schema/`, the backend view at
 `web/ibl-dm-core-apps/ibl-dm-billing-app/billing/views.py:998`, the
 `ItemPaywallConfig` model, and the TypeScript types in the frontend
@@ -56,7 +56,7 @@ response; switch to canonical for subsequent operations.
 
 Returns the current configuration for an item. Always returns 200 — if
 no `ItemPaywallConfig` row exists yet, a synthetic "disabled" stub is
-returned instead of a 404 so the wizard's "first-time" form renders the
+returned instead of a 404 so the selling form's "first-time" view renders the
 same way as the "edit" form.
 
 **Response 200** — `PaywallConfigResponse` (full row exists):
@@ -96,7 +96,7 @@ same way as the "edit" form.
 }
 ```
 
-The wizard treats the stub shape as "first save will POST". After the
+The selling form treats the stub shape as "first save will POST". After the
 first save the full envelope is returned and `unique_id` is available
 for the prices endpoint.
 
@@ -168,7 +168,7 @@ File: `web/ibl-dm-core-apps/ibl-dm-billing-app/billing/models.py` (line 74).
 | `item_type` | `CharField(max_length=50)`, db_index | Normalized via `normalize_item_type` on save. |
 | `item_id` | `CharField(max_length=255)`, db_index | Stringified — UUIDs are stored as strings. |
 | `platform` | `FK("core.Platform", on_delete=CASCADE)` | `related_name="item_paywall_configs"`. |
-| `is_enabled` | `BooleanField`, default=False | The on/off flag the wizard toggles. |
+| `is_enabled` | `BooleanField`, default=False | The on/off flag the Sell Access switch saves. |
 | `description` | `TextField`, blank=True | Marketing copy. |
 | `item_name` | `CharField(max_length=255)`, blank=True | Built-in types resolve names from their domain models; custom types must set this. |
 | `item_metadata` | `JSONField`, nullable | Custom types only. |
@@ -203,26 +203,31 @@ strategy reads `config.grandfathering_strategy` and acts accordingly.
 `paywall_enabled_at` is the cutoff timestamp the strategy reads. It's
 only ever set once — subsequent enable/disable toggles do not move it.
 
-## Wizard mechanics
+## How the selling form saves
 
-The SDK's `MonetizationTab` distinguishes "this item is brand-new" from
-"this item has been configured before" via local component state
-(`itemCreated`). It calls `useEnablePaywallMutation` on the first save
-and `useUpdatePaywallMutation` on subsequent saves.
+The SDK's selling form (`paywall-detail.tsx`) calls
+`useEnablePaywallMutation` (POST) only for Create Item on a custom item.
+Every other save is `useUpdatePaywallMutation` (PUT), which creates the
+config when it does not exist yet; on the config view the two methods are
+the same upsert.
 
-For **custom items** the flow is two POSTs:
+For **custom items** the flow is:
 
-1. The wizard's "Item Details" step POSTs with `is_enabled: false` and
-   a required `item_name`. This creates a dormant `ItemPaywallConfig`
-   so `unique_id` exists and the prices endpoint becomes reachable.
-2. The "Paywall config" step then PUTs the same URL with
-   `is_enabled: true` plus the grandfathering / free-tier / trial
-   settings. The Stripe Product is created at that point because the
-   `false → true` transition runs the full enable side effects.
+1. Create Item POSTs with `is_enabled: false`, the required `item_name`,
+   `grandfathering_strategy: 'require_subscription'` and the seller's
+   Product URL as `on_successful_payment`. This makes a dormant
+   `ItemPaywallConfig`, so `unique_id` exists and prices can be added.
+2. Adding the first price PUTs `is_enabled: true` first (prices are
+   refused on a disabled paywall). The `false → true` transition runs
+   the enable side effects above, including the Stripe Product.
 
-For **built-in items** (`mentor`, `course`, `program`, `pathway`) the
-item already exists, so step 1 is skipped; the first save POSTs with
-`is_enabled: true` and side effects run immediately.
+For **built-in items** (`mentor`, `course`, `program`, `pathway`) there is
+no create step: the first price, or turning Sell Access on, saves with
+`is_enabled: true` and the side effects run then.
+
+Every save sends the current Advanced Settings and a fresh
+`on_successful_payment` from `buildOnSuccessfulPaymentUrl`, so a value set
+over REST is replaced on the seller's next save.
 
 ## TypeScript types
 
@@ -277,7 +282,7 @@ The same `EnablePaywallArgs` interface backs both
 ## Related
 
 - [/iblai-vibe-monetization-configure → references/prices-api.md](./prices-api.md)
-- [/iblai-vibe-monetization-configure → references/wizard-state-machine.md](./wizard-state-machine.md)
+- [/iblai-vibe-monetization-configure → references/selling-form.md](./selling-form.md)
 - [/iblai-vibe-monetization](../../iblai-vibe-monetization) — item-type normalization and platform flags.
 - [/iblai-vibe-monetization-onboard](../../iblai-vibe-monetization-onboard) — the Stripe Connect prerequisite.
 - [/iblai-vibe-monetization-checkout](../../iblai-vibe-monetization-checkout) — what `allow_free_tier`, `trial_period_days`, and the prices array drive on the buyer side.

@@ -126,7 +126,7 @@ Use optional chaining on `currentTenant?.` — the user may not be a member of e
 
 - [/iblai-vibe-monetization](../../iblai-vibe-monetization) — overview and family index
 - [/iblai-vibe-monetization-onboard](../../iblai-vibe-monetization-onboard) — Stripe Connect Express onboarding (requires `enable_monetization`)
-- [/iblai-vibe-monetization-configure](../../iblai-vibe-monetization-configure) — admin MonetizationTab + paywall wizard
+- [/iblai-vibe-monetization-configure](../../iblai-vibe-monetization-configure) — selling from an item's own page (`ItemMonetization`) and Account › Monetization
 - [/iblai-vibe-monetization-checkout](../../iblai-vibe-monetization-checkout) — PaywallModal + access-check + checkout
 - [/iblai-vibe-monetization-subscription](../../iblai-vibe-monetization-subscription) — user PurchasesTab + cancel flow
 - [/iblai-vibe-credit](../../../billing/iblai-vibe-credit/SKILL.md) — Platform-wide ibl.ai credits product (gated by `show_paywall`)

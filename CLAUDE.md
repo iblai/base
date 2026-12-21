@@ -33,6 +33,7 @@ macOS, Windows, iOS, and Android — in about twenty minutes.
 | "remember", "memory", "personalize" | `/iblai-vibe-memory-guide` ★ → `/iblai-vibe-memory`, `/iblai-vibe-agent-memory` |
 | "incognito", "private mode", "don't save this chat", "PII", "redact personal data" | `/iblai-vibe-incognito` (the toggle + the four tiers) → `/iblai-vibe-agent-privacy` (PII filtering + the agent's Incognito policy), the Profile › Privacy tab in `/iblai-vibe-profile` |
 | "analytics", "usage", "costs", "transcripts", "who changed what" | `/iblai-vibe-analytics` ★, `/iblai-vibe-agent-audit`, `/iblai-vibe-history` |
+| "sell my agent / course / program", "sell access", "Stripe Connect", "Checkout Link", "Purchase Now", "my purchases", "sales" | `/iblai-vibe-monetization` — the seller-to-buyer journey step by step (connect Stripe → set a price → share the Checkout Link → the paywall → Stripe → back with access → Purchases → sales), each step with its screenshot and sub-skill; needs `enable_monetization` from an operator |
 | "charge", "pricing", "paywall", "credits", "spend limit" | `/iblai-vibe-pricing` → the rail it picks |
 | "out of credits", "402", "plan picker", "upgrade plan", "free trial" | `/iblai-vibe-credit-exhaustion` — what the app shows when credits run out (vibe-starter ships it), the free-trial gate, the hand-off from `<agent-ai>` (once the OS ships iblai/os#677) |
 | "embed the agent", "embed the OS agent", "iframe", "`<agent-ai>`", "put the agent on another site" | `/iblai-vibe-agent-embed` (the agent's Embed tab in your app) → `/iblai-api-agent-embed` (the `<agent-ai>` element: its attributes, SSO and the frames it posts) |
@@ -331,8 +332,9 @@ since `@iblai/iblai-js` 3.0: each capability (web search, image generation, code
 interpreter, MCP, …) has its own switch in one of those tabs, mapped by
 `/iblai-vibe-agent-tool`.
 
-**Tier 3 — vertical / optional**: `/iblai-vibe-monetization` (family index for
-selling items via Stripe Connect: `/iblai-vibe-monetization-onboard`,
+**Tier 3 — vertical / optional**: `/iblai-vibe-monetization` (the journey of
+selling items via Stripe Connect, from connecting Stripe to watching sales:
+`/iblai-vibe-monetization-onboard`,
 `/iblai-vibe-monetization-configure`, `/iblai-vibe-monetization-checkout`,
 `/iblai-vibe-monetization-subscription`, `/iblai-vibe-monetization-analytics`), `/iblai-vibe-application` (admissions gate),
 `/iblai-vibe-course-access`, `/iblai-vibe-course-create`,

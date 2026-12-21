@@ -1,6 +1,6 @@
 ---
 name: iblai-vibe-monetization-analytics
-description: Add revenue analytics for ibl.ai's item monetization — the SDK's Monetization tab in AnalyticsLayout (AnalyticsMonetizationStats — revenue, sales, active paywalls, subscribers, status and item-type charts, subscribers and paywalls tables), or custom dashboards, subscriber lists, paywall overviews, and a self-service subscription cancel helper built from the same hooks. Use when the user mentions analytics, revenue, subscribers, sales volume, sales count, commission, dashboard, paywalls list, cancel subscription, or "monetization metrics". See /iblai-vibe-monetization for the family index, /iblai-vibe-monetization-onboard for Stripe Connect status + commission, /iblai-vibe-monetization-configure for paywall setup, /iblai-vibe-monetization-subscription for the user-side counterpart, /iblai-vibe-auth for token wiring, and /iblai-vibe-rbac for the IsPlatformAdmin gate.
+description: Sales reporting for ibl.ai's item monetization (journey step 8 of /iblai-vibe-monetization) — the SDK's Monetization tab in AnalyticsLayout (AnalyticsMonetizationStats: Total Revenue net of ibl.ai's commission, Total Sales, Active Paywalls, Total Subscribers, a dash for any figure that fails, Subscribers by Status and Paywalls by Type charts, the Subscribers and Configured Paywalls tables with Agent / Course / Program filters), the matching Sales Overview in Account › Monetization, and custom dashboards, subscriber lists and paywall overviews built from the same hooks. Use when the user mentions analytics, revenue, sales, subscribers, commission, dashboard, paywalls list, Sales Overview, or monetization metrics. See /iblai-vibe-monetization-configure for the Account page that carries the Sales Overview, /iblai-vibe-monetization-subscription for the buyer's side, and /iblai-vibe-rbac for the admin gate.
 globs:
 alwaysApply: false
 metadata:
@@ -9,10 +9,21 @@ metadata:
 
 # /iblai-vibe-monetization-analytics
 
-Show sellers what their paywalls earn. The fastest path is the SDK's
+Show sellers what their items earn. The fastest path is the SDK's
 **Monetization** tab in `AnalyticsLayout`, rendered by
-`AnalyticsMonetizationStats`: four KPI cards, two donut charts, and
-paginated subscribers and paywalls tables. When you need something the
+`AnalyticsMonetizationStats`: four figures, two charts, and
+paginated subscribers and paywalls tables. The same four figures also sit
+in Account › Monetization as the **Sales Overview** (Step 0b).
+
+Journey step 8 of `/iblai-vibe-monetization`.
+
+![Analytics › Monetization: Total Revenue $75.00, Total Sales 2, Active Paywalls 1, Total Subscribers 7; Subscribers by Status (Active, Legacy) and Paywalls by Type (Course)](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/skills/monetization/iblai-vibe-monetization-analytics/iblai-vibe-monetization-analytics-1-overview.png)
+
+**Total Revenue is what reached the organization's Stripe account**, after
+ibl.ai's commission (`sales_volume` sums `connected_account_amount`): the
+two $49.99 sales above show as $75.00 at the default 25%. The card's info
+tooltip still says "Gross revenue" (SDK copy drift); say "after ibl.ai's
+fee" in any copy of your own. When you need something the
 tab does not show, build it from the four analytics endpoints (revenue,
 Platform-wide subscribers, per-item subscribers, paywalls list) and the
 `CancelSubscription` helper, which cancels the **caller's own**
@@ -23,10 +34,12 @@ subscription on a given `(item_type, item_id)`.
 > `user_id` parameter. To force-cancel another user's subscription, an
 > operator must do so directly in the Stripe Dashboard.
 
-> **Two different tabs.** `MonetizationTab` in the Account page
-> (`/iblai-vibe-monetization-configure`) *configures* paywalls and shows no
-> revenue. The analytics **Monetization** tab (`AnalyticsMonetizationStats`,
-> below) *reports* on them.
+> **Two places, one set of figures.** `MonetizationTab` in the Account
+> page (`/iblai-vibe-monetization-configure`) sells items, and with
+> `isAdmin` (iblai-js 4.7.0+) shows the Sales Overview on top. The
+> analytics **Monetization** tab (`AnalyticsMonetizationStats`, below)
+> adds the charts and tables. Both read the same queries, so their
+> figures always agree.
 
 > **Common setup (brand, conventions, env files, verification):** see [docs/skill-setup.md](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/docs/skill-setup.md).
 
@@ -124,57 +137,55 @@ What it renders (`useMonetization` composes `useGetRevenueQuery`,
 
 | Section | Source |
 |---|---|
-| **Total Revenue** — `sales_volume`, two decimals, no locale grouping | revenue |
-| **Total Sales**, **Active Paywalls**, **Total Subscribers** | `sales_count`, paywalls `count`, subscribers `count` |
-| **Subscribers by Status**, **Paywalls by Type** donuts | current page of each list, shared chart palette |
-| **Subscribers** table (12 per page, status filter): User, Item, Type, Plan, Amount, Subscribed, Status | subscribers |
-| **Configured Paywalls** table (8 per page, All / Agent / Course filter): Item, Type, Prices (active count), Status | paywalls |
+| **Total Revenue**, in the sale's currency ("$4,180.50") | revenue `sales_volume` (net of ibl.ai's commission) |
+| **Total Sales**, thousands grouped ("1,234") | revenue `sales_count` |
+| **Active Paywalls**: only paywalls that are on | paywalls `count` with `is_enabled: true` |
+| **Total Subscribers**, every status | subscribers `count` |
+| **Subscribers by Status**, **Paywalls by Type** charts | current page of each list; statuses (Active, Legacy, …) and types in the reader's language |
+| **Subscribers** table (12 per page; All, Active, Trialing, Canceled, Past Due): User, Item, Type, Plan, Amount, Subscribed, Status | subscribers |
+| **Configured Paywalls** table (All Types, Agent, Course, Program): Item, Type, Prices ("1 active"), Status (Active or Disabled) | paywalls |
+
+A figure whose request fails shows "—" while the others still load. The
+agent picker and date range bar is hidden on this tab, since nothing here
+follows them.
+
+![The Subscribers table (Active buyers with Plan and Amount, Legacy rows with neither) and Configured Paywalls (AI for Education, Course, 1 active, Active)](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/skills/monetization/iblai-vibe-monetization-analytics/iblai-vibe-monetization-analytics-2-tables.png)
 
 The **User** column shows the email (username as fallback) as a
 `UserProfileLink` that opens the profile viewer; pass `currentSPA` to
 forward your SPA to it. **Subscribed** is the day the subscription started
-(`created_at`); **Amount** is blank for `grandfathered` rows. `mentorId`,
-`selectedMentorId`, and `usergroupIds` are accepted but unused — the tab is
-always org-wide, so the agent picker and date range do not filter it.
+(`created_at`); **Plan** and **Amount** are blank for Legacy
+(`grandfathered`) rows, who kept access when selling began. `mentorId`,
+`selectedMentorId`, and `usergroupIds` are accepted but unused: the tab is
+always organization-wide.
+
+## Step 0b: The Sales Overview in Account › Monetization
+
+Pass `isAdmin` to `MonetizationTab` (or to `Account`, which forwards it)
+and the tab opens with **Sales Overview**, "All time, across your
+organization.": the same four figures, from the same queries, "—" on a
+failure. vibe-starter's `AccountPanel` already passes `isAdmin`; see
+`/iblai-vibe-monetization-configure` Step 2. Admins who never open
+Analytics still see what sells.
 
 ## Step 1: Validate the API schema
 
-Confirm the four analytics endpoints + the cancel endpoint are present
-before writing any code:
+Confirm the four analytics endpoints and the cancel endpoint in the live
+schema before writing code. All are under the DM base with the DM token,
+and need an organization admin:
 
-```bash
-DOMAIN=$(grep -m1 '^DOMAIN=' iblai.env 2>/dev/null | cut -d= -f2-)
-curl -sS "https://api.${DOMAIN:-iblai.app}/dm/api/docs/schema/" -o /tmp/iblai_schema.yaml
-grep -E "/api/billing/platforms/\{platform_key\}/(revenue|subscribers|paywalls)/|/api/billing/platforms/\{platform_key\}/items/\{item_type\}/\{item_id\}/(subscribers|subscription/cancel)/" /tmp/iblai_schema.yaml
-```
+| Endpoint | Hook |
+|---|---|
+| `{dm_url}/api/billing/platforms/{platform_key}/revenue/` | `useGetRevenueQuery` |
+| `{dm_url}/api/billing/platforms/{platform_key}/subscribers/` | `useListSubscribersQuery` |
+| `{dm_url}/api/billing/platforms/{platform_key}/paywalls/` | `useListPaywallsQuery` |
+| `{dm_url}/api/billing/platforms/{platform_key}/items/{item_type}/{item_id}/subscribers/` (canonical: `items/{item_unique_id}/subscribers/`) | `useListItemSubscribersQuery` |
 
-You should see five paths. The full per-endpoint catalog (method, query
-params, response shape, source view, permission class) lives in
-[`references/analytics-api.md`](./references/analytics-api.md).
-
-All analytics endpoints live under the **DM base** (`{dm_url}`, e.g.
-`https://api.iblai.app/dm`) and require `Authorization: Token <DM token>`
-— the **DM token**, not the AXD token. The platform-scoped endpoints
-have **no canonical alternative** (they aggregate across items). Only
-the item-scoped subscribers endpoint has a canonical (`unique_id`-keyed)
-counterpart.
-
-| Endpoint | Form | Hook |
-|---|---|---|
-| `{dm_url}/api/billing/platforms/{platform_key}/revenue/` | (platform-scoped, no canonical) | `useGetRevenueQuery` |
-| `{dm_url}/api/billing/platforms/{platform_key}/subscribers/` | (platform-scoped, no canonical) | `useListSubscribersQuery` |
-| `{dm_url}/api/billing/platforms/{platform_key}/paywalls/` | (platform-scoped, no canonical) | `useListPaywallsQuery` |
-| `{dm_url}/api/billing/items/{item_unique_id}/subscribers/` | **Canonical (recommended)** | direct fetch (SDK hook is composite) |
-| `{dm_url}/api/billing/platforms/{platform_key}/items/{item_type}/{item_id}/subscribers/` | Composite (legacy) | `useListItemSubscribersQuery` |
-
-Cancel reuses the subscription cancel endpoint —
-canonical `{dm_url}/api/billing/items/{item_unique_id}/subscription/cancel/`
-or composite `{dm_url}/api/billing/platforms/{platform_key}/items/{item_type}/{item_id}/subscription/cancel/`
-— via `useCancelSubscriptionMutation` (which still builds the composite
-URL). It is the same endpoint the user-side `PurchasesTab` calls and is
-hard-locked to `request.user` — operators cannot cancel on behalf of
-another user through this API. See `/iblai-vibe-monetization-subscription`
-for the `portal_url` vs immediate `status: "canceled"` branch.
+Query parameters, response shapes, views and permission classes are in
+[`references/analytics-api.md`](./references/analytics-api.md). Cancel
+reuses the buyer's own cancel endpoint (`useCancelSubscriptionMutation`),
+which is locked to `request.user`; see
+`/iblai-vibe-monetization-subscription`.
 
 ## Step 2: Revenue
 
