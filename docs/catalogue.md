@@ -13,7 +13,7 @@ six data families almost every app reads or writes (the section right below).
 | [`agents/`](#agents) | Chat with agents, browse and create them, and configure every setting tab — with a screen (`iblai-vibe-*`) or headless (`iblai-api-*`). | 65 |
 | [`users/`](#users) | Profiles, custom per-user data, memories, roles and admins, invitations, notifications, onboarding. | 19 |
 | [`organizations/`](#organizations) | Org settings and custom metadata, branding, integrations and tokens, CRM. | 10 |
-| [`billing/`](#billing) | How you are charged, credits, spend caps, and which rail to charge your users on. | 6 |
+| [`billing/`](#billing) | How you are charged, credits, spend caps, and which rail to charge your users on. | 8 |
 | [`monetization/`](#monetization) | Charge your users: pay-to-enter app paywall, or per-item sales on Stripe Connect — onboard, configure, checkout, subscriptions, revenue analytics. | 7 |
 | [`analytics/`](#analytics) | Usage, users, topics, transcripts, costs, audit, reports — org-wide or per agent. | 2 |
 | [`content/`](#content) | Courses, catalog, credentials, admissions — and other LMSs. | 28 |
@@ -191,6 +191,8 @@ word ("memory", "settings", "metadata") exists at four scopes.
 | [`/iblai-vibe-billing`](../skills/billing/iblai-vibe-billing/SKILL.md) | 🖥️ ui | Add the organization-wide Billing settings surface (Credits with the plan picker (Starter, Pro, Max, Ultra) and Change Plan, add-credits,… |
 | [`/iblai-vibe-credit`](../skills/billing/iblai-vibe-credit/SKILL.md) | 🖥️ ui | Add the ibl.ai credit balance widget to your Next.js app's navbar |
 | [`/iblai-vibe-credit-exhaustion`](../skills/billing/iblai-vibe-credit-exhaustion/SKILL.md) | 🖥️ ui | Add what your Next.js app does when the organization runs out of ibl.ai credits |
+| [`/iblai-vibe-ecommerce`](../skills/billing/iblai-vibe-ecommerce/SKILL.md) | 📖 guide | The family index for ibl.ai's self-serve ecommerce, the credits journey every ibl.ai app sells through |
+| [`/iblai-vibe-plan-picker`](../skills/billing/iblai-vibe-plan-picker/SKILL.md) | 🖥️ ui | Add the ibl.ai plan picker to your Next.js app |
 | [`/iblai-vibe-pricing`](../skills/billing/iblai-vibe-pricing/SKILL.md) | 📖 guide | Decide how money works for an ibl.ai app |
 
 ## Monetization
@@ -285,4 +287,4 @@ word ("memory", "settings", "metadata") exists at four scopes.
 | [`/iblai-vibe-security-prompt-injection`](../skills/security/iblai-vibe-security-prompt-injection/SKILL.md) | 🛡️ security | Audit applications for AI prompt injection, agent security, and LLM permission boundary vulnerabilities |
 | [`/iblai-vibe-security-recon`](../skills/security/iblai-vibe-security-recon/SKILL.md) | 🛡️ security | Perform structured reconnaissance and attack surface enumeration for authorized penetration tests, CTF challenges, and bug bounty programs |
 
-Total: 169 skills.
+Total: 171 skills.

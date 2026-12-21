@@ -117,7 +117,7 @@ script, a CI job, or your own backend. [How they differ →](docs/skill-kinds.md
 | [`agents/`](skills/agents) | Chat, browse, create, and configure agents — every settings tab | 65 |
 | [`users/`](skills/users) | Profiles, custom user data, memories, roles and admins, invitations, the official apps' first-run journeys | 19 |
 | [`organizations/`](skills/organizations) | Organization settings and metadata, branding, integrations | 10 |
-| [`billing/`](skills/billing) | How you are charged, credits, spend caps, what happens when they run out, choosing a pricing rail | 6 |
+| [`billing/`](skills/billing) | How you are charged: the credits journey from sign-up to a plan (`iblai-vibe-ecommerce`), credits, the plan picker, spend caps, what happens when they run out, choosing a pricing rail | 8 |
 | [`monetization/`](skills/monetization) | Charge your users: app paywall, item sales, subscriptions, revenue | 7 |
 | [`analytics/`](skills/analytics) | Usage, users, topics, transcripts, costs, reports | 2 |
 | [`content/`](skills/content) | Courses, catalog, credentials and certificate pages, admissions, Open edX Studio, avatar video | 28 |
