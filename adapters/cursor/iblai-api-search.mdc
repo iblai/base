@@ -1,5 +1,5 @@
 ---
-description: "Discover agents and learning content in an ibl.ai organization via the platform API — faceted, paginated search over agents and the catalog (courses, programs, pathways, skills), personalized (RAG) recommendations, global/personalized agent search, and seller-facing sellable-items search; plus admin management of the recommendation prompts. Use to find, browse, or get recommended agents/content (mostly read-only; recommendation-prompt endpoints write)."
+description: "Discover agents and learning content in an ibl.ai organization via the platform API — faceted, paginated search over agents and the catalog (courses, programs, pathways, skills), personalized (RAG) recommendations, global/personalized agent search, and seller-facing sellable-items search, and the org user-directory search; plus admin management of the recommendation prompts. Use to find, browse, or get recommended agents/content (mostly read-only; recommendation-prompt endpoints write)."
 globs:
 alwaysApply: false
 ---
@@ -101,6 +101,26 @@ the token or query params). The `recommendations/` endpoint above is part of it.
   search over items that can be sold (for paywall/pricing setup). Requires an
   authenticated user **with the `CanSellItems` RBAC permission**. Query params:
   `platform_key`, `query`, item `type`, and pagination.
+
+### User search (org directory)
+
+- **GET** `https://api.iblai.app/dm/api/search/users/orgs/{org}/users/{username}/` -
+  search the org's users and their career records. `{username}` must be the
+  caller, unless the caller is an org admin. Query params: `query` (name,
+  username or email), `department_mode=true` with repeated `department` (a
+  department admin's own departments), `limit`, `offset`.
+
+Who sees what:
+
+- **Directory:** searching the org's users needs the `Ibl.Core/Users/list`
+  RBAC action (org admins hold it). Anyone else, outside `department_mode`,
+  gets only their own rows.
+- **Department mode:** a department admin sees the members of the departments
+  they administer.
+- **Fields of other users:** `user_info.email` is returned to org admins, and to
+  department admins for the members of their departments (`department_mode`);
+  `user_info.edx_data`
+  only to org admins. Both are always returned on the caller's own rows.
 
 ### Recommendation prompts (admin)
 
