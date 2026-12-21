@@ -37,9 +37,15 @@ agent chats. The UI twin is
 - **Lifecycle:** `status` walks `open` → `in_progress` → `closed`. The dedicated
   `close/` endpoint sets `status: closed`, the same as patching `status`.
 - **Conversation thread:** each ticket has `TicketMessage` replies. `sender` is the
-  numeric user id of the author (always the caller who posted it) — the requester's replies carry their `user` id,
+  numeric user id of the author (always the caller who posted it; for an API key,
+  the key's owner) — the requester's replies carry their `user` id,
   support-team replies carry the responder's id, and `null` marks a
   system-generated message.
+- **Message scope follows the caller, not `{username}`:** an org admin or an
+  org API key reads every message in the org and can reply on any of its
+  tickets; anyone else reads and replies only on tickets they raised. Naming
+  another user in the path doesn't change whose messages you reach or who the
+  reply is sent as.
 - **Prerequisite:** the agent only offers escalation while Human Support is on
   for it. On a platform that returns the `capability_*` flags (API version 4.467.0 or later),
   send `capability_human_support: true` in the agent's settings `PUT`
@@ -84,10 +90,18 @@ agent chats. The UI twin is
   }
   ```
   The server always saves the caller as `sender`; a `sender` in the body is ignored.
-- **PUT** `{u}/support-ticket-messages/{id}/` — replace a message (same fields as create).
+  A `ticket` the caller can't post on returns `400`
+  (`{"ticket": ["Invalid pk \"…\" - object does not exist."]}`), the same as an
+  id that doesn't exist. That covers another org's ticket and, unless the caller
+  is an org admin, another user's ticket. A caller who isn't an active member of
+  the org gets `403` on every route, whatever the body. `{org}` must be the
+  platform's key (what `$IBLAI_ORG` holds); any other org identifier also gets `403`.
+- **PUT** `{u}/support-ticket-messages/{id}/` — replace a message's `message`. The
+  `ticket` can't be changed after create: a `ticket` in the body is ignored.
 - **PATCH** `{u}/support-ticket-messages/{id}/` — edit a subset (e.g. `{ "message": "string" }`).
 - **DELETE** `{u}/support-ticket-messages/{id}/` — delete a message (no body). Destructive — confirm with the user first.
-- PUT, PATCH and DELETE reach only the caller's own messages.
+- PUT, PATCH and DELETE reach only messages the caller sent; anyone else's message
+  returns `404`, admins included.
 
 ## Example
 
@@ -139,5 +153,6 @@ curl -X POST \
 | `created_at`, `updated_at` | ro | ISO 8601 |
 | `resolved_at` | ro | always `null`; nothing in the API sets it |
 
-**Message object** (`TicketMessage`): `id` (ro), `ticket` (ticket id), `sender`
-(numeric user id or null for system messages), `message`, `timestamp` (ro, ISO 8601).
+**Message object** (`TicketMessage`): `id` (ro), `ticket` (ticket id; set on create,
+ro afterwards), `sender` (ro; numeric user id of the caller who posted it, or null
+for system messages), `message`, `timestamp` (ro, ISO 8601).
