@@ -1,6 +1,6 @@
 # iblai-vibe-billing
 
-> Add the organization-wide Billing settings surface (Credits with the plan picker (Starter, Pro, Max, Ultra) and Change Plan, add-credits, and auto-recharge; the workspace-wide Spend Limit; the Agent Limits table managing every agent's spend cap in one place; and User Limits, a spend limit per user across all agents plus the Default for New Users every new member gets) to your Next.js app. Use when the user mentions billing, plan, credits, auto recharge, an LLM spend limit for the workspace, an agent, or a user, or a default limit for new members. For one agent's limits see /iblai-vibe-agent-billing; for the REST contract see /iblai-api-spend-caps.
+> Add the organization-wide Billing settings surface (Credits with the plan picker (Starter, Pro, Max, Ultra) and Change Plan, add-credits, and auto-recharge; the workspace-wide Spend Limit; the Agent Limits table managing every agent's spend cap in one place; and User Limits, a spend limit per user across all agents plus the Default for New Users every new member gets) to your Next.js app. Part of /iblai-vibe-ecommerce. Use when the user mentions billing, plan, credits, auto recharge, an LLM spend limit for the workspace, an agent, or a user, or a default limit for new members. For one agent's limits see /iblai-vibe-agent-billing; for the REST contract see /iblai-api-spend-caps.
 
 # /iblai-vibe-billing
 
@@ -17,14 +17,17 @@ Limits** (a spend limit per user covering everything they spend across
 all agents, plus the **Default for New Users** each member who joins
 later gets).
 
-This is the org-wide counterpart of the per-agent Billing tab:
+It is where an admin lands in steps 6 to 8 of the credits journey
+(`/iblai-vibe-ecommerce`). This is the org-wide counterpart of the per-agent Billing tab:
 per-agent and per-user limits live in each agent's settings
 (`/iblai-vibe-agent-billing`); this surface holds the plan/credits
 management, the workspace-wide cap, and the cross-agent overview.
 
-![Billing — Credits](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/skills/billing/iblai-vibe-billing/iblai-vibe-billing.png)
+![Billing, Credits tab: a new organization on Starter after its first top-up, with Auto Recharge on](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/skills/billing/iblai-vibe-billing/iblai-vibe-billing.png)
 
-![Add Credits Modal](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/skills/billing/iblai-vibe-billing/iblai-vibe-billing-add-credits.png)
+![Add Credits with a card on file](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/skills/billing/iblai-vibe-billing/iblai-vibe-billing-add-credits.png)
+
+![Add Credits with no card yet: Continue opens Stripe's portal, the charge completes on return](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/skills/billing/iblai-vibe-billing/iblai-vibe-billing-add-credits-no-card.png)
 
 ![Manage Usage (Auto Recharge) Modal](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/skills/billing/iblai-vibe-billing/iblai-vibe-billing-manage-usage.png)
 

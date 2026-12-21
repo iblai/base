@@ -194,7 +194,9 @@
     ],
     "billing": [
       "iblai-vibe-pricing",
+      "iblai-vibe-ecommerce",
       "iblai-vibe-credit",
+      "iblai-vibe-plan-picker",
       "iblai-vibe-billing",
       "iblai-vibe-credit-exhaustion",
       "iblai-api-billing",

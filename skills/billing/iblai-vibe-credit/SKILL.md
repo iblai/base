@@ -1,6 +1,6 @@
 ---
 name: iblai-vibe-credit
-description: Add the ibl.ai credit balance widget to your Next.js app's navbar — a credit-card button whose dropdown shows the plan badge (Trial, Starter, Pro, Max, Ultra), the remaining credits and the next step, where a free-trial user picks a plan (Upgrade), an organization on a plan changes it (Change Plan), and an admin manages auto-recharge (Manage Usage) or buys credits (Add Credits), all through Stripe on the ibl.ai backend. Use when the user mentions the credit balance, credits in the navbar, upgrade, plan badge, add credits, or auto recharge. For what the app shows when credits run out see /iblai-vibe-credit-exhaustion; for the Billing page see /iblai-vibe-billing; for the REST contract see /iblai-api-billing.
+description: Add the ibl.ai credit balance widget to your Next.js app's navbar — a credit-card button whose dropdown shows the plan badge (Trial, Starter, Pro, Max, Ultra), the remaining credits and the next step, where a free-trial user picks a plan (Upgrade), an organization on a plan changes it (Change Plan), and an admin manages auto-recharge (Manage Usage) or buys credits (Add Credits), all through Stripe on the ibl.ai backend. Part of /iblai-vibe-ecommerce. Use when the user mentions the credit balance, credits in the navbar, upgrade, plan badge, add credits, or auto recharge. For the plan picker see /iblai-vibe-plan-picker; for what the app shows when credits run out see /iblai-vibe-credit-exhaustion; for the Billing page see /iblai-vibe-billing; for the REST contract see /iblai-api-billing.
 globs:
 alwaysApply: false
 metadata:
@@ -16,7 +16,11 @@ the auto-recharge status, the **plan badge** and the one action the person
 can take next. The widget is rendered by the SDK — do not build a custom
 version.
 
-![Credit Balance](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/skills/billing/iblai-vibe-credit/credit-balance.png)
+![Credit balance: an admin on the Max plan, with Change Plan, Manage Usage and Add Credits](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/skills/billing/iblai-vibe-credit/credit-balance.png)
+
+![Credit balance on the free trial: Trial badge and Upgrade](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/skills/billing/iblai-vibe-ecommerce/iblai-vibe-ecommerce-2-trial.png)
+
+The widget is steps 2, 6 and 8 of the credits journey in `/iblai-vibe-ecommerce`.
 
 | Who | Badge (in the dropdown) | Buttons in the dropdown |
 |---|---|---|
@@ -28,7 +32,7 @@ with no card on file Stripe's customer portal takes one, returns to the page,
 and the charge goes through on the way back (the widget completes it). A
 refused charge (expired card…) shows the reason with an **Update Payment
 Method** button. **Upgrade** / **Change Plan** open `UpgradePackageModal`,
-the same plan picker the 402 flow uses (`/iblai-vibe-credit-exhaustion`).
+the same plan picker the 402 flow uses (`/iblai-vibe-plan-picker`).
 
 > **Common setup (brand, conventions, env files, verification):** see [docs/skill-setup.md](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/docs/skill-setup.md).
 

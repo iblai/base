@@ -1,6 +1,6 @@
 # iblai-vibe-pricing
 
-> Decide how money works for an ibl.ai app — how your organization is charged (a free trial, then a plan — Starter, Pro, Max, Ultra — plus prepaid credits, auto-recharge, your own LLM keys, spend caps) and which of the three rails to use to charge your own users (platform credits, an app paywall on your own Stripe key, or item-level monetization via Stripe Connect). Use when the user mentions pricing, plans, charging users, paywall, subscription, credits, "how do I get paid", Stripe, spend limits, budgets, or LLM cost. For the credit widget see /iblai-vibe-credit; for what happens when credits run out see /iblai-vibe-credit-exhaustion; for the org billing page see /iblai-vibe-billing; for per-agent caps see /iblai-vibe-agent-billing; for a whole-app paywall see /iblai-vibe-monetization-app-paywall; for selling items see /iblai-vibe-monetization.
+> Decide how money works for an ibl.ai app — how your organization is charged (a free trial, then a plan — Starter, Pro, Max, Ultra — plus prepaid credits, auto-recharge, your own LLM keys, spend caps) and which of the three rails to use to charge your own users (platform credits, an app paywall on your own Stripe key, or item-level monetization via Stripe Connect). Use when the user mentions pricing, plans, charging users, paywall, subscription, credits, "how do I get paid", Stripe, spend limits, budgets, or LLM cost. For the whole credits journey (sign-up, plan, Stripe, credits) see /iblai-vibe-ecommerce; for the credit widget see /iblai-vibe-credit; for what happens when credits run out see /iblai-vibe-credit-exhaustion; for the org billing page see /iblai-vibe-billing; for per-agent caps see /iblai-vibe-agent-billing; for a whole-app paywall see /iblai-vibe-monetization-app-paywall; for selling items see /iblai-vibe-monetization.
 
 # /iblai-vibe-pricing
 
@@ -50,7 +50,7 @@ set anything).
 | Admin sees | Billing tab | `/paywall/setup`: free / one-time / monthly, then Connect with Stripe | `MonetizationTab` in Account: paywall config, prices, subscribers, revenue |
 | Needs an operator flag | `show_paywall` | none | `enable_monetization` |
 | Choose when | Your org resells ibl.ai usage to its own admins/trial users | "One app, one price, my customers" (the [`iblai/vibe-agent`](https://github.com/iblai/vibe-agent) model) | A marketplace of agents/courses with per-item prices, trials, subscriptions, and revenue reporting |
-| Skill | `/iblai-vibe-credit`, `/iblai-vibe-billing`, `/iblai-vibe-credit-exhaustion` | `/iblai-vibe-monetization-app-paywall` | `/iblai-vibe-monetization` (family index) |
+| Skill | `/iblai-vibe-ecommerce` (family index): `/iblai-vibe-credit`, `/iblai-vibe-plan-picker`, `/iblai-vibe-billing`, `/iblai-vibe-credit-exhaustion` | `/iblai-vibe-monetization-app-paywall` | `/iblai-vibe-monetization` (family index) |
 
 Decision in three questions:
 
@@ -95,6 +95,8 @@ Details of every endpoint and error code for rails B and C:
 
 ## Related skills
 
+- `/iblai-vibe-ecommerce` — rail A's family index: the journey from sign-up to added credits
+- `/iblai-vibe-plan-picker` — the plan picker (Starter, Pro, Max, Ultra) and the Stripe round trip
 - `/iblai-vibe-credit` — the navbar credit widget (rail A)
 - `/iblai-vibe-billing` — org Billing page: plan, credits, spend limits, agent limits
 - `/iblai-vibe-credit-exhaustion` — what the app shows when credits run out; the free-trial gate; an embedded OS agent handing it to the page
