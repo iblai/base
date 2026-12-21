@@ -3,6 +3,16 @@
 All notable changes to the [vibe](https://github.com/iblai/base) toolkit.
 
 
+## [2.36.0] - 2026-12-21
+
+### Added
+
+- ecommerce hub (`iblai-vibe-ecommerce`) and the plan picker (`iblai-vibe-plan-picker`)
+
+### Fixed
+
+- drop a customer's sign-in button from the ecommerce sign-up screenshot
+
 ## [2.35.0] - 2026-12-18
 
 ### Added
