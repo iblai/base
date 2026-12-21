@@ -269,8 +269,7 @@ download. Agent/course scoping is optional — it only applies to agent reports
     "mentor": "uuid — agent (mentor) reports only",
     "course_id": "string — course reports only",
     "usergroup_ids": [1, 2],
-    "source": "string — host the report is requested from",
-    "query": "string — advanced SQL-like query, report permitting"
+    "source": "string — host the report is requested from"
   }
   ```
 
