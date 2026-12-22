@@ -185,7 +185,9 @@ users, checking who can take what, or curating the skills/roles graph.
   ```json
   { "id": "number (update only)", "name": "string", "slug": "string", "platform_key": "string|null", "data": "object" }
   ```
-- **POST** `/api/catalog/skills/public/` — create a skill, open to any user (config-gated; names lowercased/trimmed): `{ "name": "string", "slug": "string", "data": "object" }`.
+- **POST** `/api/catalog/skills/public/` — submit a skill, open to any user with a platform-scoped token (config-gated; `name`/`slug` lowercased and trimmed, max 255 chars): `{ "name": "string", "slug": "string|null", "data": "object|null" }`. Other body fields (`id`, …) are ignored; a `platform_key` naming another platform is refused (`403`).
+  - Saved on the **token's platform** (service accounts: global). Returns `201` created; `200` updated (only when public updates are enabled, and only that platform's own skill); `400` if the name is already a global skill or exists on your platform; `403` if the token has no platform or `platform_key` names another one; `404` if public create is disabled.
+  - In desired/reported saves, a plain name (or `{"name": …}` with no `platform_key`) matches a global skill first, then one on the token's platform; another platform's skill is never matched. Resource `skills` names match the same way, on the resource's platform.
 - **POST** `/api/catalog/skills/desired/` — set a user's desired skills (refer to skills by `id`):
   ```json
   { "user_id": "number", "username": "string", "skills": [{ "id": "number" }], "data": "object" }
@@ -198,7 +200,9 @@ users, checking who can take what, or curating the skills/roles graph.
   ```json
   { "id": "number (update only)", "name": "string", "slug": "string", "platform_key": "string", "data": "object" }
   ```
-- **POST** `/api/catalog/roles/public/` — create a role, open to any user (config-gated; names lowercased/trimmed): `{ "name": "string", "slug": "string", "data": "object" }`.
+- **POST** `/api/catalog/roles/public/` — submit a role, open to any user with a platform-scoped token (config-gated; `name`/`slug` lowercased and trimmed, max 255 chars): `{ "name": "string", "slug": "string|null", "data": "object|null" }`. Other body fields (`id`, …) are ignored; a `platform_key` naming another platform is refused (`403`).
+  - Saved on the **token's platform** (service accounts: global). Returns `201` created; `200` updated (only when public updates are enabled, and only that platform's own role); `400` if the name is already a global role or exists on your platform; `403` if the token has no platform or `platform_key` names another one; `404` if public create is disabled.
+  - In desired/reported saves, a plain name (or `{"name": …}` with no `platform_key`) matches a global role first, then one on the token's platform; another platform's role is never matched.
 - **POST** `/api/catalog/roles/desired/` — set a user's desired roles: `{ "user_id": "number", "roles": ["string"|{ "id": "number" }], "data": "object" }`.
 - **POST** `/api/catalog/roles/reported/` — set a user's reported roles (same shape as desired).
 
