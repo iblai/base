@@ -39,7 +39,9 @@ app of your own. The whole journey, step by step, with the REST calls:
 
 A **channel account** belongs to the organization, not to one agent: a
 Telegram bot, a WhatsApp Business account, a Teams or Slack app, a Twilio
-account. One account answers for one agent at a time. The page lists each
+account. A Telegram, Teams or Slack account answers for one agent; a WhatsApp
+or Twilio account can serve several, each agent with its own number. The page
+lists each
 with its channel and **Verified** or **Not Verified**; the switch in the
 banner, **Channels for All Agents**, stops every agent answering on its
 channels (accounts and each agent's settings are kept). The pencil edits an
@@ -85,11 +87,22 @@ until one is connected), **Who Can Message**, a gear and a switch. A notice
 replaces the table's meaning when a wider switch is off: "Channels are off for
 your organization…" or "Channels are off on this platform…".
 
-**Turning a channel on** that has no account yet opens **Connect {channel}**:
-pick the **Channel Account** (or add one), enter the **Phone Number ID**
-(WhatsApp) or **Phone Number** with its country code (Twilio SMS), and choose
-**Who Can Message this Agent**. An account another agent uses is refused
-("… already connected to another agent. Add a new one for this agent.").
+**Turning a channel on** depends on the organization's accounts for it:
+
+- **None**: **Add Channel Account** opens for that channel. Once it is
+  saved and Verified, Telegram, Teams and Slack connect; WhatsApp and Twilio
+  SMS go on to **Connect {channel}**.
+- **One Verified Telegram, Teams or Slack account**: the channel connects at
+  once as **Users in Your Organization**. The gear changes who can message.
+- **WhatsApp or Twilio SMS, or several accounts**: **Connect {channel}**
+  opens: pick the **Channel Account**, enter the **Phone Number ID**
+  (WhatsApp) or **Phone Number** with its country code (Twilio SMS), and
+  choose **Who Can Message this Agent**.
+- **One account that is Not Verified**: its edit form opens to fix it
+  first.
+
+A Telegram, Teams or Slack account another agent uses is refused ("…
+already connected to another agent. Add a new one for this agent.").
 
 ![Connect WhatsApp: Channel Account, Phone Number ID, Who Can Message this Agent](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/skills/agents/iblai-vibe-agent-channels/iblai-vibe-agent-channels-2-connect.png)
 
@@ -128,7 +141,8 @@ before it removes someone.
 
 **Link Requests** lists the codes the agent sent, filtered by **Status**:
 Waiting (with "Expires in …" and **Dismiss**), Linked, Dismissed, Expired.
-Codes last one hour; a user whose code ran out messages the agent again.
+Codes last one hour, and a sender gets at most one code an hour: messages
+in between get no reply. Once it ran out, the user messages the agent again.
 
 ![Link Requests: one code Waiting, expiring in 41 minutes](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/skills/agents/iblai-vibe-agent-channels/iblai-vibe-agent-channels-5-link-requests.png)
 
@@ -291,6 +305,18 @@ const chatConfig: ChatConfig = {
 `showChannelLinks` is off by default. Without `openConnectedApps` the popup
 says "enter it under Channels in your profile" instead of linking there.
 
+The **+** menu stays disabled until the app reports the agent's permissions
+loaded. If the page doesn't call it yet, add `useAgentChatPermissions`
+(vibe-starter ships it in `lib/iblai/use-agent-chat-permissions.ts`; other
+apps copy it from `/iblai-vibe-workflow`) after `tenantKey`, `mentorId` and
+`username` are known:
+
+```tsx
+import { useAgentChatPermissions } from "@/lib/iblai/use-agent-chat-permissions";
+
+useAgentChatPermissions(tenantKey, mentorId || undefined, username);
+```
+
 ### Step 6: Customize Labels (Optional)
 
 The text comes from the SDK's catalogue: `agentChannelsTab.*`,
@@ -310,11 +336,54 @@ get_api_query_info("useListAgentChannelLinksQuery")
 
 ### Step 8: Verify
 
-1. `pnpm build` and `pnpm test` pass.
+Run `/iblai-vibe-ops-test` before telling the user the work is ready, and give
+every page, control and state this skill added its own checkpoint — one Playwright
+test titled `<ID> · …` in `e2e/journeys/`, listed in `e2e/coverage.json`;
+`pnpm e2e:coverage` must pass. In vibe-starter, `pnpm test` fails until each
+new page is visited by a journey:
+
+```ts
+// e2e/journeys/channels.journey.spec.ts
+import { type Page } from '@playwright/test';
+import { appHost, test, expect } from './helpers';
+
+const agentId = process.env.E2E_AGENT_ID || process.env.NEXT_PUBLIC_DEFAULT_AGENT_ID;
+
+async function open(page: Page, path: string) {
+  await page.goto(`${appHost}${path}`);
+  await expect(page).toHaveURL((url) => url.pathname === path, { timeout: 15_000 });
+}
+
+test.describe('channels journey', () => {
+  test('C1 · /admin/channels lists the channel accounts', async ({ page }) => {
+    await open(page, '/admin/channels');
+    await expect(page.getByTestId('channel-bots-tab')).toBeVisible({ timeout: 30_000 });
+  });
+
+  test("C2 · the agent's Channels tab shows the channels", async ({ page }) => {
+    test.skip(!agentId, 'set E2E_AGENT_ID in e2e/.env.development');
+    await open(page, `/agents/${agentId}/channels`);
+    await expect(page.getByTestId('agent-channels-tab')).toBeVisible({ timeout: 30_000 });
+  });
+
+  test('C3 · /profile/channels offers Link Account', async ({ page }) => {
+    await open(page, '/profile/channels');
+    await expect(page.getByTestId('connected-apps-link-open')).toBeVisible({ timeout: 30_000 });
+  });
+});
+```
+
+Add the journey to `e2e/coverage.json` (`"spec": "journeys/channels.journey.spec.ts"`,
+the three `page.tsx` paths in `sourceFiles`, checkpoints C1–C3, and the
+`summary` totals), one row per checkpoint in `e2e/COVERAGE.md`, and put a
+real agent UUID in `e2e/.env.development` as `E2E_AGENT_ID`. Then:
+
+1. `pnpm build`, `pnpm test` and `pnpm e2e:coverage` pass.
 2. Touch test as `/iblai-vibe-ops-test` says, signed in as an org admin:
    open `/admin/channels`, add a Telegram account with a bot token from
-   @BotFather (it shows **Verified**); open `/agents/<uuid>/channels`, turn
-   Telegram on with that account. Message the bot from Telegram: it replies
+   @BotFather (it shows **Verified**); open `/agents/<uuid>/channels` and turn
+   Telegram on: with that one account it connects at once as **Users in Your
+   Organization**. Message the bot from Telegram: it replies
    with a code. Enter it at `/profile/channels`, confirm, and message again:
    the agent answers. Open the chat's **+** › **Channels** › **Telegram**.
    Read the console; check the phone width.
@@ -381,7 +450,9 @@ Bodies, statuses and every field:
   `/channel-routing/#action` (connect, change the account or address, choose
   Anyone) and `/channel-credentials/#list` / `#create`. Without it every
   control shows and the server refuses what the user may not do.
-- **One account, one agent**: give each agent its own bot or number.
+- **Accounts and agents**: a Telegram, Teams or Slack account serves one
+  agent, so give each agent its own bot. WhatsApp and Twilio accounts can be
+  shared, each agent with its own number.
 - **Anyone means guests**: it turns on chat without signing in for the agent
   everywhere it is shared, not only on that channel.
 - **The reference app**: the ibl.ai OS mounts the same three surfaces

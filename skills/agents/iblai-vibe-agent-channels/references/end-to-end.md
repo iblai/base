@@ -6,9 +6,11 @@ an agent answering, and the REST contract under every screen. The screens
 are in [SKILL.md](../SKILL.md); this page is what happens behind them.
 
 Every call goes to the DM API (`https://api.iblai.app/dm` on hosted ibl.ai)
-with `Authorization: Token <dm_token>` (the signed-in user, as the SDK sends
-it) or `Api-Token <IBLAI_API_KEY>` (server side), and the `iblai-org: <org>`
-header. Lists answer `{count, next_page, previous_page, results}`, where
+with the `iblai-org: <org>` header and `Authorization: Token <dm_token>` (the
+signed-in user, as the SDK sends it). A server can send `Api-Token
+<IBLAI_API_KEY>` instead, except to link an account: `POST
+/v1/channels/identities` and `…/identities/preview` answer `403` to an
+`Api-Token`, because the link belongs to the signed-in user. Lists answer `{count, next_page, previous_page, results}`, where
 `next_page` and `previous_page` are page numbers (`?page=`, `?page_size=`,
 50 by default).
 
@@ -18,9 +20,9 @@ header. Lists answer `{count, next_page, previous_page, results}`, where
 |---|---|---|---|---|
 | 1 | Admin | Telegram, @BotFather | `/newbot`, a name, a username ending in `bot`; BotFather sends a token like `123456:ABC-DEF…` | — |
 | 2 | Admin | Organization › Channels › **Add Channel Account** | Channel **Telegram**, a **Name**, the token in **Access Token**; Save checks it with Telegram | `POST /v1/channels/credentials` `{channel:"telegram", label, value:{botToken}}` → `201`, `verified` |
-| 3 | Admin | The agent's **Channels** tab | Telegram's switch opens **Connect Telegram**: the account, who can message | `POST /v1/agents/{agent_id}/channels` `{channel:"telegram", credential_id, dm_policy}` |
+| 3 | Admin | The agent's **Channels** tab | Telegram's switch connects at once with the organization's one Verified Telegram account, as **Users in Your Organization**; the gear changes who can message. With several accounts it opens **Connect Telegram** to pick one | `POST /v1/agents/{agent_id}/channels` `{channel:"telegram", credential_id}` (no `dm_policy`: the default `pairing` applies) |
 | 4 | — | Platform | Registers the bot's webhook with Telegram (nothing to paste) | — |
-| 5 | User | Telegram, the bot | Sends any message. Not linked yet, so the agent answers with a code | creates a link request (`pending`, one hour) |
+| 5 | User | Telegram, the bot | Sends any message. Not linked yet, so the agent answers with a code. A sender gets at most one code an hour: messages in between get no reply | creates a link request (`pending`, one hour) |
 | 6 | User | Your app › **Channels** › **Link Account** | Types the code; the app shows which account and agent it links | `POST /v1/channels/identities/preview` `{code}` → `{channel, external_id, agent_id, agent_name}` |
 | 7 | User | **Link Your Telegram Account?** › **Link Account** | The Telegram account is now this user | `POST /v1/channels/identities` `{code}` → `201` |
 | 8 | User | Telegram | Sends the message again; the agent answers, knowing who is writing. `/new` starts a new conversation | — |
@@ -37,7 +39,7 @@ is why choosing it turns on the agent's **Allow Chat Without Signing In**.
 | 1 | Admin, Meta for Developers | An app with the WhatsApp product; a **system user access token** (the temporary one on API Setup stops after a day); the **App Secret** (App Settings › Basic); the **WhatsApp Business Account ID** (WhatsApp › API Setup) | — |
 | 2 | Admin, **Add Channel Account** | Business Account ID, Access Token, App Secret; optional **Advanced** › Reengagement Template, Template Language | `POST /v1/channels/credentials` `{channel:"whatsapp", label, value:{businessAccountId, accessToken, appSecret}}` |
 | 3 | Admin, **One More Step** / **Copy to WhatsApp** | Paste the **Webhook URL** into Callback URL and the **Verify Token** into Verify token in the app's WhatsApp webhook settings; subscribe to `messages`. Saving also subscribes the app to the business account | — |
-| 4 | Admin, the agent's tab | **Connect WhatsApp** with one of the account's **Phone Number IDs** (digits) | `POST /v1/agents/{agent_id}/channels` `{channel:"whatsapp", credential_id, address:"<phone number id>", dm_policy}` |
+| 4 | Admin, the agent's tab | The switch opens **Connect WhatsApp** (a number is always needed): one of the account's **Phone Number IDs** (digits), who can message. Several agents can share the account, each with its own number | `POST /v1/agents/{agent_id}/channels` `{channel:"whatsapp", credential_id, address:"<phone number id>", dm_policy}` |
 | 5–8 | User | As Telegram: message the number, get a code, link, chat | as above |
 
 When the user last wrote more than 24 hours ago, the **Reengagement
@@ -79,6 +81,9 @@ auto_email`); unlinked, it links again by itself on their next message.
 `effective_dm_policy` is `pairing` while `dm_policy` is `open` and the agent
 does not allow anonymous users. The tab then says so: "This agent no longer
 allows chat without signing in, so users must link their account first."
+Over REST, sending `open` is a `400` until the agent allows anonymous chat
+(the tab asks to turn that on first), and `transport: "claw"` refuses
+`pairing`: pick `allowlist` or `open` for it.
 
 ## 5. What stops an agent answering
 
@@ -123,14 +128,14 @@ Account** and save, which checks it again.
 | Method and path | Body / query | Answers |
 |---|---|---|
 | `GET /v1/agents/{agent_id}/channels` | date window | the agent's channels |
-| `POST /v1/agents/{agent_id}/channels` | `{channel, credential_id, address?, enabled?, dm_policy?, transport?}` | `201`; `400` when the account is taken or the address is refused |
+| `POST /v1/agents/{agent_id}/channels` | `{channel, credential_id, address?, enabled?, dm_policy?, transport?}`; `dm_policy` defaults to `pairing` | `201`; `400` when a Telegram, Teams or Slack account is taken, the address is refused, `dm_policy` is `open` while the agent does not allow anonymous chat, or `transport` is `claw` with `pairing` |
 | `GET /v1/agents/{agent_id}/channels/{channel}` | — | one channel |
 | `PATCH /v1/agents/{agent_id}/channels/{channel}` | only what changed (an empty body is a `400`) | the channel |
 | `DELETE /v1/agents/{agent_id}/channels/{channel}` | — | `204`; deletes its allowed users, link requests and conversations |
 | `GET …/channels/{channel}/allow-entries` | date window | Allowed Users |
 | `POST …/channels/{channel}/allow-entries` | `{external_id}` | `201`; `400` when the ID is not in the channel's form |
 | `DELETE …/allow-entries/{entry_id}` | — | `204` |
-| `GET …/channels/{channel}/pairings` | `?status=pending,redeemed,dismissed,expired` | Link Requests |
+| `GET …/channels/{channel}/pairings` | `?status=` one of `pending` (the default), `redeemed`, `dismissed`, `expired`; there is no "all" | Link Requests |
 | `DELETE …/pairings/{pairing_id}` | — | `204`; `409` when already used or expired |
 | `GET /v1/agents/{agent_id}/channels/links` | — | the signed-in user's chat links |
 
@@ -151,13 +156,14 @@ Number ID and Twilio SMS its number.
 
 ### The signed-in user
 
-These also take the `iblai-user: <username>` header.
+These also take the `iblai-user: <username>` header. Linking (`preview` and
+`POST`) needs the user's own session token; an `Api-Token` gets `403`.
 
 | Method and path | Body / query | Answers |
 |---|---|---|
 | `GET /v1/channels/identities` | `?channel=`, date window | linked accounts |
-| `POST /v1/channels/identities/preview` | `{code}` | `{channel, external_id, agent_id, agent_name}`; `400` bad or expired code; `429` too many tries |
-| `POST /v1/channels/identities` | `{code}` | `201` linked account; `400`, `403`, `429` |
+| `POST /v1/channels/identities/preview` | `{code}` (session token only) | `{channel, external_id, agent_id, agent_name}`; `400` bad or expired code; `403` with an `Api-Token`; `429` too many tries |
+| `POST /v1/channels/identities` | `{code}` (session token only) | `201` linked account; `400`, `403`, `429` |
 | `DELETE /v1/channels/identities/{identity_id}` | — | `204` |
 
 `ChannelIdentity`: `identity_id`, `channel`, `external_id`, `linked_via`
@@ -193,7 +199,7 @@ check with the provider can outlast the request). Lazy forms
 |---|---|
 | Account stays **Not Verified** | `verification_error`; Teams' Tenant ID is the directory ID (a GUID, not a URL); Slack needs `chat:write`; WhatsApp's App Secret is 32 hex characters |
 | The bot never answers | The row's switch, **All Channels**, **Channels for All Agents**, the account's status; on WhatsApp, Teams, Slack and Twilio the Webhook URL pasted on the provider's side |
-| "… already connected to another agent" | One account per agent: add another bot or number |
-| The user never gets a code | **Only Users You Allow** without them on the list |
-| "This code didn't work" | Codes last an hour and belong to one organization: message the agent again |
+| "… already connected to another agent" | A Telegram, Teams or Slack account serves one agent: add another bot. WhatsApp and Twilio accounts can be shared, each agent with its own number |
+| The user never gets a code | **Only Users You Allow** without them on the list; or a code was already sent in the last hour (one per sender an hour) |
+| "This code didn't work" | Codes last an hour and belong to one organization: message the agent again once the hour since the last code is up |
 | No **Channels** row in the chat | `showChannelLinks` not passed, signed out, an embed or project page, or no channel with a link for this user |
