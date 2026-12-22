@@ -3,6 +3,12 @@
 All notable changes to the [vibe](https://github.com/iblai/base) toolkit.
 
 
+## [2.37.0] - 2026-12-22
+
+### Added
+
+- agent channels (Telegram, WhatsApp, Teams, Slack, SMS) (#347)
+
 ## [2.36.0] - 2026-12-21
 
 ### Added
