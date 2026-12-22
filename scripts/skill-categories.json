@@ -123,6 +123,7 @@
       "iblai-vibe-agent-memory",
       "iblai-vibe-agent-privacy",
       "iblai-vibe-agent-approvals",
+      "iblai-vibe-agent-channels",
       "iblai-vibe-agent-prompt",
       "iblai-vibe-agent-safety",
       "iblai-vibe-agent-sandbox",

@@ -85,6 +85,16 @@
       "goal": "let admins choose which actions the agent may take without asking",
       "expectAny": ["iblai-vibe-agent-approvals"],
       "forbid": ["iblai-vibe-agent-access"]
+    },
+    {
+      "goal": "let users chat with our agent from Telegram and WhatsApp",
+      "expectAny": ["iblai-vibe-agent-channels"],
+      "forbid": ["iblai-vibe-agent-embed"]
+    },
+    {
+      "goal": "users need to link their Telegram account with the code the bot sends them",
+      "expectAny": ["iblai-vibe-agent-channels"],
+      "forbid": ["iblai-vibe-profile"]
     }
   ]
 }
