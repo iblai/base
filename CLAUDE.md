@@ -42,6 +42,7 @@ macOS, Windows, iOS, and Android — in about twenty minutes.
 | "iOS", "Android", "Mac", "Windows", "Surface", "Linux", "App Store" | `/iblai-vibe-ops-build`, `/iblai-vibe-ops-release`, `/iblai-vibe-windows-msix` |
 | "code mode", "let the agent edit my files / run commands", "opencode", "Code from my phone" | `/iblai-vibe-os-agent-code-mode` (needs the Tauri shell from `/iblai-vibe-ops-build`) |
 | "approvals", "human in the loop", "ask before the agent runs a command", "Allow / Deny", "Ask Me", "Automatic" | `/iblai-vibe-agent-approvals` — the SDK chat pauses for Allow / Always Allow / Deny (or a question) before the agent acts (files, commands, web search, connected apps and its other tools); `AgentApprovalsTab` sets Ask Me or Automatic, whether users may choose Automatic, and the actions allowed without asking. Needs approvals on for the organization |
+| "channels", "Telegram bot", "WhatsApp", "Teams / Slack bot", "SMS", "message the agent from my phone", "link my account" | `/iblai-vibe-agent-channels` — the organization's channel accounts (`ChannelsTab`), the agent's Channels tab (`AgentChannelsTab`: which channels, which account, who can message, Allowed Users, Link Requests), the user's linked accounts (`ConnectedAppsTab`, a one-hour code) and the chat's **+** › Channels; needs `@iblai/iblai-js` 4.11.0 |
 | "Cowork", "computer use", "let the agent use my screen / click and type for me", "Accessibility / Screen Recording permission", "record a skill" | `/iblai-vibe-os-agent-cowork` — the SDK chat's Cowork pill, its consent and macOS setup (needs the Tauri shell from `/iblai-vibe-ops-build`) |
 | "workflow", "multi-step agent", "branch / loop an agent", "route / classify a request", "chain agents", "state variables" | `/iblai-vibe-workflow` — `WorkflowsList` + `WorkflowEditor` from `/web-containers/next`; the list is organization-wide, opened from an agent |
 | "sandbox", "run code", "virtual machine", "what can the agent reach", "give the agent an API key" | `/iblai-vibe-agent-sandbox` (pick the kind) → `/iblai-vibe-agent-virtual-machine` (one agent's egress, network, environment variables), `/iblai-vibe-virtual-machine` (the org's networks + environment variables) |
@@ -150,7 +151,7 @@ links its headless twin, the `iblai-api-*` skill for the same data).
 | 1 | Sign-in, session, org resolution | `AuthProvider`, `TenantProvider`, `SsoLogin`, `useUserData`, `useIsAdmin` | `/iblai-vibe-auth` (starter) |
 | 2 | Home that chats with the app's agent | `Chat` (`/next`), `AppSidebar`, `NavBar` | `/iblai-vibe-agent-chat` (starter `/`) |
 | 3 | Find / pick agents | `AgentSearch` | `/iblai-vibe-agent-search` (starter `/agents`) |
-| 4 ★ | Create + configure an agent | `CreateAgentForm` (fields per the person's permissions), server route; `AgentSettingsProvider` + `AgentSettingsTab` (+25 tabs) | `/iblai-vibe-agent-create`, `/iblai-vibe-agent-setting`, `/iblai-vibe-agent` |
+| 4 ★ | Create + configure an agent | `CreateAgentForm` (fields per the person's permissions), server route; `AgentSettingsProvider` + `AgentSettingsTab` (+26 tabs) | `/iblai-vibe-agent-create`, `/iblai-vibe-agent-setting`, `/iblai-vibe-agent` |
 | 5 ★ | The user's own profile | `Profile`, `UserProfileDropdown`, `useGetUserMetadataQuery` | `/iblai-vibe-profile` (starter) |
 | 6 ★ | Custom per-user data | `useGetUserPlatformMetadataQuery`, `useUpdateUserPlatformMetadataMutation` | `/iblai-vibe-user-metadata` (starter) |
 | 7 ★ | Org settings + custom org data | `Account` → `OrganizationTab`; `useGetTenantMetadataQuery`, `useUpdateTenantMetadataMutation` | `/iblai-vibe-org-metadata`, `/iblai-vibe-account` (starter) |
@@ -298,7 +299,7 @@ feature template (`templates/skill-template-feature.md`), and ≤ 400 lines.
 | `/iblai-vibe-agent-search` | Agent browser (starred, featured, custom, all) |
 | `/iblai-vibe-agent-create` ★ | Create an agent from the app (the SDK's Create Agent form, showing only the fields each person may set; server route + setup screen) |
 | `/iblai-vibe-agent-setting` ★ | Agent identity, visibility, copy, delete |
-| `/iblai-vibe-agent` | Family index for all 26 agent settings tabs |
+| `/iblai-vibe-agent` | Family index for all 27 agent settings tabs |
 | `/iblai-vibe-profile` ★ | Profile dropdown + settings page |
 | `/iblai-vibe-user-metadata` ★ | Custom per-user data on the platform |
 | `/iblai-vibe-account` | Account/org settings page (Organization, Management, Invites, Onboarding, Apps, API, Secrets, Network, Billing, Memory, Advanced) |
@@ -325,7 +326,7 @@ feature template (`templates/skill-template-feature.md`), and ≤ 400 lines.
 | `/iblai-vibe-api` | REST without a component: server route + `Api-Token`; map to the `iblai-api-*` twin |
 
 **Tier 2 — agent configuration** (after you have an agent): `/iblai-vibe-agent`
-indexes the 26 tabs — `access`, `analytics`, `api`, `approvals`, `audit`, `billing`, `dataset`,
+indexes the 27 tabs — `access`, `analytics`, `api`, `approvals`, `audit`, `billing`, `channels`, `dataset`,
 `disclaimer`, `embed`, `evals`, `grader`, `history`, `llm`, `lti`, `mcp`,
 `memory`, `privacy`, `prompt`, `safety`, `sandbox`, `screenshare`, `setting`, `skills`,
 `support`, `task`, `voice` — each `/iblai-vibe-agent-<tab>`. There is no Tools tab

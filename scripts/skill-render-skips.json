@@ -4,6 +4,10 @@
     "targets": ["app/(app)/layout.tsx", "components/navbar/nav-bar.tsx"],
     "reason": "partial edits to vibe-starter's layout and navbar (the imports plus the lines to add around existing code), not compilable modules; the provider itself is an overlay asset, and the full edit was built in vibe-starter"
   },
+  "iblai-vibe-agent-channels": {
+    "all": true,
+    "reason": "SDK pin gap: AgentChannelsTab, ChannelsTab, ConnectedAppsTab, Chat's showChannelLinks and ChatConfig.openConnectedApps first ship in @iblai/iblai-js 4.11.0, and vibe-starter still pins an older release (the skill tells builders to run /iblai-vibe-ops-upgrade). The three page fences and the menu and chat edits were built and typechecked in a vibe-starter copy on 4.11.0. Drop this entry when the starter moves to 4.11.0 or later"
+  },
   "iblai-vibe-agent-chat": {
     "targets": ["store/index.ts"],
     "reason": "partial store-wiring fragment (imports + bare reducer map to merge into an existing store), not a compilable module"
