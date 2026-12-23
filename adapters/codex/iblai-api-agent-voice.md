@@ -106,7 +106,10 @@ settings PUT — see `/iblai-api-agent-setting`.
   the tool.
   `azure_foundry` runs call speech on Azure AI Speech through the
   organization's Azure AI Foundry key. A provider the organization has no
-  key for is not an error: the call falls back to one it can reach.
+  key for is not an error: the call falls back to one it can reach. While
+  either provider is `azure_foundry`, `language` must be a language Azure AI
+  Speech has a locale for (for example `en`, `es`, `fr`) or a full locale
+  such as `fa-IR`; any other value is a `400` on `language`.
 - **PATCH** `…/call-configurations/{id}/` — change any of the fields above
   (send only the changed keys).
 - **PUT** `…/call-configurations/{id}/` — replace the row (send `mentor` too).
