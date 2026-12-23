@@ -64,7 +64,7 @@ claude mcp add iblai-agent-chat --transport http https://asgi.data.iblai.app/mcp
 
 ## Available Tools
 
-### `get_mentor_response`
+### `get_response`
 
 Send a prompt to the configured agent and receive its reply. The tool keeps the conversation: pass the `session_id` from a reply to ask a follow-up, and the agent sees the earlier turns.
 
@@ -78,13 +78,13 @@ Send a prompt to the configured agent and receive its reply. The tool keeps the 
 
 ```
 User: "What are the key concepts in machine learning?"
-Tool Call: get_mentor_response(prompt="What are the key concepts in machine learning?")
+Tool Call: get_response(prompt="What are the key concepts in machine learning?")
 Response: "Machine learning encompasses several key concepts...
 
 session_id: SESSION_ID"
 
 User: "Which of those matters most for a beginner?"
-Tool Call: get_mentor_response(prompt="Which of those matters most for a beginner?", session_id="SESSION_ID")
+Tool Call: get_response(prompt="Which of those matters most for a beginner?", session_id="SESSION_ID")
 Response: "For a beginner, start with supervised learning...
 
 session_id: SESSION_ID"
