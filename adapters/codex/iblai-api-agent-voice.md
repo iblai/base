@@ -90,8 +90,8 @@ settings PUT — see `/iblai-api-agent-setting`.
     "mode": "realtime | inference",
     "language": "string (e.g. \"en\", max 10)",
     "llm_provider": "openai | google | azure_openai | iblai",
-    "tts_provider": "openai | google | elevenlabs | azure_openai",
-    "stt_provider": "openai | google | deepgram | cartesia | azure_openai",
+    "tts_provider": "openai | google | elevenlabs | azure_openai | azure_foundry",
+    "stt_provider": "openai | google | deepgram | cartesia | azure_openai | azure_foundry",
     "openai_voice_id": "number | null",
     "google_voice_id": "number | null",
     "use_function_calling_for_rag": "boolean (default false; see below)",
@@ -104,6 +104,12 @@ settings PUT — see `/iblai-api-agent-setting`.
   agent's documents: `true` looks them up through a tool only when it needs
   to, `false` searches them before every reply. `realtime` calls always use
   the tool.
+  `azure_foundry` runs call speech on Azure AI Speech through the
+  organization's Azure AI Foundry key. A provider the organization has no
+  key for is not an error: the call falls back to one it can reach. While
+  either provider is `azure_foundry`, `language` must be a language Azure AI
+  Speech has a locale for (for example `en`, `es`, `fr`) or a full locale
+  such as `fa-IR`; any other value is a `400` on `language`.
 - **PATCH** `…/call-configurations/{id}/` — change any of the fields above
   (send only the changed keys).
 - **PUT** `…/call-configurations/{id}/` — replace the row (send `mentor` too).
