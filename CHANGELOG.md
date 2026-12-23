@@ -3,6 +3,12 @@
 All notable changes to the [vibe](https://github.com/iblai/base) toolkit.
 
 
+## [2.37.1] - 2026-12-23
+
+### Documentation
+
+- the agent-chat MCP tool is get_response
+
 ## [2.37.0] - 2026-12-22
 
 ### Added
