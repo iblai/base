@@ -126,9 +126,14 @@ export default async function CertificatePage({ params }: Props) {
 }
 ```
 
-The public lookup answers `{ entityId, issuedOn, recipient: { name }, course:
-{ name, course_id } | null, program, credentialDetails: { name_override,
-signatories, issuerDetails } }`. The org logo URL is an image anyone can load.
+The public lookup answers `{ entityId, issuedOn, expires, recipient: { name },
+course: { name, course_id } | null, program, credentialDetails: { name,
+name_override, iconImage, thumbnailImage, signatories, issuerDetails } }`.
+`expires` is `null` for a certificate that never expires; an expired one still
+answers, with `expires` in the past. The org logo URL is an image anyone can
+load; a certificate's picture is too when it was stored as a public image
+asset's file link (see the lasting-picture note in
+[iblai-api-credential](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/skills/content/iblai-api-credential/SKILL.md)).
 
 Then let signed-out visitors in. In `providers/iblai-providers.tsx`, add the
 route to `PUBLIC_ROUTES`, which keeps `AuthProvider` from sending visitors to
@@ -273,8 +278,9 @@ export const revokeCertificate = (assertionId: string, reason: string, holder?: 
 
 Issuing and revoking are outward-facing: confirm with the admin before each
 call. To issue to many users at once, POST `{ users: [...], course }` to
-`…/<credential>/assertions/bulk/`, which answers `{ issued, skipped }`; the
-rest of the contract (creating certificates, programs, assignments, imports)
+`…/<credential>/assertions/bulk/` (or `emails: [...]` instead of, or beside,
+`users`), which answers `{ issued, skipped, pending }`; the rest of the
+contract (creating certificates, programs, assignments, imports)
 is in [iblai-api-credential](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/skills/content/iblai-api-credential/SKILL.md).
 
 ## What the page does
@@ -290,7 +296,7 @@ is in [iblai-api-credential](https://raw.githubusercontent.com/iblai/vibe/refs/h
 | Symptom | Cause | Fix |
 |---|---|---|
 | Issue answers 400 "already been issued" | One active copy per user per course | Revoke the old copy first, or use bulk, which lists it in `skipped` |
-| Issue refuses an email address | `recipient.identity` must be a username | Find it with `GET {dm}/api/core/platform/users/?platform_key=<org>&query=<text>` (`results[].username`) |
+| Issuing to an email address answers 202, not 201 | No member of the organization uses that address yet (`recipient: { type: "email", identity }`), so the issue is held | It is issued when that address joins; list or cancel waiting ones at `{dm}/v1/credentials/<credential>/pending-assertions` |
 | Deleting a certificate answers 409 | Users still hold active copies | Revoke them; revoked copies don't block it |
 | The page reads "Certificate of Achievement" but the profile card shows the certificate's name | The page prints the display title (`name_override`), which the documented create and update bodies don't set | Expected today; name the certificate so either reads well |
 | Signed-out visitors bounce to sign-in | The route is missing from `PUBLIC_ROUTES`, or a provider still runs on it | Apply both edits in Step 2 |
