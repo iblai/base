@@ -27,7 +27,8 @@ which skills an agent has assigned, and manage the catalog itself (create / edit
 
 - **GET** `https://api.iblai.app/dm/api/ai-mentor/orgs/{org}/agent-skills/` — the organization's skill catalog. Query: `enabled`, `search` (name/slug), `limit`, `offset`.
 - **GET** `https://api.iblai.app/dm/api/ai-mentor/orgs/{org}/agent-skills/{id}/` — one skill.
-- **GET** `https://api.iblai.app/dm/api/ai-mentor/orgs/{org}/agents/{mentor}/skills/` — skills assigned to this agent (`limit`, `offset`).
+- **GET** `https://api.iblai.app/dm/api/ai-mentor/orgs/{org}/agents/{mentor}/skills/` — skills assigned to this agent. Query: `enabled`, `limit`, `offset`. Each row has `id`, `skill`, `skill_name`, `skill_slug`, `skill_description` and `enabled`.
+- **GET** `https://api.iblai.app/dm/api/ai-mentor/orgs/{org}/agents/{mentor}/skills/{assignmentId}/` — one assignment, same fields.
 - **GET** `https://api.iblai.app/dm/api/ai-mentor/orgs/{org}/agent-skill-resources/?skill={id}` — a skill's files (`file_type`, `limit`, `offset`).
 
 ## Writes
@@ -111,3 +112,10 @@ curl -X POST \
   skill affects every agent it is assigned to.
 - Toggling `enabled` on an assignment keeps the skill assigned but inactive;
   use DELETE to remove the assignment entirely.
+- Any member who can chat with an agent of their own organization can read
+  its assignment list, for example to offer `/skill-name` in a chat composer.
+  They get the fields listed under Reads; the agent fields and timestamps
+  come back empty. Disabled assignments are included, so pass `?enabled=true`
+  to list only the skills that are active.
+- Assigning, changing and removing an assignment, and the whole catalog,
+  need the agent's owner or an organization admin. A member gets 403.
