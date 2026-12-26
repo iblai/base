@@ -290,6 +290,14 @@ download. Agent/course scoping is optional — it only applies to agent reports
     "metadata": {}
   }
   ```
+  - `count` is seconds, from 1 to 86400. A record belongs to the day of its
+    `timestamp`, so it cannot hold more than 24 hours. Time kept while offline
+    is sent as one total with `timestamp` set to when that time started.
+  - `block_id`, `mentor_uuid` and `session_uuid` take at most 255 characters.
+    `metadata` is a JSON object.
+  - `400` means the request is invalid: `message` holds the field errors, so do
+    not resend it unchanged. `500` means a valid request was not stored: keep
+    the time and send it again.
 
 ## Example
 
