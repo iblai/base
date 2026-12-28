@@ -57,6 +57,7 @@ users, checking who can take what, or curating the skills/roles graph.
 #### Program
 
 - **GET** `/api/catalog/metadata/program/` — read a program's metadata; **`program_id` required**, optional `org` (query params). `program/{field}/` reads one field.
+  The response includes a read-only `sale_prices`: what the program sells for through the paywall, whoever asks, cheapest first; `[]` when it is not sold. Each entry is `{"amount": "49.00", "currency": "usd", "interval": "month"}` (`amount` a decimal string; `interval` is `one_time`, `month` or `year`). `display_price` stays the admin's own text; show `sale_prices` when it is not empty. A write never stores `sale_prices`.
 - **GET** `/api/catalog/metadata/program-public/` — read a program's **public** metadata (`program_id` required, optional `org`; no auth required). `program-public/{field}/` reads one field. Read-only.
 
 #### Choices

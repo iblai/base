@@ -164,6 +164,11 @@ other tools are left alone.
   Settings and public-settings also return a read-only `is_workflow`: `true`
   when chatting with the agent runs a workflow (it is a workflow's run agent).
   It cannot be written.
+  They also return a read-only `sale_prices`: what the agent sells for through
+  the paywall, to any caller, cheapest first; `[]` when it is not sold. Each
+  entry is `{"amount": "19.00", "currency": "usd", "interval": "month"}`
+  (`amount` a decimal string; `interval` is `one_time`, `month` or `year`). It
+  is never hidden by field-level permissions.
   The three `virtual_machine_*` keys configure the agent's Linux VM sandbox;
   the networks and environment variables they reference are managed per
   organization — see `/iblai-vibe-agent-sandbox` ("Virtual machine networks &
