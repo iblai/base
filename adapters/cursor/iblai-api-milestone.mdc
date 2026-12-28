@@ -96,6 +96,7 @@ querying or recording user progress and skill-point totals.
   ```json
   { "course_id": "course-v1:test+test+test", "point_data": { "test-skill": 63.0, "another-skill": 45.0 } }
   ```
+  - In block, course and platform `point_data`, a skill name matches a global skill first, then a skill on the course's (or the named) platform. Another platform's skill is never matched, and an unmatched name is skipped.
 
 #### Platform
 
@@ -103,6 +104,7 @@ querying or recording user progress and skill-point totals.
   ```json
   { "username": "student1", "platform_key": "test-platform", "point_data": { "test-skill": 63.0, "another-skill": 45.0 }, "overwrite": false }
   ```
+  - The user must be an active member of the platform; anyone else gets `400`, the same as an unknown user. The same applies to each entry of the bulk form.
 - **DELETE** `/api/catalog/milestones/skill_points/platform/` — delete one platform skill-point record. Params: `skill_point_id` (required), `platform_key` (or `platform_org`). Destructive — **confirm with the user first.**
 - **POST** `/api/catalog/milestones/skill_points/platform/bulk/` — bulk update platform skill points (platform-admin access). Body: `skill_point_data` (required; array of per-user entries — each entry takes `username`/`user_id`, `point_data`, optional `overwrite`), optional top-level `platform_key` applied to every entry:
   ```json
