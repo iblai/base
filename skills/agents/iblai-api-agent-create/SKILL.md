@@ -51,9 +51,34 @@ starting from a template, use `/iblai-api-agent-setting` (fork).
     "display_name": "string",
     "description": "string",
     "system_prompt": "string",
-    "llm_provider": "string"
+    "llm_provider": "string",
+    "capability_web_search": "boolean | null",
+    "capability_image_generation": "boolean | null",
+    "capability_video_generation": "boolean | null",
+    "tool_slugs": "string[] (the whole tool set)"
   }
   ```
+
+  **Default capabilities.** A new agent starts with web search, image
+  generation and video generation on, unless the request or the
+  organization says otherwise:
+  - A `capability_*` flag sent as `true` or `false` is kept. Send `false`
+    to create an agent without that capability.
+  - A flag that is omitted or `null` takes the organization's default. The
+    platform's default is on; an organization can turn each one off for its
+    new agents with the settings `DEFAULT_MENTOR_CAPABILITY_WEB_SEARCH`,
+    `DEFAULT_MENTOR_CAPABILITY_IMAGE_GENERATION` and
+    `DEFAULT_MENTOR_CAPABILITY_VIDEO_GENERATION`.
+  - Sending `tool_slugs` states the agent's tools in full: no default is
+    added, and `{"tool_slugs": []}` (JSON) creates an agent with no tools.
+    Multipart drops an empty list, so it counts as not sent.
+  - A default is skipped, without failing the create, when the tool is
+    disabled on the platform or the agent's model does not allow it. Read
+    the response's `capability_*` fields for what the agent actually got.
+
+  Image and video generation are billed, so turn them off where the agent
+  should not use them. Forks keep their source's tools, and existing agents
+  are not changed.
 
   The create call **refuses the whole request (`403`) when it carries a field
   the caller may not write**. Read `field-permissions` first and leave those
@@ -92,6 +117,8 @@ curl -X POST \
   then drive the rest with the focused skills: `/iblai-api-agent-setting`,
   `/iblai-api-agent-llm`, `/iblai-api-agent-prompt`, `/iblai-api-agent-dataset`,
   `/iblai-api-agent-tool`, etc., using the returned `unique_id` as `{mentor}`.
+- **Tools after creation:** `/iblai-api-agent-tool` reads and changes the
+  capabilities a new agent started with.
 - To copy an existing agent rather than start from a template, use the **fork**
   endpoint in `/iblai-api-agent-setting`.
 - **End-to-end example:** the [`iblai/quickstarts`](https://github.com/iblai/quickstarts)
