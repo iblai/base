@@ -3,6 +3,12 @@
 All notable changes to the [vibe](https://github.com/iblai/base) toolkit.
 
 
+## [2.37.2] - 2026-12-28
+
+### Documentation
+
+- agent-chat answers with a workspace link when free credits run out
+
 ## [2.37.1] - 2026-12-23
 
 ### Documentation
