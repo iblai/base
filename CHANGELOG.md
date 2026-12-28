@@ -3,6 +3,12 @@
 All notable changes to the [vibe](https://github.com/iblai/base) toolkit.
 
 
+## [2.37.3] - 2026-12-28
+
+### Documentation
+
+- course creation on /v1 and the course-create MCP server
+
 ## [2.37.2] - 2026-12-28
 
 ### Documentation
