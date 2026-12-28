@@ -138,9 +138,18 @@ on the claude.ai or ChatGPT side revokes the token too.
   session id of another user, organization or agent is refused.
 - **Owner-mode tokens only** (when a key is used) - the turn is attributed to
   the token's owner and billed to the token's organization like a turn in the
-  chat screen (credits, spend caps and moderation apply). A refused turn (out of credits, a
-  non-owner-mode token, no access to the agent) comes back as a tool error with
-  the reason.
+  chat screen (credits, spend caps and moderation apply). A refused turn (out of
+  credits, a non-owner-mode token, no access to the agent) comes back as a tool
+  error with the reason.
+- **Out of free credits with a shared agent** - when a user on the default
+  organization uses up the free credits for a `main` agent that offers its own
+  workspace, the turn is not an error: the reply is written to the user, with a
+  "Set up your workspace" link on its own line, and the same link is emailed to
+  them. `structured_content` is `{"error_code": "payment_required",
+  "launch_url": "<link>", "emailed": true|false}`. Show the reply as it is. The
+  link does not expire; it opens a sign-in, then the checkout for the user's own
+  organization with a copy of the agent. Without a link, running out of credits
+  is still a tool error.
 - **Which agents** - your organization's agents, plus `main` agents shared with
   every organization (visibility "viewable by anyone"). Those are chattable with
   any organization's token, and the turn is billed to the caller's organization.
