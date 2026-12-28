@@ -24,7 +24,7 @@ The agent is named in the URL, and the server authenticates with one header. You
 |--------|-------------|----------|
 | `Authorization` | `Api-Token <key>`, or `Bearer <token>` from OAuth sign-in | Yes |
 
-Where OAuth sign-in is on, a client may send no header at all: the `401` carries `WWW-Authenticate: Bearer resource_metadata="..."`, the client registers itself (public clients only, PKCE S256) and the user signs in and connects on an ibl.ai page. claude.ai, ChatGPT and Claude Desktop connectors do this with only the URL. The token works for the agent in the URL only.
+Where OAuth sign-in is on, a client may send no header at all: the `401` carries `WWW-Authenticate: Bearer resource_metadata="...", scope="agent-chat"` (the metadata to read and the scope to ask for), the client registers itself (public clients only, PKCE S256) and the user signs in and connects on an ibl.ai page. claude.ai, ChatGPT and Claude Desktop connectors do this with only the URL. The token works for the agent in the URL only.
 
 No agent header is needed. The older `X-Mentor-Unique-Id` (or `X-Agent-Unique-Id`) header with `https://asgi.data.iblai.app/mcp/agent-chat/` still works for existing configs; a URL id and a header naming different agents are refused. The URL works with or without a trailing slash.
 
