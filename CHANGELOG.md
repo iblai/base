@@ -3,6 +3,12 @@
 All notable changes to the [vibe](https://github.com/iblai/base) toolkit.
 
 
+## [2.37.4] - 2026-12-28
+
+### Documentation
+
+- DM course metadata and its paywall sale price
+
 ## [2.37.3] - 2026-12-28
 
 ### Documentation
