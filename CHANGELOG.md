@@ -3,6 +3,12 @@
 All notable changes to the [vibe](https://github.com/iblai/base) toolkit.
 
 
+## [2.37.5] - 2026-12-30
+
+### Documentation
+
+- paywall_id and price id beside sale_prices
+
 ## [2.37.4] - 2026-12-28
 
 ### Documentation
