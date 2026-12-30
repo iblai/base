@@ -74,9 +74,14 @@ Provider, Subject, Audience, Promotion, Recently Accessed.
 **Envelope:** `{ results[], count, next, previous, current_page, total_pages, facets }`,
 where each result is `{ "type": "course|program|pathway|skill", "data": { } }`.
 Each course's `data` carries `sale_prices`: its active prices, cheapest first,
-as `{ "amount": "20.00", "currency": "usd", "interval": "month" }` (`amount`
-is a decimal string), or `[]` when the course is not sold. Courses inside
-programs and pathways (`return_items=true`) carry it too.
+as `{ "id": "...", "paywall_id": "...", "amount": "20.00", "currency": "usd",
+"interval": "month" }` (`amount` is a decimal string), or `[]` when the course
+is not sold. Beside it, `paywall_id` is the id of the paywall selling the
+course, for the `/api/billing/items/{config_unique_id}/...` routes, or `null`
+when it is not sold; a price's `id` is for
+`POST /api/billing/prices/{price_unique_id}/checkout-guest/` (see
+`/iblai-api-billing`). Courses inside programs and pathways
+(`return_items=true`) carry both too.
 
 ```bash
 curl -s "https://api.iblai.app/dm/api/search/global/?tenant=$IBLAI_ORG&price_min=10&price_max=50&limit=12"
