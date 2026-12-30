@@ -57,7 +57,8 @@ users, checking who can take what, or curating the skills/roles graph.
 #### Program
 
 - **GET** `/api/catalog/metadata/program/` — read a program's metadata; **`program_id` required**, optional `org` (query params). `program/{field}/` reads one field.
-- **GET** `/api/catalog/metadata/program-public/` — read a program's **public** metadata (`program_id` required, optional `org`; no auth required). `program-public/{field}/` reads one field. Read-only.
+  The response includes a read-only `sale_prices`: what the program sells for through the paywall, whoever asks, cheapest first; `[]` when it is not sold. Each entry is `{"id": "...", "paywall_id": "...", "amount": "49.00", "currency": "usd", "interval": "month"}` (`amount` a decimal string; `interval` is `one_time`, `month` or `year`). A price's `id` is for `POST /api/billing/prices/{price_unique_id}/checkout-guest/`. Beside it, `paywall_id` is the id of the paywall selling the program, for the `/api/billing/items/{config_unique_id}/...` routes, or `null` when it is not sold; `program/paywall_id/` reads it alone (see `/iblai-api-billing`). `display_price` stays the admin's own text; show `sale_prices` when it is not empty. A write never stores `sale_prices` or `paywall_id`.
+- **GET** `/api/catalog/metadata/program-public/` — read a program's **public** metadata (`program_id` required, optional `org`; no auth required). `program-public/{field}/` reads one field. It returns the same read-only `sale_prices` and `paywall_id` as `program/`. Read-only.
 
 #### Choices
 
