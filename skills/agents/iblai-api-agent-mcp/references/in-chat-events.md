@@ -17,6 +17,8 @@ socket while waiting; resolution arrives on the same one.
 |---|---|---|---|
 | `oauth_required` | `server_name` (str), `server_id` (int), `auth_url` (str), `message` (str) | about to call an MCP server with no connection for this user; before polling starts | open `auth_url` in a new tab/popup (providers block framing), name the server, show a waiting indicator |
 | `oauth_connection_resolved` | `server_name` (str), `server_id` (int), `message` (str) | polling found a valid connection for the user | dismiss the prompt; the reply follows shortly |
+| `token_required` | `server_name` (str), `server_id` (int), `authorization_scheme` (str, suggested prefix), `message` (str), `reason` (str, only when a saved key was refused) | a `token` server at `user` scope has no key for this user, or refused the saved one, and the client sent the `mcp_token_prompt` capability; before polling starts | show a key form naming the server; save it through the connections API (never over the socket) |
+| `token_connection_resolved` | `server_name` (str), `server_id` (int), `message` (str) | polling found the user's own (new) key | dismiss the form; the reply follows shortly |
 | `mcp_tools_retrieved` | `session_id` (str, uuid), `mentor_id` (str) | an initial tool fetch failed but a retry succeeded | none — log or ignore |
 | `warning` | `message` (str), `developer_error` (str), `code` (int = 503) | tools failed to load for a **non-OAuth** reason; chat continues without MCP tools | non-blocking banner from `message`; log `developer_error` (never show it to users) |
 | *(error frame)* | `error` (str), `status_code` (int = 400) | a `ChatValidationError` ends the turn | show `error` (it is user-safe); offer Retry |

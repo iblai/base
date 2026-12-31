@@ -64,7 +64,7 @@ user`). They are orthogonal.
 Facts to keep straight:
 
 - `auth_type="oauth2"` + `auth_scope="user"` is the **only** combination that
-  triggers the in-chat OAuth prompt; `oauth2` alone is not enough.
+  triggers the in-chat OAuth prompt; `oauth2` alone is not enough. `auth_type="token"` + `auth_scope="user"` triggers the in-chat **API key** prompt instead: each user saves their own key, and the server's own key is not used at `user` scope ([`references/user-api-keys.md`](references/user-api-keys.md)).
 - Any `oauth2` connection (at any scope) **requires** a `connected_service`
   id — an existing OAuth grant (see the connected-service lifecycle below).
 - In-chat OAuth servers must also link an `oauth_service` (an OAuth service
@@ -79,8 +79,7 @@ first match wins:
 2. Agent-scoped (`mentor`) connection for (server, agent)
 3. Platform-scoped connection for (server, org)
 4. Featured-server global fallback
-5. No connection → the call fails 401 — **or** the in-chat OAuth prompt
-   fires if the server is `auth_scope="user"` + `auth_type="oauth2"`
+5. No connection → the server is skipped and named in a `warning` (`reason: "no_credentials"`) — **or**, at effective scope `user`, chat prompts: OAuth for `oauth2`, an API key for `token`
 
 OAuth-backed connections auto-refresh access tokens server-side.
 
@@ -117,7 +116,7 @@ existed for the same (user, provider, org, service), it is updated in place.
   `mentor_unique_id`), `effective_auth_scope` (on every row; the server's
   own scope when no agent is in context), `oauth_service_data`, and `registry`
   (the MCP directory entry a global server comes from, `null` otherwise;
-  `registry.source == "registry"` marks one the organization cannot edit).
+  `registry.source == "registry"` marks one the organization cannot edit). Every row, the detail read and the `mcp_servers` rows in agent responses also carry the caller's auth state: `auth_status` (`not_required | connected | missing_user_auth | missing_shared_auth | expired`), `is_authenticated`, `requires_user_input` (`oauth | token | null`). With `mentor_unique_id` or `mentor_id`, the servers that agent enabled come first and rows carry `is_mentor_enabled` ([`references/user-api-keys.md`](references/user-api-keys.md)).
 - **GET** `…/users/{username}/mcp-server-connections/` — list connections:
   scope, `is_active`, `server_name`, `platform_key`, the owning `user`
   (username) with `user_email` and `user_full_name`, masked `credentials`
@@ -341,7 +340,7 @@ the client ibl.ai shares (`oauth-find` fails at `client_registration` or
     (`"OAuth2 connections require a connected service."`), at every scope,
     and the connected service must belong to the same org.
   - `auth_type=token` — requires `credentials`
-    (`"Token based connections must include credentials."`).
+    (`"Token based connections must include credentials."`). A user-scoped token is checked with the server as it is saved; one it refuses is a `400` on `credentials`. Any member may create, replace and delete their **own** user-scoped connection; other scopes need an administrator.
 
   Credential handling:
   - `authorization_scheme` becomes the header prefix
@@ -412,10 +411,11 @@ who finishes OAuth *after* the timeout succeeds automatically on their
 | Event `type` | Key fields | Client action |
 |---|---|---|
 | `oauth_required` | `server_id`, `server_name`, `auth_url`, `message` | The turn **pauses** (up to 300s; polled every 10s). Show a card keyed by `server_id`: *Sign in* opens `auth_url` (the backend creates the connection itself), and *Skip in this conversation* (not for mandatory servers) sets the session preference off. |
-| `oauth_connection_resolved` | `server_id`, `server_name`, `message` | Dismiss the card; the reply follows. |
+| `token_required` | `server_id`, `server_name`, `authorization_scheme`, `message`, optional `reason` | Sent only when the chat payload lists `"mcp_token_prompt"` in `capabilities`. The turn **pauses** like `oauth_required`. Show a key form and save the key as the user's own connection (POST, or PATCH when `reason` says a saved key was refused); never send it over the socket. |
+| `oauth_connection_resolved`, `token_connection_resolved` | `server_id`, `server_name`, `message` | Dismiss the card; the reply follows. |
 | `oauth_authentication_timeout` | `message`, `status_code: 401` | The turn ends. Offer *Sign in* and *Retry*; a late sign-in works on the next message. |
 | `mcp_tools_retrieved` | `session_id`, `mentor_id` | Informational: the tools loaded. |
-| `warning` | `message`, `code: 503`, optional `developer_error` | One server failed to connect, authorize or list its tools within 15s. It is **skipped alone**, and `message` names it; the others still work. Show `message`, and only log `developer_error`. |
+| `warning` | `message`, `code: 503`, `servers` (`name`, `reason`, `actor`, `message` each), optional `developer_error` | One server failed to connect, authorize or list its tools within 15s, or has no credentials to send (`reason: "no_credentials"`). It is **skipped alone**, and `message` names it; the others still work. Show `message`, and only log `developer_error`. |
 | *(no `type`)* `{error, status_code: 400}` | | The turn ends. `Could not build OAuth URL…` means the server isn't set up (offer *turn off for this conversation*). A connection with no connected service means reconnect. |
 
 Fuller per-frame notes: [`references/in-chat-events.md`](references/in-chat-events.md).
@@ -494,6 +494,6 @@ The endpoint and event facts stay above; `references/` adds:
   the setup forms: fields per `auth_type` and scope, the connected-service
   picker, per-field errors, the browser OAuth start/callback.
 - [`references/in-chat-events.md`](references/in-chat-events.md) — per-frame
-  event fields, the three `error` variants and client gotchas.
+  event fields, the three `error` variants and client gotchas. [`references/user-api-keys.md`](references/user-api-keys.md) covers the caller's auth state on server rows, a user's own API key and the in-chat key prompt.
 - ibl.ai's own MCP servers (`@iblai/mcp`, the hosted `iblai-agent-chat`) are
   not ones this skill wires: [docs/mcp-servers.md](https://raw.githubusercontent.com/iblai/vibe/refs/heads/main/docs/mcp-servers.md).
