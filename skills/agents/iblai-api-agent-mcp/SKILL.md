@@ -60,12 +60,16 @@ user`). They are orthogonal.
 | Shared key for the whole org | `auth_type=token`, `auth_scope=platform` | one platform-scoped connection holding the key | No |
 | Per-agent key | `auth_type=token`, `auth_scope=mentor` | one `mentor`-scoped connection per agent | No |
 | Pre-provisioned per-user | `auth_scope=user` | admin creates user-scoped connections up front | No |
+| **In-chat API key** (each user adds their own key) | `auth_type=token` **and** `auth_scope=user` | none up front; each user saves their own user-scoped connection, from the server list or when chat asks | **Yes** |
 | **In-chat OAuth** (each user connects their own account) | `auth_type=oauth2` **and** `auth_scope=user` | none up front — created automatically when the user completes OAuth mid-chat | **Yes** |
 
 Facts to keep straight:
 
 - `auth_type="oauth2"` + `auth_scope="user"` is the **only** combination that
   triggers the in-chat OAuth prompt; `oauth2` alone is not enough.
+- `auth_type="token"` + `auth_scope="user"` triggers the in-chat API key
+  prompt (`token_required`). The server's own key is **not** used at `user`
+  scope, so until a user saves a key the server has no tools for them.
 - Any `oauth2` connection (at any scope) **requires** a `connected_service`
   id — an existing OAuth grant (see the connected-service lifecycle below).
 - In-chat OAuth servers must also link an `oauth_service` (an OAuth service
@@ -80,8 +84,14 @@ first match wins:
 2. Agent-scoped (`mentor`) connection for (server, agent)
 3. Platform-scoped connection for (server, org)
 4. Featured-server global fallback
-5. No connection → the call fails 401 — **or** the in-chat OAuth prompt
-   fires if the server is `auth_scope="user"` + `auth_type="oauth2"`
+5. No connection → the server is left out of the turn and named in a
+   `warning` (`reason: "no_credentials"`) — **or** an in-chat prompt fires
+   if the effective scope is `user`: OAuth for `auth_type="oauth2"`, API key
+   for `auth_type="token"`
+
+At `user` scope only step 1 applies, and at `mentor` scope steps 1 and 2:
+the wider connections and the server's own credentials are not used. Each
+server row reports the outcome for the caller as `auth_status` (see Reads).
 
 OAuth-backed connections auto-refresh access tokens server-side.
 
@@ -119,6 +129,26 @@ existed for the same (user, provider, org, service), it is updated in place.
   own scope when no agent is in context), `oauth_service_data`, and `registry`
   (the MCP directory entry a global server comes from, `null` otherwise;
   `registry.source == "registry"` marks one the organization cannot edit).
+
+  **Auth state, for the caller** (on every row here, on the detail read, and
+  on the `mcp_servers` rows inside agent list, detail and settings
+  responses), decided the way chat resolves credentials:
+
+  | Field | Values |
+  |---|---|
+  | `auth_status` | `not_required` (no auth), `connected`, `missing_user_auth` (the caller must connect), `missing_shared_auth` (an admin must set the shared credentials), `expired` (an OAuth grant that can no longer refresh) |
+  | `is_authenticated` | `true` for `not_required` and `connected` |
+  | `requires_user_input` | `"oauth"` or `"token"` when the caller supplies the credentials themselves (effective scope `user`), else `null`. Set whatever the status, so a connected user can still be offered *Replace* |
+
+  Use `requires_user_input` to pick the call to action: `"token"` → a key
+  form that POSTs a user-scoped connection, `"oauth"` → the sign-in flow,
+  `null` with `missing_shared_auth` → "ask an admin".
+
+  **An agent's servers first:** with `mentor_unique_id` or `mentor_id`, the
+  servers that agent has enabled come first (then the usual order) and each
+  row carries `is_mentor_enabled`. Without an agent the order is unchanged
+  and the field is absent. The auth state and `mcp_server_connections` then
+  follow that agent's scope override.
 - **GET** `…/users/{username}/mcp-server-connections/` — list connections:
   scope, `is_active`, `server_name`, `platform_key`, the owning `user`
   (username) with `user_email` and `user_full_name`, masked `credentials`
@@ -343,6 +373,22 @@ the client ibl.ai shares (`oauth-find` fails at `client_registration` or
     and the connected service must belong to the same org.
   - `auth_type=token` — requires `credentials`
     (`"Token based connections must include credentials."`).
+  - A **user-scoped token** is checked as it is saved: the platform lists
+    the server's tools once with it, and a key the server refuses (401/403)
+    is a `400` on `credentials` (`"<server> refused this token (HTTP 401).
+    Check the token and try again."`). A server that cannot be reached does
+    not block the save.
+
+  **Who may write:** any member may create, replace (`PUT`/`PATCH`) and
+  delete their **own** `user`-scoped connection; that is how a user adds or
+  rotates their API key. `mentor`- and `platform`-scoped connections, and
+  changing a connection's scope, need an administrator.
+
+  **User scope (API key)** — a user's own key for a `token` server:
+  ```json
+  { "server": 9, "scope": "user", "auth_type": "token",
+    "credentials": "my-api-key", "authorization_scheme": "Bearer" }
+  ```
 
   Credential handling:
   - `authorization_scheme` becomes the header prefix
@@ -416,10 +462,39 @@ who finishes OAuth *after* the timeout succeeds automatically on their
 | `oauth_connection_resolved` | `server_id`, `server_name`, `message` | Dismiss the card; the reply follows. |
 | `oauth_authentication_timeout` | `message`, `status_code: 401` | The turn ends. Offer *Sign in* and *Retry*; a late sign-in works on the next message. |
 | `mcp_tools_retrieved` | `session_id`, `mentor_id` | Informational: the tools loaded. |
-| `warning` | `message`, `code: 503`, optional `developer_error` | One server failed to connect, authorize or list its tools within 15s. It is **skipped alone**, and `message` names it; the others still work. Show `message`, and only log `developer_error`. |
+| `warning` | `message`, `code: 503`, `servers` (`name`, `reason`, `actor`, `message` per skipped server), optional `developer_error` | One server failed to connect, authorize or list its tools within 15s, or has no credentials to send (`reason: "no_credentials"`; `actor` is `user` when the caller can connect it themselves, `tenant_admin` otherwise). It is **skipped alone**, and `message` names it; the others still work. Show `message`, and only log `developer_error`. |
 | *(no `type`)* `{error, status_code: 400}` | | The turn ends. `Could not build OAuth URL…` means the server isn't set up (offer *turn off for this conversation*). A connection with no connected service means reconnect. |
 
 Fuller per-frame notes: [`references/in-chat-events.md`](references/in-chat-events.md).
+
+## In-chat API key (per-user key at chat time)
+
+For servers with `auth_type="token"` and effective scope `user`, chat asks a
+signed-in user who has no key of their own, on the same socket:
+
+1. The backend emits `token_required` and polls every 10s (up to 300s).
+2. The client shows a key form and saves it with **POST**
+   `…/mcp-server-connections/` (`scope: "user"`, `auth_type: "token"`). The
+   key never goes over the chat socket. A `400` on `credentials` means the
+   server refused the key: show the message and keep the form open.
+3. The backend emits `token_connection_resolved` and the turn continues with
+   the server's tools.
+
+A key not added in time ends the turn with `oauth_authentication_timeout`
+(the same frame OAuth uses); a key saved later works on the next message.
+If the server refuses a saved key during a turn, `token_required` is sent
+once more with `reason` set; **PATCH** the user's connection with the new
+`credentials`. Skipping that prompt leaves the server out of the turn, named
+in a `warning`.
+
+| Event `type` | Key fields | Client action |
+|---|---|---|
+| `token_required` | `server_id`, `server_name`, `authorization_scheme` (suggested, `Bearer`), `message`, optional `reason` (e.g. `token_invalid` when a saved key was refused) | The turn **pauses**. Show a key form keyed by `server_id`; save through the connections API (POST, or PATCH when `reason` is set). |
+| `token_connection_resolved` | `server_id`, `server_name`, `message` | Dismiss the form; the reply follows. |
+
+Runs with nobody to prompt (scheduled agents, workflows, evaluations,
+channel conversations) are not asked: the server is skipped and named in
+the `warning` with `reason: "no_credentials"`.
 
 ## Example
 
@@ -453,6 +528,9 @@ curl -s -X POST "$BASE/mcp-server-connections/" -H "$AUTH" -H "Content-Type: app
     the server id missing from `mcp_servers`; these lists are replaced, not
     merged, so a careless settings write (or `can_use_tools: false`) may have
     stripped them.
+  - A `token` server at `user` scope has no tools — the server's own key is
+    not used at `user` scope; each user saves their own (`auth_status` is
+    `missing_user_auth` until they do).
   - No OAuth prompt on a per-user server — needs **both**
     `auth_scope="user"` and `auth_type="oauth2"`, plus a linked
     `oauth_service`, plus an authenticated (non-anonymous) chat session.
