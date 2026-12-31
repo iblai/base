@@ -411,7 +411,7 @@ who finishes OAuth *after* the timeout succeeds automatically on their
 | Event `type` | Key fields | Client action |
 |---|---|---|
 | `oauth_required` | `server_id`, `server_name`, `auth_url`, `message` | The turn **pauses** (up to 300s; polled every 10s). Show a card keyed by `server_id`: *Sign in* opens `auth_url` (the backend creates the connection itself), and *Skip in this conversation* (not for mandatory servers) sets the session preference off. |
-| `token_required` | `server_id`, `server_name`, `authorization_scheme`, `message`, optional `reason` | The turn **pauses** like `oauth_required`. Show a key form and save the key as the user's own connection (POST, or PATCH when `reason` says a saved key was refused); never send it over the socket. |
+| `token_required` | `server_id`, `server_name`, `authorization_scheme`, `message`, optional `reason` | Sent only when the chat payload lists `"mcp_token_prompt"` in `capabilities`. The turn **pauses** like `oauth_required`. Show a key form and save the key as the user's own connection (POST, or PATCH when `reason` says a saved key was refused); never send it over the socket. |
 | `oauth_connection_resolved`, `token_connection_resolved` | `server_id`, `server_name`, `message` | Dismiss the card; the reply follows. |
 | `oauth_authentication_timeout` | `message`, `status_code: 401` | The turn ends. Offer *Sign in* and *Retry*; a late sign-in works on the next message. |
 | `mcp_tools_retrieved` | `session_id`, `mentor_id` | Informational: the tools loaded. |

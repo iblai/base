@@ -60,7 +60,10 @@ save. Reads return the key masked.
 ## In-chat key prompt
 
 For a `token` server at effective scope `user`, a signed-in user with no key
-is asked on the chat socket:
+is asked on the chat socket, **if the client opts in**: send
+`"capabilities": ["mcp_token_prompt"]` in the chat payload (alongside any
+others, such as `interrupts`). A client that does not is never made to wait:
+the server is skipped and named in the `warning`.
 
 1. The backend emits `token_required` and polls every 10s, up to 300s.
 2. The client shows a key form and saves it with the POST above. The key
@@ -82,6 +85,7 @@ is asked on the chat socket:
   the new key. Skipping that prompt leaves the server out of the turn, named
   in the `warning`.
 - Runs with nobody to prompt (scheduled agents, workflows, evaluations,
-  channel conversations) are not asked. The server is skipped and the
+  channel conversations, calls) and clients without the capability are not
+  asked. The server is skipped and the
   `warning` names it with `reason: "no_credentials"` and `actor: "user"`
   (the caller can connect it) or `"tenant_admin"`.
